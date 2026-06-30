@@ -6,8 +6,7 @@ import { catchError, filter, map } from 'rxjs/operators';
 import { CaseView, Draft } from '../../../domain';
 import { DraftService, NavigationOrigin, SessionStorageService } from '../../../services';
 import { NavigationNotifierService } from '../../../services/navigation/navigation-notifier.service';
-import { PUI_CASE_MANAGER } from '../../../utils';
-import { CurrentUserService } from '../../../services/session/current-user.service';
+import { isWorkAllocationUser } from '../../../utils';
 import { CaseNotifier } from '../../case-editor';
 
 @Injectable()
@@ -138,15 +137,7 @@ export class CaseResolver implements Resolve<CaseView> {
 
   // as discussed for EUI-5456, need functionality to go to default page
   private goToDefaultPage(): void {
-    const userDetails = CurrentUserService.readUserInfo(this.sessionStorage);
-    userDetails && userDetails.roles
-        && !userDetails.roles.includes(PUI_CASE_MANAGER)
-        &&
-        (userDetails.roles.includes('caseworker-ia-iacjudge')
-          || userDetails.roles.includes('caseworker-ia-caseofficer')
-          || userDetails.roles.includes('caseworker-ia-admofficer')
-          || userDetails.roles.includes('caseworker-civil')
-          || userDetails.roles.includes('caseworker-privatelaw'))
-        ? this.router.navigate([CaseResolver.defaultWAPage]) : this.router.navigate([CaseResolver.defaultPage]);
+        isWorkAllocationUser(this.sessionStorage) ? 
+          this.router.navigate([CaseResolver.defaultWAPage]) : this.router.navigate([CaseResolver.defaultPage]);
   }
 }
