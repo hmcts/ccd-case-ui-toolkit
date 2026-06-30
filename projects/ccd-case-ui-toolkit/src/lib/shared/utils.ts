@@ -6,9 +6,15 @@ export const PUI_CASE_MANAGER = 'pui-case-manager';
 
 export function isInternalUser(sessionStorageService: SessionStorageService): boolean {
   const userDetails = CurrentUserService.readUserInfo(sessionStorageService);
-  return !!userDetails?.roles
-    && !(userDetails.roles.includes(PUI_CASE_MANAGER)
-      || userDetails.roles.some((role: string) => role.toLowerCase().includes(RoleKeyword.JUDGE)));
+
+  if (!userDetails || !userDetails?.roles) {
+    return false;
+  } else if (userDetails?.roleCategories?.includes(RoleCategory.ENFORCEMENT)) {
+    return true;
+  } else {
+    return !(userDetails.roles.includes(PUI_CASE_MANAGER) || 
+      userDetails.roles.some((role: string) => role.toLowerCase().includes(RoleKeyword.JUDGE)))
+  }
 }
 
 export function isJudiciaryUser(sessionStorageService: SessionStorageService): boolean {
