@@ -7,7 +7,7 @@ export const PUI_CASE_MANAGER = 'pui-case-manager';
 export function isInternalUser(sessionStorageService: SessionStorageService): boolean {
   const userDetails = CurrentUserService.readUserInfo(sessionStorageService);
 
-  if (!userDetails || !userDetails?.roles) {
+  if (!userDetails?.roles) {
     return false;
   } else if (userDetails?.roleCategories?.includes(RoleCategory.ENFORCEMENT)) {
     return true;
@@ -30,7 +30,7 @@ function roleHasKeyword(keyword: string, roleWords: string[]): boolean {
 export function isWorkAllocationUser(sessionStorageService: SessionStorageService): boolean {
   const userDetails = CurrentUserService.readUserInfo(sessionStorageService);
   
-  return userDetails && userDetails.roles
+  return userDetails?.roles
       && !userDetails.roles.includes(PUI_CASE_MANAGER)
       &&
       (userDetails.roles.includes('caseworker-ia-iacjudge')
