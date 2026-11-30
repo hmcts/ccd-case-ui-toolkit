@@ -1,6 +1,6 @@
 {
   "name": "@hmcts/ccd-case-ui-toolkit",
-  "version": "7.4.26-4923-rc2",
+  "version": "7.4.28-exui-2855-1",
   "engines": {
     "node": ">=24.22.2"
   },

@@ -9,6 +9,7 @@ import { OrderService } from '../../services/order/order.service';
 import { WindowService } from '../../services/window/window.service';
 import { WorkbasketInputFilterService } from '../../services/workbasket/workbasket-input-filter.service';
 import { PaletteModule } from '../palette/palette.module';
+import { CaseStateMultiSelectComponent } from './case-state-multi-select/case-state-multi-select.component';
 import { DatePickerRangeComponent } from '../palette/datetime-picker-range/date-picker-range.component';
 import { WorkbasketFiltersComponent } from './workbasket-filters.component';
 @NgModule({
@@ -22,10 +23,12 @@ import { WorkbasketFiltersComponent } from './workbasket-filters.component';
     ],
     declarations: [
         DatePickerRangeComponent,
+        CaseStateMultiSelectComponent,
         WorkbasketFiltersComponent,
     ],
     exports: [
         DatePickerRangeComponent,
+        CaseStateMultiSelectComponent,
         WorkbasketFiltersComponent,
     ],
     providers: [
