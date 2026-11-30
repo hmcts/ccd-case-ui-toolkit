@@ -1,5 +1,8 @@
 ## RELEASE NOTES
 
+### Version 7.4.28
+**EXUI-5446** Missing Welsh Translations previously present in AAT
+
 ### Version 7.4.27
 **EXUI-5543** Update packages
 
