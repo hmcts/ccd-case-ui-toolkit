@@ -16,7 +16,7 @@ describe('DatePickerRangeComponent', () => {
     component.normaliseDateRange();
 
     expect(component.formGroup.get('dateFrom').value).toEqual('2026-11-01T00:00:00.000');
-    expect(component.formGroup.get('dateTo').value).toEqual('2026-11-16T23:59:00.000');
+    expect(component.formGroup.get('dateTo').value).toEqual('2026-11-16T23:59:59.999');
   });
 
   it('should reset both date controls', () => {
