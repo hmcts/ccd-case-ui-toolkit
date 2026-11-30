@@ -14,7 +14,10 @@ test('renders and binds a mandatory date and time field', async ({ page }) => {
   await expect(page.getByTestId('date-time-status')).toHaveText('VALID');
 });
 
-test('exposes the configured date-time entry format', async ({ page }) => {
+test('exposes the field name and configured date-time entry format', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#test-date-time input')).toHaveAttribute('aria-label', /DD-MM-YYYY HH:mm/);
+  const dateTime = page.locator('#test-date-time input');
+  await expect(dateTime).toHaveAttribute('aria-label', 'Example date and time');
+  await expect(dateTime).toHaveAttribute('aria-describedby', 'test-date-time-format-hint');
+  await expect(page.locator('#test-date-time-format-hint')).toContainText('DD-MM-YYYY HH:mm');
 });

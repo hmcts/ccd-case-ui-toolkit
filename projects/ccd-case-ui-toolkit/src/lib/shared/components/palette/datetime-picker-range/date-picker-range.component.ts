@@ -55,7 +55,7 @@ export class DatePickerRangeComponent {
   // Will be overridden by elasticsearch settings but provides default behaviour for other use cases
   public normaliseDateRange(): void {
     this.setDateRangeTime(DatePickerRangeComponent.DATE_FROM, 0, 0);
-    this.setDateRangeTime(DatePickerRangeComponent.DATE_TO, 23, 59);
+    this.setDateRangeTime(DatePickerRangeComponent.DATE_TO, 23, 59, 59, 999);
   }
 
   // Reset the date range controls
@@ -92,12 +92,12 @@ export class DatePickerRangeComponent {
     return errors;
   }
 
-  private setDateRangeTime(controlName: string, hour: number, minute: number): void {
+  private setDateRangeTime(controlName: string, hour: number, minute: number, second?: number, millisecond?: number): void {
     const control = this.formGroup.get(controlName);
     if (control?.value) {
       const date = moment(control.value);
       if (date.isValid()) {
-        control.setValue(date.hour(hour).minute(minute).second(0).millisecond(0).format('YYYY-MM-DDTHH:mm:ss.SSS'));
+        control.setValue(date.hour(hour).minute(minute).second(second ?? 0).millisecond(millisecond ?? 0).format('YYYY-MM-DDTHH:mm:ss.SSS'));
       }
     }
   }

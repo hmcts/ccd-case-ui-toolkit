@@ -99,6 +99,19 @@ describe('DatetimePickerComponent', () => {
     flush();
   }));
 
+  it('should expose the field name as the accessible label and the entry format as its description', fakeAsync(() => {
+    fixture.detectChanges();
+    tick(1);
+
+    const input = fixture.nativeElement.querySelector('input');
+    const formatHint = fixture.nativeElement.querySelector(`#${FIELD_ID}-format-hint`);
+
+    expect(input.getAttribute('aria-label')).toBe('X');
+    expect(input.getAttribute('aria-describedby')).toBe(`${FIELD_ID}-format-hint`);
+    expect(formatHint.textContent.trim()).toBe(`Please enter a date and time in the format ${initialDateEntryParameter}`);
+    flush();
+  }));
+
   it('should set datetime format when input clicked', fakeAsync(() => {
     fixture.detectChanges();
     tick(1);
