@@ -1,7 +1,6 @@
 ## RELEASE NOTES
 
-
-### Version 7.4.13-exui-2855-1
+### Version 7.4.13-exui-2855
 **EXUI-2855** Search filters for closed cases
 
 ### Version 7.4.13
