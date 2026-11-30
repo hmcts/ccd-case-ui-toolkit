@@ -34,7 +34,7 @@ export class DatePickerRangeComponent {
     id: DatePickerRangeComponent.DATE_FROM,
     label: 'Date From',
     display_context: 'OPTIONAL',
-    display_context_parameter: '#DATETIMEENTRY(DD/MM/YYYY)',
+    display_context_parameter: '#DATETIMEENTRY(DD/MM/YY)',
     field_type: { id: 'DateTime', type: 'DateTime' }
   });
 
@@ -42,7 +42,7 @@ export class DatePickerRangeComponent {
     id: DatePickerRangeComponent.DATE_TO,
     label: 'Date To',
     display_context: 'OPTIONAL',
-    display_context_parameter: '#DATETIMEENTRY(DD/MM/YYYY)',
+    display_context_parameter: '#DATETIMEENTRY(DD/MM/YY)',
     field_type: { id: 'DateTime', type: 'DateTime' }
   });
 
