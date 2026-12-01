@@ -201,7 +201,7 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   private formatValueAndSetErrors(): void {
     if (this.inputElement.nativeElement.value) {
       let formValue = this.inputElement.nativeElement.value;
-      formValue = moment(formValue, this.dateTimeEntryFormat).format(this.momentFormat);
+      formValue = moment(formValue, this.dateTimeEntryFormat, true).format(this.momentFormat);
       if (formValue !== 'Invalid date') {
         // if not invalid set the value as the formatted value
         this.dateControl.setValue(formValue);

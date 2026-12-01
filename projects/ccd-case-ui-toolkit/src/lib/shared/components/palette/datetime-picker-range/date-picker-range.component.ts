@@ -95,7 +95,8 @@ export class DatePickerRangeComponent {
   private setDateRangeTime(controlName: string, hour: number, minute: number, second?: number, millisecond?: number): void {
     const control = this.formGroup.get(controlName);
     if (control?.value) {
-      const date = moment(control.value);
+      // ISO_8601 strict parsing due to some strings previously setting incorrect dates
+      const date = moment(control.value, moment.ISO_8601, true);
       if (date.isValid()) {
         control.setValue(date.hour(hour).minute(minute).second(second ?? 0).millisecond(millisecond ?? 0).format('YYYY-MM-DDTHH:mm:ss.SSS'));
       }

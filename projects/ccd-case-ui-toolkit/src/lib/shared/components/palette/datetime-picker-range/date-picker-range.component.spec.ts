@@ -43,6 +43,20 @@ describe('DatePickerRangeComponent', () => {
     expect(() => component.normaliseDateRange()).not.toThrow();
   });
 
+  it('should leave a malformed date unchanged and report it as invalid', () => {
+    component.formGroup.setValue({
+      dateFrom: 'tt/12/26',
+      dateTo: ''
+    });
+
+    component.normaliseDateRange();
+
+    expect(component.formGroup.value).toEqual({ dateFrom: 'tt/12/26', dateTo: '' });
+    expect(component.validateDateRange()).toEqual([
+      { id: 'dateFrom', message: 'Date From is not valid. Please provide a valid date' }
+    ]);
+  });
+
   it('should identify its range controls', () => {
     expect(DatePickerRangeComponent.isRangeControl('dateFrom')).toBeTrue();
     expect(DatePickerRangeComponent.isRangeControl('dateTo')).toBeTrue();
