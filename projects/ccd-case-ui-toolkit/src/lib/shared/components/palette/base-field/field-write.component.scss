@@ -1,1 +1,6 @@
 @use "../base-field/grey-bar";
+@use "govuk-frontend/dist/govuk/base" as *;
+
+:host > div ::ng-deep > * > .govuk-form-group:last-of-type {
+  @include govuk-responsive-margin(6, "bottom");
+}
