@@ -1,4 +1,4 @@
-import { NgxMatDatepickerActions, NgxMatDatepickerApply, NgxMatDatepickerInput, NgxMatDatetimepicker } from '@ngxmc/datetime-picker';
+import { NgxMatDatepickerActions, NgxMatDatepickerApply, NgxMatDatepickerInput, NgxMatDatetimepicker, NgxMatTimepickerComponent } from '@ngxmc/datetime-picker';
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, flush, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE } from '@angular/material/core';
@@ -96,6 +96,19 @@ describe('DatetimePickerComponent', () => {
     fixture.detectChanges();
     tick(1);
     expect(fixture.nativeElement.querySelector('input').value).not.toBe(null);
+    flush();
+  }));
+
+  it('should expose the field name as the accessible label and the entry format as its description', fakeAsync(() => {
+    fixture.detectChanges();
+    tick(1);
+
+    const input = fixture.nativeElement.querySelector('input');
+    const formatHint = fixture.nativeElement.querySelector(`#${FIELD_ID}-format-hint`);
+
+    expect(input.getAttribute('aria-label')).toBe('X');
+    expect(input.getAttribute('aria-describedby')).toBe(`${FIELD_ID}-format-hint`);
+    expect(formatHint.textContent.trim()).toBe(`Please enter a date and time in the format ${initialDateEntryParameter}`);
     flush();
   }));
 
@@ -416,34 +429,33 @@ describe('DatetimePickerComponent', () => {
     discardPeriodicTasks();
   }));
 
-  it('should be able to change the selected time (seconds)', fakeAsync(() => {
+  it('should update the selected seconds', fakeAsync(() => {
     component.showSeconds = true;
     fixture.detectChanges();
     tick(1);
-
-    const initialValue = fixture.nativeElement.querySelector('input').value;
 
     const toggle = fixture.debugElement.query(By.css('#pickerOpener')).nativeElement;
     toggle.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
 
     expect(document.querySelector('.cdk-overlay-pane.mat-datepicker-popup')).not.toBeNull();
+    const timepickerDebugElement = fixture.debugElement.query(By.directive(NgxMatTimepickerComponent));
+    const timepicker: NgxMatTimepickerComponent<any> = timepickerDebugElement.componentInstance;
+    timepicker.value.set(moment.utc('2026-12-01T15:30:10.000Z'));
+    timepicker.form.setValue({ hour: '15', minute: '30', second: '10' }, { emitEvent: false });
+    const timeChangeSpy = jasmine.createSpy('timeChange');
+    timepicker.registerOnChange(timeChangeSpy);
 
-    const timeChanges = fixture.debugElement.queryAll(
-      By.css('.mat-mdc-icon-button')
-    );
+    const increaseSecondButton = timepickerDebugElement.queryAll(
+      By.css('button[aria-label="expand_less icon"]')
+    )[2].nativeElement;
+    increaseSecondButton.click();
+    expect(timepicker.form.controls.second.value).toBe('11');
+    tick(301);
 
-    for (let i = 0; i < 3; i++) {
-      timeChanges[5].nativeElement.click();
-    }
-    fixture.detectChanges();
-
-    const confirm = fixture.debugElement.query(By.css('.mat-datepicker-actions button')).nativeElement;
-    confirm.dispatchEvent(new MouseEvent('click'));
-    fixture.detectChanges();
-
-    // check that the the amount of seconds has been changed (avoids intermittent test failure issue)
-    expect(fixture.nativeElement.querySelector('input').value).not.toBe(initialValue);
+    expect(timepicker.value().second()).toBe(11);
+    expect(timeChangeSpy).toHaveBeenCalled();
+    expect(timeChangeSpy.calls.mostRecent().args[0].second()).toBe(11);
 
     flush();
     discardPeriodicTasks();

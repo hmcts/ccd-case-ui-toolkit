@@ -16,8 +16,12 @@
       </ng-container>
     </legend>
     <div class="datepicker-container">
+      <span [id]="caseField.id + '-format-hint'" class="govuk-visually-hidden">
+        {{'Please enter a date and time in the format' | rpxTranslate}} {{dateTimeEntryFormat}}
+      </span>
       <input class="govuk-input" #input
-        attr.aria-label="Please enter a date and time in the format | rpxTranslate {{dateTimeEntryFormat}}"
+        [attr.aria-label]="caseField.label | rpxTranslate"
+        [attr.aria-describedby]="caseField.id + '-format-hint'"
         [min]="minDate(caseField)" [max]="maxDate(caseField)" [formControl]="dateControl"
         [ngxMatDatetimePicker]="picker" (focusin)="focusIn()" (focusout)="focusOut()" (dateChange)="valueChanged()"
         ng-model-options="{timezone:'utc'}">

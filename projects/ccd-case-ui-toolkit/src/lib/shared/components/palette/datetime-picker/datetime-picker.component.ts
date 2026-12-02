@@ -9,7 +9,7 @@ import moment from 'moment';
 import { CaseField } from '../../../domain/definition/case-field.model';
 import { FormatTranslatorService } from '../../../services/case-fields/format-translator.service';
 import { AbstractFormFieldComponent } from '../base-field/abstract-form-field.component';
-import { CUSTOM_MOMENT_FORMATS } from './datetime-picker-utils';
+import { customMomentFormatsFactory } from './datetime-picker-utils';
 
 @Component({
   selector: 'ccd-datetime-picker',
@@ -17,7 +17,7 @@ import { CUSTOM_MOMENT_FORMATS } from './datetime-picker-utils';
   styleUrls: ['./datetime-picker.component.scss'],
   encapsulation: ViewEncapsulation.None,
   providers: [
-    { provide: MAT_DATE_FORMATS, useValue: CUSTOM_MOMENT_FORMATS },
+    { provide: MAT_DATE_FORMATS, useFactory: customMomentFormatsFactory },
     {
       provide: DateAdapter,
       useClass: MomentDateAdapter,
@@ -70,6 +70,8 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   public ngOnInit(): void {
     this.dateTimeEntryFormat = this.formatTranslationService.showOnlyDates(this.caseField.dateTimeEntryFormat);
     this.configureDatePicker(this.dateTimeEntryFormat);
+    // set date time format so that correct format is applied to the date picker input
+    this.setDateTimeFormat();
     // set date control based on mandatory field
     this.dateControl = (this.caseField.isMandatory ?
       this.registerControl(new FormControl(this.caseField.value || '', [Validators.required]))
@@ -201,7 +203,7 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   private formatValueAndSetErrors(): void {
     if (this.inputElement.nativeElement.value) {
       let formValue = this.inputElement.nativeElement.value;
-      formValue = moment(formValue, this.dateTimeEntryFormat).format(this.momentFormat);
+      formValue = moment(formValue, this.dateTimeEntryFormat, true).format(this.momentFormat);
       if (formValue !== 'Invalid date') {
         // if not invalid set the value as the formatted value
         this.dateControl.setValue(formValue);

@@ -16,7 +16,7 @@ describe('DatePickerRangeComponent', () => {
     component.normaliseDateRange();
 
     expect(component.formGroup.get('dateFrom').value).toEqual('2026-11-01T00:00:00.000');
-    expect(component.formGroup.get('dateTo').value).toEqual('2026-11-16T23:59:00.000');
+    expect(component.formGroup.get('dateTo').value).toEqual('2026-11-16T23:59:59.999');
   });
 
   it('should reset both date controls', () => {
@@ -41,6 +41,20 @@ describe('DatePickerRangeComponent', () => {
 
     component.formGroup.removeControl('dateTo');
     expect(() => component.normaliseDateRange()).not.toThrow();
+  });
+
+  it('should leave a malformed date unchanged and report it as invalid', () => {
+    component.formGroup.setValue({
+      dateFrom: 'tt/12/26',
+      dateTo: ''
+    });
+
+    component.normaliseDateRange();
+
+    expect(component.formGroup.value).toEqual({ dateFrom: 'tt/12/26', dateTo: '' });
+    expect(component.validateDateRange()).toEqual([
+      { id: 'dateFrom', message: 'Date From is not valid. Please provide a valid date' }
+    ]);
   });
 
   it('should identify its range controls', () => {
