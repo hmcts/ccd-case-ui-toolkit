@@ -1,9 +1,7 @@
 <div class="govuk-form-group bottom-30" [ngClass]="{'govuk-form-group--error': !fixedRadioListControl.valid && (fixedRadioListControl.dirty || fixedRadioListControl.touched)}" [id]="id()">
   <fieldset class="govuk-fieldset">
     <legend class="govuk-fieldset__legend">
-      <label class="govuk-label" [for]="id()">
-        <ng-container *ngIf="caseField.label">{{(caseField | ccdFieldLabel)}}</ng-container>
-      </label>
+      <ng-container *ngIf="caseField.label">{{(caseField | ccdFieldLabel)}}</ng-container>
       <div class="govuk-hint" *ngIf="caseField.hint_text">{{caseField.hint_text | rpxTranslate }}</div>
       <span class="govuk-error-message" *ngIf="fixedRadioListControl.errors && (fixedRadioListControl.dirty || fixedRadioListControl.touched)"><span class="govuk-visually-hidden">{{'Error:' | rpxTranslate}}</span> {{(fixedRadioListControl.errors | ccdFirstError:caseField.label)}}</span>
     </legend>

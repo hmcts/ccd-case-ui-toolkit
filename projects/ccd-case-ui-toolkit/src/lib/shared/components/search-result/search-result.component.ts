@@ -36,7 +36,7 @@ export class SearchResultComponent implements OnChanges, OnInit {
   public caseType: CaseType;
 
   @Input()
-  public caseState: CaseState;
+  public caseState: CaseState | CaseState[];
 
   @Input()
   public caseFilterFG: FormGroup;
@@ -87,7 +87,7 @@ export class SearchResultComponent implements OnChanges, OnInit {
     init?: boolean,
     jurisdiction?: Jurisdiction,
     caseType?: CaseType,
-    caseState?: CaseState,
+    caseState?: CaseState | CaseState[],
     formGroup?: FormGroup,
     metadataFields?: string[],
     page?: number
@@ -166,7 +166,7 @@ export class SearchResultComponent implements OnChanges, OnInit {
   }
 
   public canBeShared(caseView: SearchResultViewItem): boolean {
-    return caseView.supplementary_data && caseView.supplementary_data.hasOwnProperty('orgs_assigned_users');
+    return !!caseView.supplementary_data?.hasOwnProperty('orgs_assigned_users');
   }
 
   public canAnyBeShared(): boolean {
@@ -205,10 +205,8 @@ export class SearchResultComponent implements OnChanges, OnInit {
           this.selectedCases.splice(i, 1);
         }
       });
-    } else {
-      if (this.canBeShared(c)) {
-        this.selectedCases.push(c);
-      }
+    } else if (this.canBeShared(c)) {
+      this.selectedCases.push(c);
     }
     this.selection.emit(this.selectedCases);
   }
@@ -283,7 +281,10 @@ export class SearchResultComponent implements OnChanges, OnInit {
     const queryParams = {};
     queryParams[SearchResultComponent.PARAM_JURISDICTION] = this.selected.jurisdiction ? this.selected.jurisdiction.id : null;
     queryParams[SearchResultComponent.PARAM_CASE_TYPE] = this.selected.caseType ? this.selected.caseType.id : null;
-    queryParams[SearchResultComponent.PARAM_CASE_STATE] = this.selected.caseState ? this.selected.caseState.id : null;
+    const caseStates = this.getCaseStates(this.selected.caseState);
+    queryParams[SearchResultComponent.PARAM_CASE_STATE] = caseStates.length > 0
+      ? caseStates.map(state => state.id).join(',')
+      : null;
     this.changePage.emit({
       selected: this.selected,
       queryParams
@@ -296,6 +297,17 @@ export class SearchResultComponent implements OnChanges, OnInit {
       }
       topContainer.focus();
     }
+  }
+
+  public hasSelectedCaseState(): boolean {
+    return this.getCaseStates(this.caseState).length > 0;
+  }
+
+  private getCaseStates(caseState: CaseState | CaseState[]): CaseState[] {
+    if (Array.isArray(caseState)) {
+      return caseState;
+    }
+    return caseState ? [caseState] : [];
   }
 
   public buildCaseField(col: SearchResultViewColumn, result: SearchResultViewItem): CaseField {
@@ -339,14 +351,12 @@ export class SearchResultComponent implements OnChanges, OnInit {
       this.consumerSortParameters.column = column.case_field_id;
       this.consumerSortParameters.type = column.case_field_type.type;
       this.sortHandler.emit(this.consumerSortParameters);
+    } else if (this.comparator(column) === undefined) {
+      return;
+    } else if (this.isSortAscending(column)) {
+      this.sortParameters = new SortParameters(this.comparator(column), SortOrder.ASCENDING);
     } else {
-      if (this.comparator(column) === undefined) {
-        return;
-      } else if (this.isSortAscending(column)) {
-        this.sortParameters = new SortParameters(this.comparator(column), SortOrder.ASCENDING);
-      } else {
-        this.sortParameters = new SortParameters(this.comparator(column), SortOrder.DESCENDING);
-      }
+      this.sortParameters = new SortParameters(this.comparator(column), SortOrder.DESCENDING);
     }
   }
 
@@ -370,17 +380,14 @@ export class SearchResultComponent implements OnChanges, OnInit {
   public hyphenateIfCaseReferenceOrGet(col, result): any {
     if (col.case_field_id === '[CASE_REFERENCE]') {
       return this.caseReferencePipe.transform(result.case_fields[col.case_field_id]);
-    } else {
-      if (col.id) {
-        if (col.id === '[CASE_REFERENCE]') {
-          return this.caseReferencePipe.transform(result.case_fields[col.id]);
-        } else {
-          return result.case_fields[col.id];
-        }
-      } else {
-        return result.case_fields[col.case_field_id];
-      }
     }
+    if (!col.id) {
+      return result.case_fields[col.case_field_id];
+    }
+    if (col.id === '[CASE_REFERENCE]') {
+      return this.caseReferencePipe.transform(result.case_fields[col.id]);
+    }
+    return result.case_fields[col.id];
   }
 
   public draftPrefixOrGet(col, result): any {
