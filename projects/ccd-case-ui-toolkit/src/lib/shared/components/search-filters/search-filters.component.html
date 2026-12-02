@@ -1,18 +1,20 @@
 <h2 class="heading-h2" aria-label="Filters">{{'Filters' | rpxTranslate}}</h2>
 <form class="global-display">
   <div class="form-group" style="margin-top: 13px;">
-    <label class="form-label" for="s-jurisdiction">{{'Jurisdiction' | rpxTranslate}}*</label>
+    <label class="form-label" for="s-jurisdiction">{{'Jurisdiction' | rpxTranslate}}</label>
+    <div class="form-hint" id="s-jurisdiction-hint">{{'You must select a jurisdiction' | rpxTranslate}}</div>
     <select class="form-control form-control-3-4 ccd-dropdown" id="s-jurisdiction"
-            name="jurisdiction" [(ngModel)]="selected.jurisdiction" aria-controls="search-result"
+            name="jurisdiction" [(ngModel)]="selected.jurisdiction" aria-controls="search-result" aria-describedby="s-jurisdiction-hint"
             (change)="onJurisdictionIdChange()">
       <option *ngFor="let j of jurisdictions" [ngValue]="j">{{j.name | rpxTranslate}}</option>
     </select>
   </div>
   <div class="form-group">
-    <label class="form-label" for="s-case-type">{{'Case type*' | rpxTranslate}}</label>
+    <label class="form-label" for="s-case-type">{{'Case type' | rpxTranslate}}</label>
+    <div class="form-hint" id="s-case-type-hint">{{'You must select a case type' | rpxTranslate}}</div>
     <select [disabled]="isJurisdictionSelected()" class="form-control form-control-3-4 ccd-dropdown"
             id="s-case-type" name="case-type" [(ngModel)]="selected.caseType" aria-controls="search-result"
-            (change)="onCaseTypeIdChange()">
+            aria-describedby="s-case-type-hint" (change)="onCaseTypeIdChange()">
       <option *ngFor="let ct of selectedJurisdictionCaseTypes" [ngValue]="ct">{{ct.name | rpxTranslate}}</option>
     </select>
   </div>
