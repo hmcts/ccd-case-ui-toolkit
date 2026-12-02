@@ -204,6 +204,25 @@ describe('SearchFiltersComponent', () => {
       });
   }));
 
+  // accessibility test
+  it('should associate each required filter with its own hint and a plain label', () => {
+    const form: HTMLElement = fixture.nativeElement;
+    const requiredFilters = [
+      { id: 's-jurisdiction', label: 'Jurisdiction', hint: 'You must select a jurisdiction' },
+      { id: 's-case-type', label: 'Case type', hint: 'You must select a case type' }
+    ];
+
+    for (const { id, label, hint } of requiredFilters) {
+      const select = form.querySelector<HTMLSelectElement>(`select#${id}`);
+      const labelElement = form.querySelector(`label[for="${id}"]`);
+      const hintElement = form.querySelector(`#${id}-hint`);
+
+      expect(labelElement?.textContent.trim()).toBe(label);
+      expect(hintElement?.textContent.trim()).toBe(hint);
+      expect(select?.getAttribute('aria-describedby')).toBe(`${id}-hint`);
+    }
+  });
+
   it('should select the jurisdiction if there is only one jurisdiction', waitForAsync(() => {
     resetCaseTypes(JURISDICTION_1, []);
     mockSearchService.getSearchInputs.and.returnValue(createObservableFrom(TEST_SEARCH_INPUTS));
