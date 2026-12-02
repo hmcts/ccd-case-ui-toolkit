@@ -204,6 +204,7 @@ describe('SearchFiltersComponent', () => {
       });
   }));
 
+  // accessibility test
   it('should associate each required filter with its own hint and a plain label', () => {
     const form: HTMLElement = fixture.nativeElement;
     const requiredFilters = [
