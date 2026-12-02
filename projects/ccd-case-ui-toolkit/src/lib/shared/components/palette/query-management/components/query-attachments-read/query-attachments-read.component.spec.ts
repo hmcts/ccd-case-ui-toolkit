@@ -39,6 +39,7 @@ describe('QueryAttachmentsReadComponent', () => {
     ];
 
     component.ngOnChanges();
+    expect(component.caseFieldWithAttachments.label).toBe('Attachments');
     expect(component.caseFieldWithAttachments.value).toEqual(component.attachments);
   });
 });

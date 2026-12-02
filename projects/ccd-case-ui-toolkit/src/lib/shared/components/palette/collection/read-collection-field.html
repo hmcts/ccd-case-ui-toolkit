@@ -1,4 +1,6 @@
-<table *ngIf="caseField.value && caseField.value.length " class="collection-field-table" aria-label="collection table">
+<table *ngIf="caseField.value && caseField.value.length " class="collection-field-table"
+       [attr.role]="isDisplayContextParameterAvailable ? 'presentation' : null">
+  <caption *ngIf="!isDisplayContextParameterAvailable" class="govuk-visually-hidden">{{caseField.label | rpxTranslate}}</caption>
   <ng-container [ngSwitch]="isDisplayContextParameterAvailable">
     <tbody *ngSwitchCase="true">
     <tr>

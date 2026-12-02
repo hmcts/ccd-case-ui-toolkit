@@ -188,6 +188,13 @@ describe('ReadComplexFieldTableComponent', () => {
       expect(panelTitle.nativeElement.textContent).toBe(CASE_FIELD.label);
     });
 
+    it('should expose the complex field label as the table caption', () => {
+      const table = de.query(By.css('table.complex-panel-table')).nativeElement as HTMLTableElement;
+
+      expect(table.caption.textContent.trim()).toBe(CASE_FIELD.label);
+      expect(table.hasAttribute('aria-label')).toBeFalse();
+    });
+
     it('should render a table with a row containing 2 columns for each simple type', () => {
       const simpleRowsHeaders = de
         .query($COMPLEX_PANEL)
@@ -260,6 +267,8 @@ describe('ReadComplexFieldTableComponent', () => {
       expect(values.length).toBe(1);
       expect(values[0]?.componentInstance.caseField.value).toEqual(selectedUser);
       expect(de.queryAll($COMPLEX_PANEL_COMPOUND_ROWS_VALUES).length).toBe(0);
+      const table = de.query(By.css('table.complex-panel-table')).nativeElement as HTMLTableElement;
+      expect(table.caption.textContent.trim()).toBe('Complex field table');
     });
 
     it('should render a table with a row containing 1 column for each compound type', () => {
