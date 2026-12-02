@@ -23,12 +23,12 @@ describe("CaseFileViewFolderToggleComponent", () => {
     }).compileComponents();
   }));
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     fixture = TestBed.createComponent(CaseFileViewFolderToggleComponent);
     component = fixture.componentInstance;
     component.isOpen = true;
     fixture.detectChanges();
-  }));
+  });
 
   it('should emit expandAll event when Expand All action is triggered', () => {
     spyOn(component.expandAll, 'emit');

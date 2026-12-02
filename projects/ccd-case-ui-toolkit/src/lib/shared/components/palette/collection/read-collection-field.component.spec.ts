@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { MockComponent } from 'ng2-mock-component';
 import { CaseField } from '../../../domain/definition/case-field.model';
 import { FieldType } from '../../../domain/definition/field-type.model';
+import { MockRpxTranslatePipe } from '../../../test/mock-rpx-translate.pipe';
 import { PaletteContext } from '../base-field/palette-context.enum';
 import { ReadCollectionFieldComponent } from './read-collection-field.component';
 
@@ -40,7 +41,7 @@ describe('ReadCollectionFieldComponent', () => {
   }) as CaseField;
   const fieldReadComponentMock = MockComponent({
     selector: 'ccd-field-read',
-    inputs: ['caseField', 'context', 'formGroup', 'topLevelFormGroup', 'idPrefix']
+    inputs: ['caseField', 'caseFields', 'context', 'formGroup', 'topLevelFormGroup', 'idPrefix']
   });
 
   let fixture: ComponentFixture<ReadCollectionFieldComponent>;
@@ -52,7 +53,8 @@ describe('ReadCollectionFieldComponent', () => {
       .configureTestingModule({
         imports: [fieldReadComponentMock],
         declarations: [
-          ReadCollectionFieldComponent
+          ReadCollectionFieldComponent,
+          MockRpxTranslatePipe
         ],
         providers: []
       })
@@ -71,6 +73,11 @@ describe('ReadCollectionFieldComponent', () => {
   it('render values as a table with one row and one cell per value', () => {
     component.caseField.value = VALUES;
     fixture.detectChanges();
+
+    const table = de.query(By.css('table.collection-field-table')).nativeElement as HTMLTableElement;
+    expect(table.caption.textContent.trim()).toBe(CASE_FIELD.label);
+    expect(table.hasAttribute('aria-label')).toBeFalse();
+    expect(table.getAttribute('role')).toBeNull();
 
     const cells = de.queryAll($CHILD_FIELDS);
 
@@ -159,7 +166,7 @@ describe('ReadCollectionFieldComponent with display_context_parameter', () => {
   }) as CaseField;
   const fieldReadComponentMock = MockComponent({
     selector: 'ccd-field-read',
-    inputs: ['caseField', 'context', 'formGroup', 'topLevelFormGroup', 'idPrefix']
+    inputs: ['caseField', 'caseFields', 'context', 'formGroup', 'topLevelFormGroup', 'idPrefix']
   });
 
   let fixture: ComponentFixture<ReadCollectionFieldComponent>;
@@ -171,7 +178,8 @@ describe('ReadCollectionFieldComponent with display_context_parameter', () => {
       .configureTestingModule({
         imports: [fieldReadComponentMock],
         declarations: [
-          ReadCollectionFieldComponent
+          ReadCollectionFieldComponent,
+          MockRpxTranslatePipe
         ],
         providers: []
       })
@@ -191,6 +199,10 @@ describe('ReadCollectionFieldComponent with display_context_parameter', () => {
     component.caseField.value = VALUES;
     fixture.detectChanges();
     const cell = de.queryAll($CHILD_FIELDS);
+    const table = de.query(By.css('table.collection-field-table')).nativeElement as HTMLTableElement;
+
+    expect(table.getAttribute('role')).toBe('presentation');
+    expect(table.caption).toBeNull();
     expect(cell[0].name).toEqual('ccd-field-read');
   });
 });
