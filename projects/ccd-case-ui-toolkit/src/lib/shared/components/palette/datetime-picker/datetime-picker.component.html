@@ -1,4 +1,4 @@
-<div class="govuk-form-group  bottom-30" [id]="caseField.id"
+<div class="govuk-form-group  bottom-30" [id]="id()"
      [ngClass]="{'govuk-form-group--error': dateControl && !dateControl.valid && dateControl.dirty && caseFieldLabel}">
   <fieldset class="govuk-fieldset">
     <legend class="govuk-fieldset__legend">
@@ -15,16 +15,16 @@
       </ng-container>
     </legend>
     <div class="datepicker-container">
-      <span [id]="caseField.id + '-format-hint'" class="govuk-visually-hidden">
+      <span [id]="id() + '-format-hint'" class="govuk-visually-hidden">
         {{'Please enter a date and time in the format' | rpxTranslate}} {{dateTimeEntryFormat}}
       </span>
       <input class="govuk-input" #input
         [attr.aria-label]="caseField.label | rpxTranslate"
-        [attr.aria-describedby]="caseField.id + '-format-hint'"
+        [attr.aria-describedby]="id() + '-format-hint'"
         [min]="minDate(caseField)" [max]="maxDate(caseField)" [formControl]="dateControl"
         [ngxMatDatetimePicker]="picker" (focusin)="focusIn()" (focusout)="focusOut()" (dateChange)="valueChanged()"
         ng-model-options="{timezone:'utc'}">
-      <mat-datepicker-toggle matSuffix [for]="picker" id="pickerOpener"></mat-datepicker-toggle>
+      <mat-datepicker-toggle matSuffix [for]="picker" [id]="id() + '-picker-opener'"></mat-datepicker-toggle>
       <ngx-mat-datetime-picker #picker [color]="color" [touchUi]="touchUi" [hideTime]="hideTime" [startView]="startView"
         [stepHour]="stepHour" [stepSecond]="stepSecond" [stepMinute]="stepMinute" [showSeconds]="showSeconds"
         [showSpinners]="showSpinners" [disableMinute]="disableMinute" [enableMeridian]="enableMeridian"

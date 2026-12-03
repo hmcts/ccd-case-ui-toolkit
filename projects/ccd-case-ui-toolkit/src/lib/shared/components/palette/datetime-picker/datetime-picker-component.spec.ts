@@ -112,6 +112,32 @@ describe('DatetimePickerComponent', () => {
     flush();
   }));
 
+  it('should give the calendar toggle an id unique to the field', fakeAsync(() => {
+    fixture.detectChanges();
+    tick(1);
+
+    const toggle = fixture.nativeElement.querySelector('mat-datepicker-toggle');
+
+    expect(toggle.id).toBe(`${FIELD_ID}-picker-opener`);
+    flush();
+  }));
+
+  it('should prefix all ids with idPrefix so repeated fields in a collection stay unique', fakeAsync(() => {
+    component.idPrefix = 'collection_0_';
+    fixture.detectChanges();
+    tick(1);
+
+    const prefixedId = `collection_0_${FIELD_ID}`;
+    const input = fixture.nativeElement.querySelector('input');
+    const toggle = fixture.nativeElement.querySelector('mat-datepicker-toggle');
+
+    expect(fixture.nativeElement.querySelector('.govuk-form-group').id).toBe(prefixedId);
+    expect(toggle.id).toBe(`${prefixedId}-picker-opener`);
+    expect(input.getAttribute('aria-describedby')).toBe(`${prefixedId}-format-hint`);
+    expect(fixture.nativeElement.querySelector(`#${prefixedId}-format-hint`)).not.toBeNull();
+    flush();
+  }));
+
   it('should set datetime format when input clicked', fakeAsync(() => {
     fixture.detectChanges();
     tick(1);
@@ -147,7 +173,7 @@ describe('DatetimePickerComponent', () => {
     tick(1);
     expect(document.querySelector('.cdk-overlay-pane.mat-datepicker-popup')).toBeNull();
 
-    const toggle = fixture.debugElement.query(By.css('#pickerOpener')).nativeElement;
+    const toggle = fixture.debugElement.query(By.css('[id$="-picker-opener"]')).nativeElement;
     toggle.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
     expect(document.querySelector('.cdk-overlay-pane.mat-datepicker-popup')).not.toBeNull();
@@ -204,7 +230,7 @@ describe('DatetimePickerComponent', () => {
     tick(1);
     const initialValue = fixture.nativeElement.querySelector('input').value;
 
-    const toggle = fixture.debugElement.query(By.css('#pickerOpener')).nativeElement;
+    const toggle = fixture.debugElement.query(By.css('[id$="-picker-opener"]')).nativeElement;
     toggle.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
 
@@ -225,7 +251,7 @@ describe('DatetimePickerComponent', () => {
     const initialValue = fixture.nativeElement.querySelector('input').value;
     const initialDate = moment(initialValue, initialDateEntryParameter);
 
-    const toggle = fixture.debugElement.query(By.css('#pickerOpener')).nativeElement;
+    const toggle = fixture.debugElement.query(By.css('[id$="-picker-opener"]')).nativeElement;
     toggle.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
     tick();
@@ -258,7 +284,7 @@ describe('DatetimePickerComponent', () => {
     fixture.detectChanges();
     tick(1);
 
-    const toggle = fixture.debugElement.query(By.css('#pickerOpener')).nativeElement;
+    const toggle = fixture.debugElement.query(By.css('[id$="-picker-opener"]')).nativeElement;
     toggle.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
 
@@ -398,7 +424,7 @@ describe('DatetimePickerComponent', () => {
     const originalHourValue = +initialValue.substring(11, 13);
     const originalMinuteValue = +initialValue.substring(14, 16);
 
-    const toggle = fixture.debugElement.query(By.css('#pickerOpener')).nativeElement;
+    const toggle = fixture.debugElement.query(By.css('[id$="-picker-opener"]')).nativeElement;
     toggle.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
 
@@ -434,7 +460,7 @@ describe('DatetimePickerComponent', () => {
     fixture.detectChanges();
     tick(1);
 
-    const toggle = fixture.debugElement.query(By.css('#pickerOpener')).nativeElement;
+    const toggle = fixture.debugElement.query(By.css('[id$="-picker-opener"]')).nativeElement;
     toggle.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
 
@@ -469,7 +495,7 @@ describe('DatetimePickerComponent', () => {
     const initialValue = fixture.nativeElement.querySelector('input').value;
     const originalHourValue = +initialValue.substring(11, 13);
 
-    const toggle = fixture.debugElement.query(By.css('#pickerOpener')).nativeElement;
+    const toggle = fixture.debugElement.query(By.css('[id$="-picker-opener"]')).nativeElement;
     toggle.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
 
@@ -511,7 +537,7 @@ describe('DatetimePickerComponent', () => {
     const initialValue = fixture.nativeElement.querySelector('.govuk-input').value;
     const initialDate = moment(initialValue, initialDateEntryParameter);
 
-    const toggle = fixture.debugElement.query(By.css('#pickerOpener')).nativeElement;
+    const toggle = fixture.debugElement.query(By.css('[id$="-picker-opener"]')).nativeElement;
     toggle.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
     tick();
@@ -639,7 +665,7 @@ describe('DatetimePickerComponent', () => {
 });
 
 function clickFirstElement(fixture: ComponentFixture<DatetimePickerComponent>) {
-  const toggle = fixture.debugElement.query(By.css('#pickerOpener')).nativeElement;
+  const toggle = fixture.debugElement.query(By.css('[id$="-picker-opener"]')).nativeElement;
   toggle.dispatchEvent(new MouseEvent('click'));
   fixture.detectChanges();
   expect(document.querySelector('.cdk-overlay-pane.mat-datepicker-popup')).not.toBeNull();
