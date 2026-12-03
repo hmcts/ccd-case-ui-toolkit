@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output, SecurityContext, ViewEncapsulation } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewEncapsulation } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
-import { DomSanitizer } from '@angular/platform-browser';
+import DOMPurify from 'dompurify';
 import { cloneDeep } from 'lodash';
 import { CaseField, ErrorMessage, Journey } from '../../../../../domain';
 import { MultipageComponentStateService } from '../../../../../services';
@@ -30,14 +30,13 @@ export class ManageCaseFlagsComponent extends AbstractJourneyComponent implement
   public flags: Flags;
   public noFlagsError = false;
   public readonly selectedControlName = 'selectedManageCaseLocation';
-  private readonly excludedFlagStatuses: CaseFlagStatus[] = [CaseFlagStatus.INACTIVE, CaseFlagStatus.NOT_APPROVED];
+  private readonly excludedFlagStatuses = new Set<CaseFlagStatus>([CaseFlagStatus.INACTIVE, CaseFlagStatus.NOT_APPROVED]);
   public cachedControls:{
     [key: string]: AbstractControl;
   };
 
   constructor(
-    multipageComponentStateService: MultipageComponentStateService,
-    private readonly sanitizer: DomSanitizer
+    multipageComponentStateService: MultipageComponentStateService
   ) {
     super(multipageComponentStateService);
   }
@@ -65,17 +64,17 @@ export class ManageCaseFlagsComponent extends AbstractJourneyComponent implement
     if (this.flagsData) {
       this.flagsDisplayData = this.flagsData.reduce((displayData, flagsInstance) => {
         /* istanbul ignore else */
-        if (flagsInstance.flags.details && flagsInstance.flags.details.length > 0) {
+        if (flagsInstance.flags.details?.length > 0) {
           displayData = [
             ...displayData,
             ...flagsInstance.flags.details.map((detail) => this.mapFlagDetailForDisplay(detail, flagsInstance, originalStatus, originalIdToFlag))
           ];
         }
         return displayData;
-      }, []).filter((flagForDisplay) => !this.excludedFlagStatuses.includes(flagForDisplay.originalStatus as CaseFlagStatus));
+      }, []).filter((flagForDisplay) => !this.excludedFlagStatuses.has(flagForDisplay.originalStatus as CaseFlagStatus));
     }
     // Add a FormControl for the selected case flag if there is at least one flags instance remaining after mapping
-    if (this.flagsDisplayData && this.flagsDisplayData.length > 0) {
+    if (this.flagsDisplayData?.length > 0) {
       this.formGroup.addControl(this.selectedControlName, new FormControl(null));
     } else {
       // No flags display data means there are no flags to select from. The user cannot proceed with a flag update.
@@ -183,7 +182,7 @@ export class ManageCaseFlagsComponent extends AbstractJourneyComponent implement
     // CaseField formatted_value from which to get the original persisted data
     const pathToValue = flagsInstance.pathToFlagsFormGroup;
     // Root-level Flags CaseFields don't have a dot-delimited path - just the CaseField ID itself - so don't drill down
-    if (pathToValue.indexOf('.') > -1) {
+    if (pathToValue.includes('.')) {
       pathToValue.slice(pathToValue.indexOf('.') + 1).split('.').forEach((part) => {
         if (formattedValue && FieldsUtils.isNonEmptyObject(formattedValue)) {
           formattedValue = formattedValue[part];
@@ -199,6 +198,8 @@ export class ManageCaseFlagsComponent extends AbstractJourneyComponent implement
         flagDetail.flagComment_cy = originalFlagDetail.value?.flagComment_cy;
         flagDetail.otherDescription = originalFlagDetail.value?.otherDescription;
         flagDetail.otherDescription_cy = originalFlagDetail.value?.otherDescription_cy;
+        flagDetail.flagUpdateComment = originalFlagDetail.value?.flagUpdateComment;
+        flagDetail.flagUpdateComment_cy = originalFlagDetail.value?.flagUpdateComment_cy;
       }
     }
     let returnObj = {
@@ -311,6 +312,6 @@ export class ManageCaseFlagsComponent extends AbstractJourneyComponent implement
 
   // Ensure there is no dangerous HTML in the flag name or description that could lead to XSS vulnerabilities
   public sanitizeHtml(content: string | null | undefined): string {
-    return this.sanitizer.sanitize(SecurityContext.HTML, content ?? '') ?? '';
+    return DOMPurify.sanitize(content ?? '');
   }
 }

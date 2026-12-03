@@ -5,8 +5,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { QueryListItem } from './models';
 import { ReadQueryManagementFieldComponent } from './read-query-management-field.component';
-import { CaseField } from '../../../domain';
-import { JUDGE, PUI_CASE_MANAGER } from '../../../utils';
+import { CaseField, RoleKeyword } from '../../../domain';
+import { PUI_CASE_MANAGER } from '../../../utils';
 import { SessionStorageService } from '../../../services';
 import { CaseNotifier } from '../..';
 import { BehaviorSubject, of } from 'rxjs';
@@ -254,6 +254,25 @@ describe('ReadQueryManagementFieldComponent', () => {
         tick();
         expect(router.url).toBe(`/query-management/query/${caseId}/4/id-007`);
       }));
+      it('should display and navigate to query details page on click 2', fakeAsync(() => {
+        USER.roles.push(PUI_CASE_MANAGER);
+        mockSessionStorageService.getItem.and.returnValue(JSON.stringify(USER));
+        component.query.children = [new QueryListItem()];
+        component.query.children[0].isClosed = 'No';
+        component.query.id = 'id-007';
+        component.messageType = component.respondToQuery;
+
+        fixture.detectChanges();
+
+        spyOn(router, 'navigate');
+
+        const followUpButton =
+          fixture.nativeElement.querySelector('#ask-follow-up-question-external');
+        followUpButton.click();
+        tick();
+
+        expect(router.url).toBe(`/query-management/query/${caseId}/4/id-007`);
+      }));
     });
   });
 
@@ -276,7 +295,7 @@ describe('ReadQueryManagementFieldComponent', () => {
 
   describe('isJudiciaryUser', () => {
     it('should return true if the user has a judge role', () => {
-      USER.roles.push(JUDGE);
+      USER.roles.push(RoleKeyword.JUDGE);
       mockSessionStorageService.getItem.and.returnValue(JSON.stringify(USER));
       fixture.detectChanges();
       expect(component.isJudiciaryUser()).toBeTruthy();
