@@ -1,6 +1,6 @@
 {
   "name": "@hmcts/ccd-case-ui-toolkit",
-  "version": "7.4.29-innerhtml-security-update-1",
+  "version": "7.4.28-srt-rc1",
   "engines": {
     "node": ">=24.22.2"
   },
@@ -68,7 +68,7 @@
     "@angular/router": "20.3.35",
     "@angular/upgrade": "20.3.35",
     "@edium/fsm": "^3.0.2",
-    "@hmcts/ccpay-web-component": "6.5.28-v5",
+    "@hmcts/ccpay-web-component": "6.5.28-v6",
     "@hmcts/media-viewer": "4.2.50-innerhtml-security-update-1",
     "@ngrx/effects": "^20.1.0",
     "@ngrx/store": "^20.1.0",
