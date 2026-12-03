@@ -250,7 +250,9 @@ export class WriteCollectionFieldComponent extends AbstractFieldWriteComponent i
       return;
     }
 
-    const controls = Array.from(root.querySelectorAll<HTMLElement>('.form-control'));
+    const controls = Array.from(root.querySelectorAll<HTMLElement>(
+      '.govuk-input, .govuk-select, .govuk-textarea, .govuk-checkboxes__input, .govuk-radios__input'
+    ));
     const focusTarget = controls.find(control => {
       if (!(control instanceof HTMLInputElement)) {
         return true;
@@ -347,7 +349,7 @@ export class WriteCollectionFieldComponent extends AbstractFieldWriteComponent i
   }
 
   public hasUpdateAccess(role: any): boolean {
-    return !!this.caseField.acls.find(acl => acl.role === role && acl.update === true);
+    return this.caseField.acls.some(acl => acl.role === role && acl.update === true);
   }
 
   public isNotAuthorisedToDelete(index: number) {
@@ -395,7 +397,7 @@ export class WriteCollectionFieldComponent extends AbstractFieldWriteComponent i
   }
 
   private isCollectionOfSimpleType(caseField: CaseField) {
-    const notSimple = ['Collection', 'Complex'];
-    return notSimple.indexOf(caseField.field_type.collection_field_type.type) < 0;
+    const notSimple = new Set(['Collection', 'Complex']);
+    return !notSimple.has(caseField.field_type.collection_field_type.type);
   }
 }

@@ -365,12 +365,12 @@ const $FIRST_TAB_HEADER = By.css('mat-tab-group>mat-tab:first-child');
 const $CASE_TAB_HEADERS = By.css('mat-tab-group>mat-tab:not(:first-child)');
 const $NAME_TAB_CONTENT = By.css('mat-tab-group>mat-tab[data-case-tab-id="NameTab"]');
 const $PRINT_LINK = By.css('#case-viewer-control-print');
-const $ERROR_SUMMARY = By.css('.error-summary');
-const $ERROR_HEADING_GENERIC = By.css('.error-summary>h1:first-child');
+const $ERROR_SUMMARY = By.css('#case-full-access-error-summary');
+const $ERROR_HEADING_GENERIC = By.css('.govuk-error-summary__title');
 const $ERROR_MESSAGE_GENERIC = By.css('.govuk-error-summary__body>p:first-child');
-const $ERROR_HEADING_SPECIFIC = By.css('.error-summary>h2:first-child');
-const $ERROR_MESSAGE_SPECIFIC = By.css('.error-summary>p:nth-child(2)');
-const $CALLBACK_DATA_FIELD_ERROR_LIST = By.css('.error-summary-list');
+const $ERROR_HEADING_SPECIFIC = By.css('.govuk-error-summary__title');
+const $ERROR_MESSAGE_SPECIFIC = By.css('.govuk-error-summary__body>p:first-child');
+const $CALLBACK_DATA_FIELD_ERROR_LIST = By.css('#case-full-access-error-summary .govuk-error-summary__list');
 const $FIRST_FIELD_ERROR = By.css('li:first-child');
 const $SECOND_FIELD_ERROR = By.css('li:nth-child(2)');
 
@@ -582,8 +582,8 @@ const WORK_ALLOCATION_CASE_VIEW = {
   events: EVENTS,
   metadataFields: METADATA,
 };
-const $DIALOG_DELETE_BUTTON = By.css('.button[title=Delete]');
-const $DIALOG_CANCEL_BUTTON = By.css('.button[title=Cancel]');
+const $DIALOG_DELETE_BUTTON = By.css('.govuk-button[title=Delete]');
+const $DIALOG_CANCEL_BUTTON = By.css('.govuk-button[title=Cancel]');
 const DIALOG_CONFIG = new MatDialogConfig();
 const CASE_FLAGS_READ_EXTERNAL_MODE = '#ARGUMENT(READ,EXTERNAL)';
 
@@ -832,8 +832,8 @@ it('should set case view tab based on navigation end event', () => {
       const tabHeaders = de.queryAll($ALL_TAB_HEADERS);
       expect(tabHeaders.length).toBe(caseViewData.tabs.length + 1);
 
-      expect(tabHeaders.find(c => 'Name' === attr(c, 'title'))).toBeFalsy('Could not find tab Name');
-      expect(tabHeaders.find(c => 'Some Tab' === attr(c, 'title'))).toBeFalsy('Could not find tab Some Tab');
+      expect(tabHeaders.some(c => 'Name' === attr(c, 'title'))).toBeFalsy('Could not find tab Name');
+      expect(tabHeaders.some(c => 'Some Tab' === attr(c, 'title'))).toBeFalsy('Could not find tab Some Tab');
     });
 
     xit('should render the field labels based on show_condition', () => {
@@ -841,11 +841,11 @@ it('should set case view tab based on navigation end event', () => {
         .query($NAME_TAB_CONTENT)
         .queryAll(By.css('tbody>tr>th'));
 
-      expect(headers.find(r => r.nativeElement.textContent.trim() === 'Complex field'))
+        expect(headers.some(r => r.nativeElement.textContent.trim() === 'Complex field'))
         .toBeFalsy('Found row with label Complex field');
-      expect(headers.find(r => r.nativeElement.textContent.trim() === 'Last name'))
+        expect(headers.some(r => r.nativeElement.textContent.trim() === 'Last name'))
         .toBeTruthy('Cannot find row with label Last name');
-      expect(headers.find(r => r.nativeElement.textContent.trim() === 'First name'))
+        expect(headers.some(r => r.nativeElement.textContent.trim() === 'First name'))
         .toBeTruthy('Cannot find row with label First name');
     });
 
@@ -869,7 +869,7 @@ it('should set case view tab based on navigation end event', () => {
         .queryAll(By.css('tbody>tr>th'));
 
       SIMPLE_FIELDS.forEach(field => {
-        expect(headers.find(r => r.nativeElement.textContent.trim() === field.label))
+        expect(headers.some(r => r.nativeElement.textContent.trim() === field.label))
           .toBeTruthy(`Could not find row with label ${field.label}`);
       });
     });
@@ -1388,6 +1388,59 @@ describe('CaseFullAccessViewComponent - prependedTabs', () => {
   it('should display "Tasks" tab as the first tab', () => {
     const tasksTab = d.queryAll(By.css('[role="tab"]'))[0].nativeElement as HTMLElement;
     expect(tasksTab.innerText).toBe('Tasks');
+  });
+
+  it('should retain CCD special-tab positions and only prepend missing special tabs', () => {
+    comp.sortedTabs = [
+      { id: 'overview', label: 'Overview', order: 1, fields: [], show_condition: null },
+      { id: 'ccdTasks', label: 'CCD tasks', order: 2, fields: [Object.assign(new CaseField(), { id: 'TaskLauncher' })], show_condition: null },
+      { id: 'caseNotes', label: 'Case notes', order: 3, fields: [], show_condition: null },
+    ] as CaseTab[];
+    comp.caseDetails = { ...comp.caseDetails, tabs: comp.sortedTabs };
+
+    const viewerTabs = (comp as any).buildViewerTabs();
+
+    expect(viewerTabs.map((viewerTab) => viewerTab.tab.id)).toEqual([
+      'roles-and-access',
+      'overview',
+      'ccdTasks',
+      'caseNotes',
+    ]);
+    expect(viewerTabs.find((viewerTab) => viewerTab.tab.id === 'ccdTasks').contentType).toBe('tasks');
+  });
+
+  it('should render all CCD-supplied special tabs in their CCD order without fallback duplicates', () => {
+    comp.sortedTabs = [
+      { id: 'overview', label: 'Overview', order: 1, fields: [], show_condition: null },
+      { id: 'ccdTasks', label: 'CCD tasks', order: 2, fields: [Object.assign(new CaseField(), { id: 'TaskLauncher' })], show_condition: null },
+      { id: 'ccdRoles', label: 'CCD roles', order: 3, fields: [Object.assign(new CaseField(), { id: 'RolesLauncher' })], show_condition: null },
+      { id: 'ccdHearings', label: 'CCD hearings', order: 4, fields: [Object.assign(new CaseField(), { id: 'HearingsLauncher' })], show_condition: null },
+      { id: 'caseNotes', label: 'Case notes', order: 5, fields: [], show_condition: null },
+    ] as CaseTab[];
+    comp.caseDetails = { ...comp.caseDetails, tabs: comp.sortedTabs };
+
+    comp.prependedTabs = [
+      { id: 'tasks', label: 'Tasks', fields: [], show_condition: null },
+      { id: 'roles-and-access', label: 'Roles and access', fields: [], show_condition: null },
+    ];
+    comp.appendedTabs = [{ id: 'hearings', label: 'Hearings', fields: [], show_condition: null }];
+
+    const viewerTabs = (comp as any).buildViewerTabs();
+
+    expect(viewerTabs.map((viewerTab) => viewerTab.tab.id)).toEqual([
+      'overview',
+      'ccdTasks',
+      'ccdRoles',
+      'ccdHearings',
+      'caseNotes',
+    ]);
+    expect(viewerTabs.map((viewerTab) => viewerTab.contentType)).toEqual([
+      'case',
+      'tasks',
+      'roles-and-access',
+      'hearings',
+      'case',
+    ]);
   });
 });
 
@@ -2181,9 +2234,15 @@ describe('CaseFullAccessViewComponent - Overview with prepended Tabs', () => {
   });
 
   it('selects Summary without giving router anchor scrolling a matching target', () => {
-    caseViewerComponent.sortedTabs = [{
-      ...caseViewerComponent.sortedTabs[0], id: 'Summary', label: 'Summary', fields: []
-    }];
+    caseViewerComponent.caseDetails = {
+      ...caseViewerComponent.caseDetails,
+      tabs: [{
+        ...caseViewerComponent.caseDetails.tabs[0], id: 'Summary', label: 'Summary', fields: []
+      }]
+    };
+    caseViewerComponent.ngOnChanges({
+      caseDetails: new SimpleChange(null, caseViewerComponent.caseDetails, false)
+    });
     componentFixture.detectChanges();
     mockLocation.path.and.returnValue('/cases/case-details/TEST/TestAddressBookCase/1620409659381330#Summary');
     caseViewerComponent.organiseTabPosition();
@@ -2211,7 +2270,7 @@ describe('CaseFullAccessViewComponent - Overview with prepended Tabs', () => {
     convertHrefToRouterService.getHrefMarkdownLinkContent.and.returnValue(of('/case/IA/Asylum/1641014744613435/trigger/sendDirection'));
     caseViewerComponent.ngOnChanges({ prependedTabs: new SimpleChange(null, prependedTabsList, false) });
     componentFixture.detectChanges();
-    expect(caseViewerComponent.tabGroup._tabs.length).toEqual(6);
+    expect(caseViewerComponent.tabGroup._tabs.length).toEqual(5);
   });
 
   it('should return blank array when prepended tabs are null', () => {
