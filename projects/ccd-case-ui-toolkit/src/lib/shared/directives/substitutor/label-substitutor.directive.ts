@@ -5,7 +5,7 @@ import { CaseField } from '../../domain/definition/case-field.model';
 import { FieldsUtils } from '../../services/fields/fields.utils';
 import { PlaceholderService } from './services/placeholder.service';
 import { RpxTranslationService } from 'rpx-xui-translation';
-import { skip, Subscription } from 'rxjs';
+import { filter, skip, Subscription } from 'rxjs';
 
 @Directive({
   selector: '[ccdLabelSubstitutor]',
@@ -46,7 +46,10 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
       this.onLanguageChange();
     });
 
-    this.applySubstitutions();
+    // a translated field will have been interpolated already
+    if (!this.caseField.isTranslated) {
+      this.applySubstitutions();
+    }
   }
 
   private noCacheProcessing() {
@@ -67,9 +70,7 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
   }
 
   private applySubstitutions(): void {
-    this.templateTranslationSubscription?.unsubscribe();
     const fields: object = this.getReadOnlyAndFormFields();
-    this.caseField.translationHandledLocally = false;
 
     if (this.shouldSubstitute('label')) {
       this.applyLabelSubstitution(fields);
@@ -105,64 +106,55 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
 
     // Preserve the original template the first time we successfully interpolate it.
     this.caseField.originalLabel = this.caseField.originalLabel || originalLabel;
-    this.applyTranslatedLabelState(fields, originalLabel, substitutedLabel);
+
+    if (this.rpxTranslationService.language === 'cy') {
+      this.applyTranslatedLabelState(fields, originalLabel, substitutedLabel);
+    } else {
+      this.setLabelState(substitutedLabel, false);
+    }
   }
 
-
+  /** 
+   * use the translation service to translate the label and then apply the substitution  
+   */ 
   private applyTranslatedLabelState(
     fields: object,
     originalLabel: string,
     substitutedLabel: string
   ): void {
-
-    // Interpolated content must be rendered without another translation request.
-    this.caseField.translationHandledLocally = true;
-    this.setLabelState(substitutedLabel, false);
-
-    if (this.rpxTranslationService.language !== 'cy') {
-      return;
-    }
-
+    
     this.templateTranslationSubscription = this.rpxTranslationService
       .getTranslation$(originalLabel)
-      .subscribe((translatedTemplate) => {
-        if (
-          this.rpxTranslationService.language !== 'cy' ||
-          !translatedTemplate ||
-          translatedTemplate.includes('[Translation in progress]')
-        ) {
-          return;
-        }
+      .pipe(filter((translatedTemplate: any) => {
+        return this.rpxTranslationService.language === 'cy' &&
+          !this.caseField.isTranslated &&
+          translatedTemplate && 
+          !translatedTemplate?.includes('Translation in progress')}))
+      .subscribe((translatedTemplate: any) => {
+        // There can be multiple emissions before the translation is made. 
+        // These will have the English fallbacks so ignore them
+        if (translatedTemplate.trim() !== originalLabel.trim()) {
+          // Re-read values at emission time so delayed translations use the latest form/context values.
+          const latestFields = this.getReadOnlyAndFormFields();
+          const resolvedLabel =
+            this.resolvePlaceholders(latestFields, translatedTemplate);
 
-        // Initial English emissions and English fallbacks are not Welsh results.
-        if (translatedTemplate.trim() === originalLabel.trim()) {
-          this.setLabelState(substitutedLabel, false);
+          if (resolvedLabel?.trim()) {
+            this.setLabelState(resolvedLabel, true);
+          } else {
+            // Keep English content if the template cannot be resolved.
+            this.setLabelState(substitutedLabel, false);
+          }
+          this.templateTranslationSubscription?.unsubscribe();
           this.cdr.markForCheck();
-          return;
         }
-
-        // Re-read values at emission time so delayed translations use the latest form/context values.
-        const latestFields = this.getReadOnlyAndFormFields();
-        const resolvedLabel =
-          this.resolvePlaceholders(latestFields, translatedTemplate);
-
-        // Keep usable existing content if the template cannot be resolved.
-        if (resolvedLabel?.trim()) {
-          this.setLabelState(
-            resolvedLabel,
-            resolvedLabel !== substitutedLabel
-          );
-        } else {
-          this.setLabelState(substitutedLabel, false);
-        }
-
-        this.cdr.markForCheck();
       });
   }
 
   private setLabelState(label: string, isTranslated = false): void {
     this.caseField.label = label;
     this.caseField.isTranslated = isTranslated;
+    this.caseField.translationHandledLocally = isTranslated;
   }
 
   private onLanguageChange(): void {
@@ -206,7 +198,9 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
     const formFields: object = this.getFormFieldsValuesIncludingDisabled();
     // TODO: Delete following line when @Input contextFields is fixed - https://tools.hmcts.net/jira/browse/RDM-3504
     const uniqueContextFields: CaseField[] = this.removeDuplicates(this.contextFields);
-    return this.fieldsUtils.mergeLabelCaseFieldsAndFormFields(uniqueContextFields, formFields);
+    const allFields = this.fieldsUtils.mergeLabelCaseFieldsAndFormFields(uniqueContextFields, formFields);
+    console.log('allFields: ', allFields);
+    return allFields;
   }
 
   private removeDuplicates(original: CaseField[]): CaseField[] {
