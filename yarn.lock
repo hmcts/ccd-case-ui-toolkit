@@ -3008,8 +3008,8 @@ __metadata:
     "@edium/fsm": "npm:^3.0.2"
     "@eslint/eslintrc": "npm:^3.3.7"
     "@eslint/js": "npm:^10.0.0"
-    "@hmcts/ccpay-web-component": "npm:6.5.28-v5"
-    "@hmcts/media-viewer": "npm:4.2.49"
+    "@hmcts/ccpay-web-component": "npm:6.5.28"
+    "@hmcts/media-viewer": "npm:4.2.50-innerhtml-security-update-1"
     "@ngrx/effects": "npm:^20.1.0"
     "@ngrx/store": "npm:^20.1.0"
     "@ngxmc/datetime-picker": "npm:20.1.0"
@@ -3038,7 +3038,7 @@ __metadata:
     font-awesome: "npm:^4.6.1"
     gh-pages: "npm:^2.0.0"
     git-message: "npm:^2.0.2"
-    govuk-frontend: "npm:6.4.0"
+    govuk-frontend: "npm:5.13.0"
     gulp: "npm:^4.0.2"
     gulp-inline-ng2-template: "npm:^5.0.1"
     gulp-sass: "npm:^5.1.0"
@@ -3119,9 +3119,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@hmcts/ccpay-web-component@npm:6.5.28-v5":
-  version: 6.5.28-v5
-  resolution: "@hmcts/ccpay-web-component@npm:6.5.28-v5"
+"@hmcts/ccpay-web-component@npm:6.5.28":
+  version: 6.5.28
+  resolution: "@hmcts/ccpay-web-component@npm:6.5.28"
   dependencies:
     exceljs: "npm:^4.4.0"
     file-saver: "npm:^2.0.2"
@@ -3129,16 +3129,15 @@ __metadata:
   peerDependencies:
     "@angular/common": ^20.3.1
     "@angular/core": ~20.3.1
-    govuk-frontend: ^6.4.0
-  checksum: 10/21514fe1d8b37dc131139ae1fcac0d4daefb9120b94904eeceb83fe148f0d2e56b651c467d96a150951bd4ce79f05b4df6ef607f0aab15aecf58dc6c5e7e783b
+  checksum: 10/fb7de5a176d7284f17494e928565bc0f8157c1576234ed016ca6944e43e129f9bd6b09b7450675e36317b8e938b2072ebdf28a4dcc483d3267945c68eff25f88
   languageName: node
   linkType: hard
 
-"@hmcts/media-viewer@npm:4.2.49":
-  version: 4.2.49
-  resolution: "@hmcts/media-viewer@npm:4.2.49"
+"@hmcts/media-viewer@npm:4.2.50-innerhtml-security-update-1":
+  version: 4.2.50-innerhtml-security-update-1
+  resolution: "@hmcts/media-viewer@npm:4.2.50-innerhtml-security-update-1"
   dependencies:
-    "@swimlane/ngx-datatable": "npm:^23.0.1"
+    "@swimlane/ngx-datatable": "npm:23.0.1"
     moment-timezone: "npm:^0.6.2"
     mutable-div: "npm:^2.0.0"
     pdfjs-dist: "npm:^4.10.38"
@@ -3159,7 +3158,7 @@ __metadata:
     ngx-chips: 3.0.0
     rpx-xui-translation: 1.2.18
     rxjs: ^7.8.2
-  checksum: 10/e4d5e83230e00fa0f0d0f91bf3b6b6e8d7e526b29ca4f759c93a037bb6e9a7e5eb76dd24769f9a38f0302728033d10fd0d8c5769117e1abc0d7d10ab42290a6a
+  checksum: 10/a4ef1c33ae61e69b6ee20f0fe4526ed8cbe875c2f465beae39e91294bdd67b8517153480e8c93463207c85b7fc4cfa2da8c9c1dad91c73c66c9353f50d2a5fda
   languageName: node
   linkType: hard
 
@@ -5335,7 +5334,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@swimlane/ngx-datatable@npm:^23.0.1":
+"@swimlane/ngx-datatable@npm:23.0.1":
   version: 23.0.1
   resolution: "@swimlane/ngx-datatable@npm:23.0.1"
   dependencies:
@@ -12316,10 +12315,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"govuk-frontend@npm:6.4.0":
-  version: 6.4.0
-  resolution: "govuk-frontend@npm:6.4.0"
-  checksum: 10/e98a24d8e68626154775b5f84478ad12d144c1c4822d539faaf608bb3b60862d4786f6ac5f195893439b38bdb23c8177826768beb9cb793d8f8edb43e74a4e6f
+"govuk-frontend@npm:5.13.0":
+  version: 5.13.0
+  resolution: "govuk-frontend@npm:5.13.0"
+  checksum: 10/6eca01260e4eb8740c805c58a7bac034041e0190226c7ef200e49a715f630f304a5816dfea3c0c6b0cfabe30995b05b024df2824546e8dd00066059c0f8d1bdb
   languageName: node
   linkType: hard
 
