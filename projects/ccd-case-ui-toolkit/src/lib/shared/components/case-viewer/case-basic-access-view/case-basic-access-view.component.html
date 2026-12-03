@@ -7,8 +7,8 @@
     <ng-container *ngIf="accessType === 'CHALLENGED'">{{'This is because the case is outside your work area. If you request access to the case, it will be logged for auditing purposes' | rpxTranslate}}.</ng-container>
     <ng-container *ngIf="accessType === 'SPECIFIC'">{{"This could be because it's outside your jurisdiction, or you may be excluded from the case. If you request access to this case, it will be logged for auditing purposes" | rpxTranslate }}.</ng-container>
   </cut-alert>
-  <h1 class="heading-h1">#{{ caseDetails.case_id | ccdCaseReference}}</h1>
-  <h2 class="govuk-heading-m">{{'Case details' | rpxTranslate}}</h2>
+  <h1 class="heading-h1">{{ 'Case details' | rpxTranslate }}</h1>
+  <p class="govuk-body">{{ 'Case reference' | rpxTranslate }}: <strong>#{{ caseDetails.case_id | ccdCaseReference }}</strong></p>
   <dl class="govuk-summary-list">
     <div class="govuk-summary-list__row" *ngIf="caseDetails.basicFields?.caseNameHmctsInternal">
       <dt class="govuk-summary-list__key summary-key">{{'Case name' | rpxTranslate}}</dt>

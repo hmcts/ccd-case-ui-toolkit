@@ -34,10 +34,10 @@
 <ccd-activity [caseId]="caseDetails.case_id" [displayMode]="BANNER"></ccd-activity>
 <div class="grid-row">
   <div class="column-one-half">
-    <ccd-case-header [caseDetails]="caseDetails"></ccd-case-header>
-    <div class="case-viewer-controls" *ngIf="hasPrint && !isDraft() && isPrintEnabled()">
-      <a id="case-viewer-control-print" routerLink="print" class="button button-secondary">{{'Print' | rpxTranslate}}</a>
-    </div>
+    <ccd-case-header [caseDetails]="caseDetails">
+      <a *ngIf="hasPrint && !isDraft() && isPrintEnabled()" case-header-action id="case-viewer-control-print"
+         routerLink="print" class="button button-secondary govuk-!-margin-bottom-0">{{'Print' | rpxTranslate}}</a>
+    </ccd-case-header>
   </div>
   <div *ngIf="hasEventSelector" class="column-one-half">
     <ccd-event-trigger [isDisabled]="isTriggerButtonDisabled()" [triggers]="caseDetails.triggers"

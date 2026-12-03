@@ -1,5 +1,11 @@
-<h1 *ngIf="!caseTitle.label" class="heading-h1">#{{ caseDetails.case_id | ccdCaseReference}}</h1>
-
-<div *ngIf="caseTitle.label" class="case-title">
-  <ccd-label-field [caseField]="caseTitle" [labelCanBeTranslated]="false" [caseFields]="caseFields"></ccd-label-field>
+<div class="case-header-row" [class.case-header-row--custom]="caseTitle.label">
+  <h1 *ngIf="!caseTitle.label; else customTitle" class="heading-h1 govuk-!-margin-0">{{ 'Case details' | rpxTranslate }}</h1>
+  <ng-template #customTitle>
+    <div class="case-title">
+      <ccd-label-field [caseField]="caseTitle" [labelCanBeTranslated]="false" [caseFields]="caseFields"></ccd-label-field>
+    </div>
+  </ng-template>
+  <ng-content select="[case-header-action]"></ng-content>
 </div>
+
+<p *ngIf="!caseTitle.label" class="govuk-body">{{ 'Case reference' | rpxTranslate }}: <strong>#{{ caseDetails.case_id | ccdCaseReference }}</strong></p>

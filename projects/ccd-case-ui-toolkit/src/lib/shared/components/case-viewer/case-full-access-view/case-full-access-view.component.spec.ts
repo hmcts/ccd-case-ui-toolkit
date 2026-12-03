@@ -133,7 +133,8 @@ class CallbackErrorsComponent {
 
 const caseHeaderComponentMock: any = MockComponent({
   selector: 'ccd-case-header',
-  inputs: ['caseDetails']
+  inputs: ['caseDetails'],
+  template: '<ng-content select="[case-header-action]"></ng-content>'
 });
 
 const markdownComponentMock: any = MockComponent({
@@ -364,7 +365,7 @@ const $ALL_TAB_HEADERS = By.css('mat-tab-group>mat-tab');
 const $FIRST_TAB_HEADER = By.css('mat-tab-group>mat-tab:first-child');
 const $CASE_TAB_HEADERS = By.css('mat-tab-group>mat-tab:not(:first-child)');
 const $NAME_TAB_CONTENT = By.css('mat-tab-group>mat-tab[data-case-tab-id="NameTab"]');
-const $PRINT_LINK = By.css('#case-viewer-control-print');
+const $PRINT_LINK = By.css('ccd-case-header #case-viewer-control-print');
 const $ERROR_SUMMARY = By.css('.error-summary');
 const $ERROR_HEADING_GENERIC = By.css('.error-summary>h1:first-child');
 const $ERROR_MESSAGE_GENERIC = By.css('.govuk-error-summary__body>p:first-child');

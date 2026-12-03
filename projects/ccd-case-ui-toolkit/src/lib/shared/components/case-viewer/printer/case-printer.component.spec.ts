@@ -1,15 +1,15 @@
+import { CommonModule } from '@angular/common';
 import { DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { MockComponent } from 'ng2-mock-component';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { AbstractAppConfig } from '../../../../app.config';
 import { CasePrintDocument, CaseView } from '../../../domain';
+import { CaseReferencePipe } from '../../../pipes';
 import { AlertService } from '../../../services';
 import { attr, text } from '../../../test/helpers';
 import { MockRpxTranslatePipe } from '../../../test/mock-rpx-translate.pipe';
 import { CaseNotifier, CasesService } from '../../case-editor';
-import { PaletteUtilsModule } from '../../palette';
 import { CasePrinterComponent } from './case-printer.component';
 import { PrintUrlPipe } from './pipes/print-url.pipe';
 import createSpyObj = jasmine.createSpyObj;
@@ -19,13 +19,8 @@ describe('CasePrinterComponent', () => {
   const $DOCUMENT_NAME = By.css('td.document-name a');
   const $DOCUMENT_TYPE = By.css('td.document-type');
 
-  const caseHeaderComponentMock: any = MockComponent({
-    selector: 'ccd-case-header',
-    inputs: ['caseDetails']
-  });
-
   const CASE_VIEW: CaseView = {
-    case_id: '1',
+    case_id: '1234567890123456',
     case_type: {
       id: 'TestAddressBookCase',
       name: 'Test Address Book Case',
@@ -81,12 +76,10 @@ describe('CasePrinterComponent', () => {
     alertService = createSpyObj('AlertService', ['error']);
     TestBed
       .configureTestingModule({
-        imports: [
-          PaletteUtilsModule,
-          caseHeaderComponentMock
-        ],
+        imports: [CommonModule],
         declarations: [
           CasePrinterComponent,
+          CaseReferencePipe,
           PrintUrlPipe,
           // Mocks
           MockRpxTranslatePipe
@@ -106,11 +99,11 @@ describe('CasePrinterComponent', () => {
     fixture.detectChanges();
   }));
 
-  it('should render a case header', () => {
-    caseService.announceCase(CASE_VIEW);
-    const header = de.query(By.directive(caseHeaderComponentMock));
-    expect(header).toBeTruthy();
-    expect(header.componentInstance.caseDetails).toEqual(CASE_VIEW);
+  it('should render Print as the sole heading and display the formatted case reference separately', () => {
+    const headings = de.queryAll(By.css('h1, h2, h3, h4, h5, h6'));
+    expect(headings.map(heading => heading.name)).toEqual(['h1']);
+    expect(text(headings[0])).toBe('Print');
+    expect(text(de.query(By.css('p.govuk-body')))).toBe('Case reference: #1234-5678-9012-3456');
   });
 
   it('should call getPrintDocuments() on init', () => {

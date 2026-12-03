@@ -1,7 +1,15 @@
-.case-title {
-  margin-top: 47px;
-  margin-bottom: 10px;
+:host {
+  display: block;
 }
-.heading-h1 {
-  margin-top: 40px;
+
+.case-header-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 40px 0 20px;
+}
+
+.case-header-row--custom {
+  margin: 47px 0 10px;
 }

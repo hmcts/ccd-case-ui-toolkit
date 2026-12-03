@@ -1,6 +1,7 @@
 import { Location } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, DebugElement } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
@@ -16,6 +17,7 @@ META_DATA_FIELD_WITH_CHALLENGED_ACCESS.id = '[ACCESS_PROCESS]';
 META_DATA_FIELD_WITH_CHALLENGED_ACCESS.value = 'CHALLENGED';
 
 const CASE_VIEW_WITH_CHALLENGED_ACCESS: CaseView = {
+  case_id: '1234567890123456',
   case_type: {
     id: 'case_view_1_type_id',
     name: 'case view 1 type',
@@ -95,6 +97,11 @@ describe('CaseBasicAccessViewComponent', () => {
     it('should assign court or hearing centre name', () => {
         expect(component.courtOrHearingCentre).toEqual('dummy-location');
     });
+
+  it('should give Case details the primary heading and display the reference as text', () => {
+    expect(de.query(By.css('h1')).nativeElement.textContent.trim()).toBe('Case details');
+    expect(de.query(By.css('p.govuk-body')).nativeElement.textContent.trim()).toBe('Case reference: #1234-5678-9012-3456');
+  });
 
   it('should go to "CANCEL_LINK_DESTINATION" onCancel', fakeAsync(() => {
     component.onCancel();
