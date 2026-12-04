@@ -5,7 +5,7 @@ import { HttpError, TaskSearchParameter } from '../../../domain';
 import { TaskResponse } from '../../../domain/work-allocation/task-response.model';
 import { HttpErrorService, HttpService } from '../../../services';
 import { PUI_CASE_MANAGER } from '../../../utils';
-import { MULTIPLE_TASKS_FOUND, WorkAllocationService } from './work-allocation.service';
+import { WorkAllocationService } from './work-allocation.service';
 
 import createSpyObj = jasmine.createSpyObj;
 import { CaseNotifier } from './case.notifier';
@@ -332,62 +332,7 @@ describe('WorkAllocationService', () => {
     });
   });
 
-  describe('completeAppropriateTask', () => {
-
-    it('should succeed when no tasks are found', (done) => {
-      const completeSpy = spyOn(workAllocationService, 'completeTask');
-      httpService.post.and.returnValue(of({
-        tasks: []
-      }));
-      workAllocationService.completeAppropriateTask('1234567890', 'event', 'IA', 'Asylum').subscribe(result => {
-        expect(result).toBeTruthy();
-        expect(completeSpy).not.toHaveBeenCalled();
-        done();
-      });
-    });
-
-    it('should attempt to complete the task when one is found', (done) => {
-      const COMPLETE_TASK_RESULT = 'Bob';
-      const completeSpy = spyOn(workAllocationService, 'completeTask').and.returnValue(of(COMPLETE_TASK_RESULT));
-      httpService.post.and.returnValue(of({
-        tasks: [ MOCK_TASK_2 ]
-      }));
-      workAllocationService.completeAppropriateTask('1234567890', 'event', 'IA', 'Asylum').subscribe(result => {
-        expect(completeSpy).toHaveBeenCalledWith(MOCK_TASK_2.id, 'event');
-        done();
-      });
-    });
-
-    it('should throw an error when more than one task is found', (done) => {
-      const completeSpy = spyOn(workAllocationService, 'completeTask');
-      httpService.post.and.returnValue(of({
-        tasks: [ MOCK_TASK_1, MOCK_TASK_2 ]
-      }));
-      workAllocationService.completeAppropriateTask('1234567890', 'event', 'IA', 'Asylum').subscribe(() => {
-        // Should not get here... so if we do, make sure it fails.
-        done.fail('Processed multiple tasks instead of erroring');
-      }, error => {
-        expect(error.message).toEqual(MULTIPLE_TASKS_FOUND);
-        expect(completeSpy).not.toHaveBeenCalled();
-        done();
-      });
-    });
-
-    it('should throw an error when failing to complete one task', (done) => {
-      const completeSpy = spyOn(workAllocationService, 'completeTask').and.throwError(COMPLETE_ERROR.message);
-      httpService.post.and.returnValue(of({
-        tasks: [ MOCK_TASK_2 ]
-      }));
-      workAllocationService.completeAppropriateTask('1234567890', 'event', 'IA', 'Asylum').subscribe(result => {
-        // Should not get here... so if we do, make sure it fails.
-        done.fail('Completed task instead of erroring');
-      }, error => {
-        expect(completeSpy).toHaveBeenCalledWith(MOCK_TASK_2.id, 'event');
-        expect(error.message).toEqual(COMPLETE_ERROR.message); // The error for completing the task.
-        done();
-      });
-    });
-
+  describe('getTask', () => {
     it('should get the task for the task id given with log message', () => {
       workAllocationService.getTask(MOCK_TASK_1.id).subscribe();
       expect(httpService.get).toHaveBeenCalledWith(GET_TASK_URL);
@@ -401,15 +346,6 @@ describe('WorkAllocationService', () => {
       workAllocationService.getTask(MOCK_TASK_2.id).subscribe(result => {
         expect(getSpy).toHaveBeenCalledWith(MOCK_TASK_2.id);
         done();
-      });
-    });
-
-    it('should be blocked when not supported by WA', () => {
-      const completeSpy = spyOn(workAllocationService, 'completeTask');
-      mockCaseNotifier = getMockCaseNotifier(mockCaseView1);
-      workAllocationService = new WorkAllocationService(httpService, appConfig, errorService, alertService, mockCaseNotifier, sessionStorageService);
-      workAllocationService.completeAppropriateTask(null, null, 'CIVIL', 'Civil').subscribe(result => {
-        expect(result).toBe(null);
       });
     });
 
