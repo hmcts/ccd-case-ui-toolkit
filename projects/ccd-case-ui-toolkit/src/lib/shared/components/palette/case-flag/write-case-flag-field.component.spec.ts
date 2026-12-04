@@ -1050,16 +1050,24 @@ describe('WriteCaseFlagFieldComponent', () => {
     expect(component.proceedToNextState).not.toHaveBeenCalled();
   });
 
-  it('should move to the final review stage if no validation errors and current state is FLAG_UPDATE_WELSH_TRANSLATION', () => {
-    const caseFlagState: CaseFlagState = {
+  it('writes the Welsh reason into the selected flag before opening the review stage', () => {
+    component.fieldState = CaseFlagFieldState.FLAG_UPDATE_WELSH_TRANSLATION;
+    component.caseFlagParentFormGroup = new FormGroup({
+      [CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED]: new FormControl(true),
+      [CaseFlagFormFields.UPDATE_COMMENT]: new FormControl('Reason in English'),
+      [CaseFlagFormFields.UPDATE_COMMENT_WELSH]: new FormControl('Rheswm dros newid'),
+      [CaseFlagFormFields.STATUS]: new FormControl('INACTIVE')
+    });
+    component.caseFlagParentFormGroup.setParent(parentFormGroup);
+    component.onCaseFlagStateEmitted({
       currentCaseFlagFieldState: CaseFlagFieldState.FLAG_UPDATE_WELSH_TRANSLATION,
+      selectedFlag: { ...selectedFlag, caseField: component.flagsData[0].caseField },
       errorMessages: []
-    };
-    spyOn(component, 'moveToFinalReviewStage');
-    spyOn(component, 'proceedToNextState');
-    component.onCaseFlagStateEmitted(caseFlagState);
-    expect(component.moveToFinalReviewStage).toHaveBeenCalled();
-    expect(component.proceedToNextState).not.toHaveBeenCalled();
+    });
+
+    expect(component.flagsData[0].caseField.value.details[0].value.flagUpdateComment_cy).toBe('Rheswm dros newid');
+    expect(component.flagsData[0].caseField.value.details[0].value.flagUpdateComment).toBe('Reason in English');
+    expect(caseEditDataServiceSpy.setTriggerSubmitEvent).toHaveBeenCalledWith(true);
   });
 
   it('should proceed to next state if no validation errors, state not FLAG_STATUS or FLAG_UPDATE, and non-parent flag type', () => {
