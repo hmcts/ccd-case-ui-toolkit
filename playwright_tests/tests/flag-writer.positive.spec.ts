@@ -13,6 +13,31 @@ test.describe('Case Flags write steps', () => {
     await expect.poll(async () => JSON.parse(await writer.getByTestId('flag-writer-event').innerText())).toMatchObject({ errorMessages: [] });
   });
 
+  test('EXUI-4696 uses the case-type service code to load available flag types', async ({ page }) => {
+    const requests: string[] = [];
+    const serviceFlag = {
+      name: 'Service-specific access', flagCode: 'RA0002', Path: ['Party', 'Service-specific access'],
+      childFlags: [], flagComment: false, defaultStatus: 'Requested', isParent: false, externallyAvailable: true
+    };
+    await page.route('**/refdata/location/orgServices?*', (route) => {
+      const url = new URL(route.request().url());
+      requests.push(url.pathname + url.search);
+      return route.fulfill({ json: [{ service_code: 'ABC1' }] });
+    });
+    await page.route('**/refdata/commondata/caseflags/service-id/ABC1?*', (route) => {
+      const url = new URL(route.request().url());
+      requests.push(url.pathname + url.search);
+      return route.fulfill({ json: { flags: [{ FlagDetails: [{ name: 'Party', childFlags: [serviceFlag] }] }] } });
+    });
+    await page.goto('/?flags-write=create&flag-service-lookup');
+
+    await expect(page.getByTestId('flag-writer').getByLabel(serviceFlag.name, { exact: true })).toBeVisible();
+    expect(requests).toEqual([
+      '/refdata/location/orgServices?ccdCaseType=TestCase',
+      '/refdata/commondata/caseflags/service-id/ABC1?flag-type=PARTY&welsh-required=Y&available-external-flag=N'
+    ]);
+  });
+
   test('updates a requested flag to active with an explanation', async ({ page }) => {
     await page.goto('/?flags-write=update');
     const writer = page.getByTestId('flag-writer');
