@@ -24,4 +24,38 @@ test.describe('Case Flags write steps', () => {
     });
     await expect.poll(async () => JSON.parse(await writer.getByTestId('flag-writer-event').innerText())).toMatchObject({ errorMessages: [] });
   });
+
+  test('EXUI-5378 shows Other-only descriptions and EXUI-5288 captures the Welsh change reason', async ({ page }) => {
+    await page.goto('/?flags-write=translation&other-flag');
+    const writer = page.getByTestId('flag-writer');
+
+    await expect(writer.getByLabel('Other description', { exact: true })).toBeVisible();
+    await expect(writer.getByLabel('Other description (Welsh)', { exact: true })).toBeVisible();
+    await writer.getByLabel('Other description (Welsh)', { exact: true }).fill('Disgrifiad arall');
+    await expect(writer.getByLabel('Reason for change (Welsh)', { exact: true })).toBeVisible();
+    await writer.getByLabel('Reason for change (Welsh)', { exact: true }).fill('Rheswm dros newid');
+    await writer.getByRole('button', { name: 'Validate flag translation' }).click();
+
+    await expect.poll(async () => JSON.parse(await writer.getByTestId('flag-writer-value').innerText())).toMatchObject({
+      otherDescription_cy: 'Disgrifiad arall', flagUpdateComment_cy: 'Rheswm dros newid'
+    });
+    await expect.poll(async () => JSON.parse(await writer.getByTestId('flag-writer-event').innerText())).toMatchObject({ errorMessages: [] });
+  });
+
+  test('EXUI-5378 omits Other description fields for non-Other flags', async ({ page }) => {
+    await page.goto('/?flags-write=translation');
+    const writer = page.getByTestId('flag-writer');
+
+    await expect(writer.getByLabel('Other description', { exact: true })).toHaveCount(0);
+    await expect(writer.getByLabel('Other description (Welsh)', { exact: true })).toHaveCount(0);
+    await expect(writer.getByLabel('Flag comments (Welsh)', { exact: true })).toBeVisible();
+    await expect(writer.getByLabel('Reason for change (Welsh)', { exact: true })).toBeVisible();
+    await writer.getByLabel('Reason for change (Welsh)', { exact: true }).fill('Rheswm dros newid');
+    await writer.getByRole('button', { name: 'Validate flag translation' }).click();
+
+    await expect.poll(async () => JSON.parse(await writer.getByTestId('flag-writer-value').innerText())).toMatchObject({
+      flagUpdateComment_cy: 'Rheswm dros newid'
+    });
+    await expect.poll(async () => JSON.parse(await writer.getByTestId('flag-writer-event').innerText())).toMatchObject({ errorMessages: [] });
+  });
 });

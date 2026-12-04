@@ -4,7 +4,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { PaletteModule } from '../../projects/ccd-case-ui-toolkit/src/public-api';
 import { CaseFlagRefdataService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services';
-import { CaseFlagDisplayContextParameter } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/enums';
+import { CaseFlagDisplayContextParameter, CaseFlagFormFields } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/enums';
 import { flagWriterSelection, flagWriterTypes } from '../mocks/flag-writer.mock';
 
 @Component({
@@ -16,17 +16,22 @@ import { flagWriterSelection, flagWriterTypes } from '../mocks/flag-writer.mock'
   } }],
   template: `
     <section data-testid="flag-writer">
-      <ng-container *ngIf="create; else update">
+      <ng-container *ngIf="create">
         <ccd-select-flag-type #selector [formGroup]="form" hmctsServiceId="TEST"
           [isDisplayContextParameterExternal]="external" [isDisplayContextParameter2Point1Enabled]="true"
           (caseFlagStateEmitter)="receive($event)" />
         <button type="button" *ngIf="!selector.refdataError" (click)="selector.next()">Continue flag selection</button>
       </ng-container>
-      <ng-template #update>
+      <ng-container *ngIf="translation">
+        <ccd-update-flag-add-translation-form #translationForm [formGroup]="form"
+          (caseFlagStateEmitter)="receive($event)" />
+        <button type="button" (click)="translationForm.onNext()">Validate flag translation</button>
+      </ng-container>
+      <ng-container *ngIf="!create && !translation">
         <ccd-update-flag #editor [formGroup]="form" [displayContextParameter]="context"
           (caseFlagStateEmitter)="receive($event)" />
         <button type="button" (click)="editor.next()">Validate flag update</button>
-      </ng-template>
+      </ng-container>
       <output data-testid="flag-writer-value">{{ form.value | json }}</output>
       <output data-testid="flag-writer-event">{{ state | json }}</output>
     </section>
@@ -34,9 +39,21 @@ import { flagWriterSelection, flagWriterTypes } from '../mocks/flag-writer.mock'
 })
 export class FlagWriterControlsComponent {
   readonly create = new URLSearchParams(window.location.search).get('flags-write') === 'create';
+  readonly translation = new URLSearchParams(window.location.search).get('flags-write') === 'translation';
   readonly external = new URLSearchParams(window.location.search).has('external-user');
   readonly context = this.external ? CaseFlagDisplayContextParameter.UPDATE_EXTERNAL : CaseFlagDisplayContextParameter.UPDATE_2_POINT_1;
-  readonly form = new FormGroup({ selectedManageCaseLocation: new FormControl(structuredClone(flagWriterSelection)) });
+  readonly selectedFlag = structuredClone(flagWriterSelection);
+  readonly form: FormGroup = new FormGroup({ selectedManageCaseLocation: new FormControl(this.selectedFlag) });
+
+  constructor() {
+    if (this.translation) {
+      this.form.addControl(CaseFlagFormFields.UPDATE_COMMENT, new FormControl(this.selectedFlag.flagDetailDisplay.flagDetail.flagUpdateComment));
+    }
+    if (new URLSearchParams(window.location.search).has('other-flag')) {
+      this.selectedFlag.flagDetailDisplay.flagDetail.flagCode = 'OT0001';
+    }
+  }
+
   state: unknown = null;
   receive(state: unknown): void {
     // Reference-data errors can be emitted during the child's initial lifecycle.
