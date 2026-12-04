@@ -65,10 +65,11 @@ test.describe('Case Flags write steps', () => {
       otherDescription_cy: 'Disgrifiad arall', flagUpdateComment_cy: 'Rheswm dros newid'
     });
     await expect.poll(async () => JSON.parse(await writer.getByTestId('flag-writer-event').innerText())).toMatchObject({ errorMessages: [] });
+    await expect(writer.locator('ccd-case-flag-summary-list').getByText('Rheswm dros newid', { exact: true })).toBeVisible();
   });
 
   test('EXUI-5378 omits Other description fields for non-Other flags', async ({ page }) => {
-    await page.goto('/?flags-write=translation');
+    await page.goto('/?flags-write=translation&case-level-flag');
     const writer = page.getByTestId('flag-writer');
 
     await expect(writer.getByLabel('Other description', { exact: true })).toHaveCount(0);
@@ -81,6 +82,7 @@ test.describe('Case Flags write steps', () => {
     await expect.poll(async () => JSON.parse(await writer.getByTestId('flag-writer-value').innerText())).toMatchObject({
       flagUpdateComment_cy: 'Rheswm dros newid'
     });
+    await expect(writer.locator('ccd-case-flag-summary-list').getByText('Rheswm dros newid', { exact: true })).toBeVisible();
     await expect.poll(async () => JSON.parse(await writer.getByTestId('flag-writer-event').innerText())).toMatchObject({ errorMessages: [] });
   });
 });
