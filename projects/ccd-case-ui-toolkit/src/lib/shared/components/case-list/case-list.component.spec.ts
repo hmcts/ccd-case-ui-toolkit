@@ -146,6 +146,21 @@ describe('CaseListComponent', () => {
       });
     });
 
+    [0, undefined, 'all'].forEach((secondId) => {
+      it(`should activate the correct row label when the second ID is ${JSON.stringify(secondId)}`, () => {
+        component.cases = [{ ...cases[0], caseRef: 1 }, { ...cases[1], caseRef: secondId }];
+        fixture.detectChanges();
+        const rows = de.queryAll(By.css('tbody tr'));
+        const checkbox: HTMLInputElement = rows[1].query(By.css('input')).nativeElement;
+        const label: HTMLLabelElement = rows[1].query(By.css('label')).nativeElement;
+
+        expect(label.control).toBe(checkbox);
+        expect(label.textContent.trim()).toBe(`Select case ${secondId ?? 2}`);
+        label.click();
+        expect(component.selectedCases).toEqual([component.cases[1]]);
+      });
+    });
+
     it('should toggle only the case whose associated label is clicked and emit its selection', () => {
       const selection = spyOn(component.selection, 'emit');
       const checkboxes = de.queryAll(By.css('tbody input[type="checkbox"]'));
