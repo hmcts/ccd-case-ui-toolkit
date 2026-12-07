@@ -1675,6 +1675,11 @@ describe('CaseEditPageComponent - all other tests', () => {
       fixture.detectChanges();
       const title = comp.getCaseTitle();
       expect(title).toEqual('# 1234567812345678: test');
+      const renderer = fixture.debugElement.query(By.css('ccd-case-title'));
+      expect(renderer.properties['template']).toBe(title);
+      expect(renderer.properties['caseFields']).toBe(comp.caseFields);
+      expect(renderer.properties['formGroup']).toBe(comp.editForm.controls['data']);
+      expect(renderer.properties['demoteHeading']).toBe(true);
     });
 
     it('should demote a level 1 markdown heading in the case title to level 2', () => {

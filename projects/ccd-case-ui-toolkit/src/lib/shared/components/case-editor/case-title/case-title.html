@@ -1,0 +1,10 @@
+<ng-container *ngFor="let field of titleFields">
+  <ng-container ccdLabelSubstitutor [caseField]="field" [contextFields]="caseFields"
+                [formGroup]="formGroup" [elementsToSubstitute]="elementsToSubstitute">
+    <ccd-markdown *ngIf="field.isTranslated || field.translationHandledLocally; else translateTitle"
+                  [content]="formatTitle(field.label)"></ccd-markdown>
+    <ng-template #translateTitle>
+      <ccd-markdown [content]="formatTitle(field.label | rpxTranslate)"></ccd-markdown>
+    </ng-template>
+  </ng-container>
+</ng-container>

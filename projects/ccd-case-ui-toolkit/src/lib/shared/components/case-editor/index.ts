@@ -5,6 +5,7 @@ export * from './case-edit-form';
 export * from './case-edit-page';
 export * from './case-edit-submit';
 export * from './case-progress';
+export * from './case-title';
 export * from './domain';
 export * from './services';
 export * from './case-editor.module';

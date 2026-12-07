@@ -5,7 +5,8 @@
   <!--Case ID or Title -->
   <div *ngIf="getCaseTitle(); then titleBlock; else idBlock"></div>
   <ng-template #titleBlock>
-    <ccd-markdown [content]="getCaseTitle() | ccdCaseTitle: contextFields : editForm.controls['data'] | rpxTranslate"></ccd-markdown>
+    <ccd-case-title [template]="getCaseTitle()" [caseFields]="contextFields"
+                    [formGroup]="editForm.controls['data']"></ccd-case-title>
   </ng-template>
   <ng-template #idBlock>
     <h2 *ngIf="getCaseId()" class="heading-h2">#{{ getCaseId() | ccdCaseReference }}</h2>
