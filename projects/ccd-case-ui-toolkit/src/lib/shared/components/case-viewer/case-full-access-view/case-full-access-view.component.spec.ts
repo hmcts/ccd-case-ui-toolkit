@@ -848,7 +848,7 @@ it('should set case view tab based on navigation end event', () => {
       fixture.detectChanges();
 
       // Mock tabs do not instantiate matTabContent; render the real lazy template explicitly.
-      const tab = de.query(By.css('mat-tab#TranslationGuardTab'));
+      const tab = de.query(By.css('mat-tab[data-case-tab-id="TranslationGuardTab"]'));
       const content = tab.queryAllNodes(node => !!node.injector.get(TemplateRef, null))[0];
       expect(content).toBeDefined();
       content.injector.get(ViewContainerRef).createEmbeddedView(content.injector.get(TemplateRef));

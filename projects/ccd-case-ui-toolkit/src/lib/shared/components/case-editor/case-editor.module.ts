@@ -39,6 +39,7 @@ import { CaseEditPageComponent } from './case-edit-page/case-edit-page.component
 import { CaseEditSubmitComponent } from './case-edit-submit/case-edit-submit.component';
 import { CaseEditComponent } from './case-edit/case-edit.component';
 import { CaseProgressComponent } from './case-progress/case-progress.component';
+import { CaseTitleComponent } from './case-title';
 import {
   CaseNotifier,
   EventCompletionStateMachineService,
@@ -80,6 +81,7 @@ import { FocusService } from '../../services/window/focus.service';
     CaseEditSubmitComponent,
     CaseCreateComponent,
     CaseProgressComponent,
+    CaseTitleComponent,
     CaseEditGenericErrorsComponent
   ],
   exports: [

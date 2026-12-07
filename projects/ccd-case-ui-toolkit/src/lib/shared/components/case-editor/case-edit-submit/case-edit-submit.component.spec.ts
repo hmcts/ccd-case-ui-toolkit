@@ -445,6 +445,15 @@ describe('CaseEditSubmitComponent', () => {
       expect(buttons[1].nativeElement.textContent.trim()).toEqual(END_BUTTON_LABEL);
     });
 
+    it('should pass the original title, context and current form to the title renderer', () => {
+      fixture.detectChanges();
+
+      const renderer = de.query(By.css('ccd-case-title'));
+      expect(renderer.properties['template']).toBe(comp.getCaseTitle());
+      expect(renderer.properties['caseFields']).toBe(comp.contextFields);
+      expect(renderer.properties['formGroup']).toBe(comp.editForm.controls['data']);
+    });
+
     describe('CYA field label translation guards', () => {
       let translateSpy: jasmine.Spy;
       let translationService: any;

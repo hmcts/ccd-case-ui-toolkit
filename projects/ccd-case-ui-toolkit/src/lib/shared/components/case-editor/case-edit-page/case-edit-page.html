@@ -9,7 +9,8 @@
 <!--Case ID or Title -->
 <div *ngIf="getCaseTitle(); then titleBlock; else idBlock"></div>
 <ng-template #titleBlock>
-  <ccd-markdown [content]="demoteCaseTitleHeadingLevel(getCaseTitle() | ccdCaseTitle: caseFields : editForm.controls['data'] | rpxTranslate)"></ccd-markdown>
+  <ccd-case-title [template]="getCaseTitle()" [caseFields]="caseFields"
+                  [formGroup]="editForm.controls['data']" [demoteHeading]="true"></ccd-case-title>
 </ng-template>
 <ng-template #idBlock>
   <h2 *ngIf="getCaseId()" class="heading-h2">#{{ getCaseId() | ccdCaseReference }}</h2>
