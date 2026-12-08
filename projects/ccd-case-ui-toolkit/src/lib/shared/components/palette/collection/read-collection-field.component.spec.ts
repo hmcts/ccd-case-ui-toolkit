@@ -8,10 +8,10 @@ import { PaletteContext } from '../base-field/palette-context.enum';
 import { ReadCollectionFieldComponent } from './read-collection-field.component';
 
 const TRANSLATION_STATES = [
-  { isTranslated: false, translationHandledLocally: false },
-  { isTranslated: true, translationHandledLocally: false },
-  { isTranslated: false, translationHandledLocally: true },
-  { isTranslated: true, translationHandledLocally: true }
+  { isTranslated: false, labelRequiresInterpolation: false },
+  { isTranslated: true, labelRequiresInterpolation: false },
+  { isTranslated: false, labelRequiresInterpolation: true },
+  { isTranslated: true, labelRequiresInterpolation: true }
 ];
 
 describe('ReadCollectionFieldComponent', () => {
@@ -95,13 +95,13 @@ describe('ReadCollectionFieldComponent', () => {
         hidden: false,
         parent: component.caseField,
         isTranslated: component.caseField.isTranslated,
-        translationHandledLocally: component.caseField.translationHandledLocally
+        labelRequiresInterpolation: component.caseField.labelRequiresInterpolation
       });
     }
   });
 
   TRANSLATION_STATES.forEach(state => {
-    it(`should copy numbered-label flags isTranslated=${state.isTranslated}, translationHandledLocally=${state.translationHandledLocally}`, () => {
+    it(`should copy numbered-label flags isTranslated=${state.isTranslated}, labelRequiresInterpolation=${state.labelRequiresInterpolation}`, () => {
       component.caseField = Object.assign(new CaseField(), component.caseField, state, {
         label: 'Contact PRIVATE_NAME'
       });
@@ -114,7 +114,7 @@ describe('ReadCollectionFieldComponent', () => {
         expect(field).not.toBe(component.caseField);
         expect(field.label).toBe(`Contact PRIVATE_NAME ${index + 1}`);
         expect(field.isTranslated).toBe(state.isTranslated);
-        expect(field.translationHandledLocally).toBe(state.translationHandledLocally);
+        expect(field.labelRequiresInterpolation).toBe(state.labelRequiresInterpolation);
         expect(field.value).toBe(VALUES[index].value);
         expect(field.parent).toBe(component.caseField);
       });
@@ -226,7 +226,7 @@ describe('ReadCollectionFieldComponent with display_context_parameter', () => {
   });
 
   TRANSLATION_STATES.forEach(state => {
-    it(`should copy table-label flags isTranslated=${state.isTranslated}, translationHandledLocally=${state.translationHandledLocally}`, () => {
+    it(`should copy table-label flags isTranslated=${state.isTranslated}, labelRequiresInterpolation=${state.labelRequiresInterpolation}`, () => {
       component.caseField = Object.assign(new CaseField(), component.caseField, state, {
         label: 'Contact PRIVATE_NAME'
       });
@@ -238,7 +238,7 @@ describe('ReadCollectionFieldComponent with display_context_parameter', () => {
       expect(field).not.toBe(component.caseField);
       expect(field.label).toBe('Contact PRIVATE_NAME');
       expect(field.isTranslated).toBe(state.isTranslated);
-      expect(field.translationHandledLocally).toBe(state.translationHandledLocally);
+      expect(field.labelRequiresInterpolation).toBe(state.labelRequiresInterpolation);
       expect(field.value).toBe(component.caseField.value);
       expect(field.parent).toBe(component.caseField);
       expect(field.display_context_parameter).toBe(component.caseField.display_context_parameter);

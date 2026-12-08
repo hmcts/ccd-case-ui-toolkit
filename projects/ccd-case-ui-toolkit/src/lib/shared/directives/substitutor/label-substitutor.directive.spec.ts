@@ -11,6 +11,7 @@ import createSpyObj = jasmine.createSpyObj;
 import { RpxTranslatePipe, RpxTranslationConfig, RpxTranslationService } from 'rpx-xui-translation';
 import { HttpClient, HttpHandler } from '@angular/common/http';
 import { BehaviorSubject } from 'rxjs';
+import { CcdSkipRpxTranslatePipe } from '../../pipes/label-translation';
 
 class MockRpxTranslationService {
   private langSubject = new BehaviorSubject<string>('en');
@@ -101,13 +102,15 @@ describe('LabelSubstitutorDirective with the label-field template', () => {
     const englishTemplate = 'Claim fee is ${feeAmount}';
     const welshTemplate = 'Ffi hawlio yw ${feeAmount}';
     const translationService = new MockRpxTranslationService();
-    const placeholderService = createSpyObj<PlaceholderService>('placeholderService', ['resolvePlaceholders']);
+    const placeholderService = createSpyObj<PlaceholderService>('placeholderService', ['resolvePlaceholders', 'hasPlaceholders']);
+    placeholderService.hasPlaceholders.and.callFake(text => new PlaceholderService().hasPlaceholders(text));
     const mockTranslationPipe = createSpyObj<RpxTranslatePipe>('RpxTranslatePipe', ['transform']);
     placeholderService.resolvePlaceholders.and.callFake((_fields: object, text: string) =>
       text?.replace('${feeAmount}', '415')
     );
     TestBed.configureTestingModule({
       declarations: [LabelTemplateTestHostComponent, LabelSubstitutorDirective, TestMarkdownComponent, RpxTranslatePipe],
+      imports: [CcdSkipRpxTranslatePipe],
       providers: [
         FieldsUtils,
         FormatTranslatorService,
@@ -137,7 +140,7 @@ describe('LabelSubstitutorDirective with the label-field template', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Claim fee is 415');
     expect(comp.caseField.isTranslated).toBe(false);
-    expect(comp.caseField.translationHandledLocally).toBe(true);
+    expect(comp.caseField.labelRequiresInterpolation).toBe(true);
 
     translationService.translationResult.next(welshTemplate);
     fixture.detectChanges();
@@ -161,7 +164,8 @@ describe('LabelSubstitutorDirective', () => {
   let mockTranslationPipe: any;
 
   beforeEach(() => {
-    placeholderService = createSpyObj<PlaceholderService>('placeholderService', ['resolvePlaceholders']);
+    placeholderService = createSpyObj<PlaceholderService>('placeholderService', ['resolvePlaceholders', 'hasPlaceholders']);
+    placeholderService.hasPlaceholders.and.callFake(text => new PlaceholderService().hasPlaceholders(text));
     mockTranslationPipe = createSpyObj<RpxTranslatePipe>('RpxTranslatePipe', ['transform']);
 
     TestBed.configureTestingModule({
@@ -857,7 +861,53 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(labelEl.innerText).toBe(englishResolved);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
+      expect(translationService.getTranslation$).not.toHaveBeenCalled();
+    });
+
+    it('should classify the original template even when resolution leaves the text unchanged', () => {
+      placeholderService.resolvePlaceholders.and.callFake((_fields: object, text: string) => text);
+      translationService.setLanguage('cy');
+      fixture.detectChanges();
+
+      expect(comp.caseField.label).toBe(englishTemplate);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
+      expect(comp.caseField.isTranslated).toBe(false);
+      expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
+      expect(mockTranslationPipe.transform).not.toHaveBeenCalled();
+    });
+
+    it('should classify a template even when the referenced value is missing', () => {
+      const template = 'Fee is ${missingFeeAmount}';
+      comp.caseField.label = template;
+      placeholderService.resolvePlaceholders.and.callFake((fields: object, text: string) =>
+        new PlaceholderService().resolvePlaceholders(fields, text)
+      );
+      fixture.detectChanges();
+
+      expect(comp.caseField.label).toBe('Fee is ');
+      expect(comp.caseField.originalLabel).toBe(template);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
+      expect(comp.caseField.isTranslated).toBe(false);
+      expect(translationService.getTranslation$).not.toHaveBeenCalled();
+    });
+
+    it('should classify a previously interpolated label using its original template', () => {
+      comp.caseField.originalLabel = englishTemplate;
+      comp.caseField.label = englishResolved;
+      fixture.detectChanges();
+
+      expect(comp.caseField.label).toBe(englishResolved);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
+      expect(comp.caseField.originalLabel).toBe(englishTemplate);
+    });
+
+    it('should not classify a label when only other elements are selected for substitution', () => {
+      comp.elementsToSubstitute = ['hint_text'];
+      fixture.detectChanges();
+
+      expect(comp.caseField.label).toBe(englishTemplate);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(false);
       expect(translationService.getTranslation$).not.toHaveBeenCalled();
     });
 
@@ -868,7 +918,7 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(labelEl.innerText).toBe(englishResolved);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
 
       translationService.translationResult.next(englishTemplate + ' [Translation in progress]');
@@ -883,7 +933,7 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(labelEl.innerText).toBe(welshResolved);
       expect(comp.caseField.isTranslated).toBe(true);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(comp.caseField.originalLabel).toBe(englishTemplate);
       expect(placeholderService.resolvePlaceholders).toHaveBeenCalledWith(
         jasmine.objectContaining({ LabelA: 'ValueA' }),
@@ -912,7 +962,7 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(labelEl.innerText).toBe(englishResolved);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
       expect(mockTranslationPipe.transform).not.toHaveBeenCalled();
     });
@@ -944,7 +994,7 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(labelEl.innerText).toBe(englishResolved);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
     });
 
@@ -973,7 +1023,7 @@ describe('LabelSubstitutorDirective', () => {
       expect(translationService.getTranslation$).not.toHaveBeenCalled();
       expect(comp.caseField.label).toBe(label);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(false);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(false);
     });
 
     it('should preserve the original template across repeated language switches', () => {
@@ -1026,7 +1076,7 @@ describe('LabelSubstitutorDirective', () => {
       fixture.detectChanges();
 
       expect(labelEl.innerText).toBe(englishResolved);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
 
       translationService.translationResult.next(welshTemplate);
@@ -1064,7 +1114,7 @@ describe('LabelSubstitutorDirective', () => {
       fixture.detectChanges();
 
       expect(labelEl.innerText).toBe(interpolated);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(original);
 
       translationService.translationResult.next(brokenWelsh);
@@ -1074,7 +1124,7 @@ describe('LabelSubstitutorDirective', () => {
       expect(translationService.getTranslation$).not.toHaveBeenCalledWith(interpolated);
       expect(mockTranslationPipe.transform).not.toHaveBeenCalled();
       expect(comp.caseField.originalLabel).toBe(original);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
     });
 
     it('should keep an existing English label when the original template can no longer be resolved', () => {
@@ -1093,7 +1143,7 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(comp.caseField.label).toBe(resolvedTable);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).not.toHaveBeenCalled();
     });
 
@@ -1110,7 +1160,7 @@ describe('LabelSubstitutorDirective', () => {
       expect(pendingTranslation.closed).toBe(true);
       expect(labelEl.innerText).toBe(englishResolved);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
     });
 
@@ -1181,7 +1231,7 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(labelEl.innerText).toBe(englishResolved);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
     });
 
@@ -1197,7 +1247,7 @@ describe('LabelSubstitutorDirective', () => {
       expect(translationSubscription.closed).toBe(true);
       expect(comp.caseField.label).toBe(englishTemplate);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(false);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(false);
 
       translationService.translationResult.next(welshTemplate);
       translationService.setLanguage('en');
@@ -1205,7 +1255,7 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(comp.caseField.label).toBe(englishTemplate);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(false);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(false);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
     });
 

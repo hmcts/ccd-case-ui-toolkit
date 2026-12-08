@@ -1,7 +1,7 @@
 <div class="complex-panel">
   <dl class="complex-panel-title">
     <dt>
-      <span class="text-16">{{ (caseField.isTranslated || caseField.translationHandledLocally)
+      <span class="text-16">{{ (caseField | ccdSkipRpxTranslate)
           ? caseField.label
           : (caseField.label | rpxTranslate) }}</span>
     </dt>
@@ -24,7 +24,7 @@
           <ng-template #SimpleRow>
             <tr class="complex-panel-simple-field" [hidden]="field.hidden">
               <th *ngIf="field.label" scope="row">
-                <span class="text-16">{{ (field.isTranslated || field.translationHandledLocally)
+                <span class="text-16">{{ (field | ccdSkipRpxTranslate)
                     ? field.label
                     : (field.label | rpxTranslate) }}</span>
               </th>

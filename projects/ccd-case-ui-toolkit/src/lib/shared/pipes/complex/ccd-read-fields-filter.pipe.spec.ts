@@ -86,12 +86,12 @@ function buildNestedCollectionFixture(parentFieldValue: any, hasCollectionAncest
 describe('ReadFieldsFilterPipe', () => {
   describe('child label state when cloning', () => {
     (['CaseField instance', 'plain object'] as const).forEach(sourceType => {
-      (['isTranslated', 'translationHandledLocally'] as const).forEach(flag => {
+      (['isTranslated', 'labelRequiresInterpolation'] as const).forEach(flag => {
         it(`should preserve ${flag} from a ${sourceType} without changing the source`, () => {
           const properties = {
             id: 'contact', label: 'Contact PRIVATE_NAME',
             field_type: { id: 'Text', type: 'Text' },
-            isTranslated: false, translationHandledLocally: false,
+            isTranslated: false, labelRequiresInterpolation: false,
             [flag]: true, value: undefined
           };
           const source = sourceType === 'CaseField instance'
@@ -105,7 +105,7 @@ describe('ReadFieldsFilterPipe', () => {
           expect(clone.label).toBe('Contact PRIVATE_NAME');
           expect(clone.value).toBe('Row value');
           expect(clone.isTranslated).toBe(source.isTranslated);
-          expect(clone.translationHandledLocally).toBe(source.translationHandledLocally);
+          expect(clone.labelRequiresInterpolation).toBe(source.labelRequiresInterpolation);
           expect(source.value).toBeUndefined();
           expect(source.label).toBe('Contact PRIVATE_NAME');
           expect(source[flag]).toBe(true);
@@ -119,13 +119,13 @@ describe('ReadFieldsFilterPipe', () => {
       });
       const parent = getComplexField('contacts', [source], { contact: 'Row value' });
       parent.isTranslated = true;
-      parent.translationHandledLocally = true;
+      parent.labelRequiresInterpolation = true;
 
       const [clone] = new ReadFieldsFilterPipe().transform(parent, true);
 
       expect(clone.label).toBe('Contact');
       expect(!!clone.isTranslated).toBe(false);
-      expect(!!clone.translationHandledLocally).toBe(false);
+      expect(!!clone.labelRequiresInterpolation).toBe(false);
     });
 
     it('should produce independent row values without mutating the shared child definition', () => {
@@ -137,16 +137,16 @@ describe('ReadFieldsFilterPipe', () => {
       const [second] = pipe.transform(getComplexField('second', [source], { contact: 'Second row' }), true);
 
       first.label = 'Contact FIRST_PRIVATE_NAME';
-      first.translationHandledLocally = true;
+      first.labelRequiresInterpolation = true;
 
       expect(first).not.toBe(second);
       expect(first.value).toBe('First row');
       expect(second.value).toBe('Second row');
       expect(second.label).toBe('Contact ${personName}');
-      expect(!!second.translationHandledLocally).toBe(false);
+      expect(!!second.labelRequiresInterpolation).toBe(false);
       expect(source.label).toBe('Contact ${personName}');
       expect(source.value).toBeUndefined();
-      expect(source.translationHandledLocally).toBe(false);
+      expect(source.labelRequiresInterpolation).toBe(false);
     });
   });
 

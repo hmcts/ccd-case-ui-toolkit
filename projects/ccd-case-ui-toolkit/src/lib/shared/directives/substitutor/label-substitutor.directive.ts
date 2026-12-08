@@ -69,7 +69,7 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
   private applySubstitutions(): void {
     this.templateTranslationSubscription?.unsubscribe();
     const fields: object = this.getReadOnlyAndFormFields();
-    this.caseField.translationHandledLocally = false;
+    this.caseField.labelRequiresInterpolation = false;
 
     if (this.shouldSubstitute('label')) {
       this.applyLabelSubstitution(fields);
@@ -88,23 +88,21 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
     // placeholder values were inserted. That gives us a clean starting point when the user
     // changes language or returns to the page later.
     const originalLabel = this.caseField.originalLabel || currentLabel;
+    this.caseField.labelRequiresInterpolation = this.placeholderService.hasPlaceholders(originalLabel);
     const substitutedCurrentLabel = this.resolvePlaceholders(fields, currentLabel);
+
+    if (!this.caseField.labelRequiresInterpolation) {
+      // Static labels remain the render layer's responsibility.
+      this.setLabelState(substitutedCurrentLabel);
+      return;
+    }
+
+    // Classify from the original template even when replacement values are unavailable.
+    this.caseField.originalLabel = this.caseField.originalLabel || originalLabel;
     const substitutedOriginalLabel = originalLabel === currentLabel
       ? substitutedCurrentLabel
       : this.resolvePlaceholders(fields, originalLabel);
     const substitutedLabel = substitutedCurrentLabel || substitutedOriginalLabel;
-    const hasAnyLabelSubstitution = (currentLabel && currentLabel !== substitutedCurrentLabel)
-      || (originalLabel && originalLabel !== substitutedOriginalLabel);
-
-    if (!hasAnyLabelSubstitution) {
-      // No placeholders were resolved, so keep the current label and allow the render layer
-      // to translate it normally if needed.
-      this.setLabelState(substitutedLabel);
-      return;
-    }
-
-    // Preserve the original template the first time we successfully interpolate it.
-    this.caseField.originalLabel = this.caseField.originalLabel || originalLabel;
     this.applyTranslatedLabelState(fields, originalLabel, substitutedLabel);
   }
 
@@ -115,8 +113,7 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
     substitutedLabel: string
   ): void {
 
-    // Interpolated content must be rendered without another translation request.
-    this.caseField.translationHandledLocally = true;
+    // Keep the original-template classification while Welsh is pending or unavailable.
     this.setLabelState(substitutedLabel, false);
 
     if (this.rpxTranslationService.language !== 'cy') {
@@ -184,7 +181,7 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
     // Check if isTranslated is a property on caseField before setting it
     if (this.caseField) {
       this.caseField.isTranslated = false;
-      this.caseField.translationHandledLocally = false;
+      this.caseField.labelRequiresInterpolation = false;
     }
   }
 

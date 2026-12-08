@@ -82,7 +82,7 @@ export class ReadComplexFieldCollectionTableComponent extends AbstractFieldReadC
       value,
       field_type: fieldType,
       isTranslated: !!sourceField?.isTranslated,
-      translationHandledLocally: !!sourceField?.translationHandledLocally
+      labelRequiresInterpolation: !!sourceField?.labelRequiresInterpolation
     });
   }
 

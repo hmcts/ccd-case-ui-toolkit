@@ -54,7 +54,7 @@ describe('FieldLabelPipe', () => {
   it('should render locally handled English fallback and Welsh results without another lookup', () => {
     const field = Object.assign(new CaseField(), {
       label: 'English fallback PRIVATE_NAME',
-      translationHandledLocally: true
+      labelRequiresInterpolation: true
     });
 
     expect(fieldLabelPipe.transform(field)).toBe('English fallback PRIVATE_NAME');
@@ -67,7 +67,7 @@ describe('FieldLabelPipe', () => {
     expect(translationPipeMock.transform).not.toHaveBeenCalled();
   });
 
-  (['isTranslated', 'translationHandledLocally'] as const).forEach((flag) => {
+  (['isTranslated', 'labelRequiresInterpolation'] as const).forEach((flag) => {
     ['OPTIONAL', 'optional'].forEach((displayContext) => {
       it(`should translate only Optional when ${flag} is true and display_context is ${displayContext}`, () => {
         const field = Object.assign(new CaseField(), {

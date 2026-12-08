@@ -4,7 +4,7 @@
       <tr>
         <th class="complex-field-title">
           <dl class="complex-panel-title">
-            <dt><span class="text-16">{{ (caseField.isTranslated || caseField.translationHandledLocally)
+            <dt><span class="text-16">{{ (caseField | ccdSkipRpxTranslate)
                 ? caseField.label
                 : (caseField.label | rpxTranslate) }}</span></dt>
           </dl>

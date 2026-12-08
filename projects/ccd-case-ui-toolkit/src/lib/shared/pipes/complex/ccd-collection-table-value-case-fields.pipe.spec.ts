@@ -6,12 +6,12 @@ import { ReadFieldsFilterPipe } from './ccd-read-fields-filter.pipe';
 describe('CcdCollectionTableCaseFieldsFilterPipe', () => {
   describe('child label state through the collection pipeline', () => {
     (['CaseField instance', 'plain object'] as const).forEach(sourceType => {
-      (['isTranslated', 'translationHandledLocally'] as const).forEach(flag => {
+      (['isTranslated', 'labelRequiresInterpolation'] as const).forEach(flag => {
         it(`should preserve ${flag} from a ${sourceType} through both filters`, () => {
           const properties = {
             id: 'contact', label: 'Contact PRIVATE_NAME',
             field_type: { id: 'Text', type: 'Text' },
-            isTranslated: false, translationHandledLocally: false,
+            isTranslated: false, labelRequiresInterpolation: false,
             [flag]: true, value: undefined
           };
           const source = sourceType === 'CaseField instance'
@@ -30,11 +30,11 @@ describe('CcdCollectionTableCaseFieldsFilterPipe', () => {
 
           expect(copiedDefinition).not.toBe(source);
           expect(copiedDefinition.isTranslated).toBe(source.isTranslated);
-          expect(copiedDefinition.translationHandledLocally).toBe(source.translationHandledLocally);
+          expect(copiedDefinition.labelRequiresInterpolation).toBe(source.labelRequiresInterpolation);
           expect(renderedChild.label).toBe('Contact PRIVATE_NAME');
           expect(renderedChild.value).toBe('Row value');
           expect(renderedChild.isTranslated).toBe(source.isTranslated);
-          expect(renderedChild.translationHandledLocally).toBe(source.translationHandledLocally);
+          expect(renderedChild.labelRequiresInterpolation).toBe(source.labelRequiresInterpolation);
           expect(source.value).toBeUndefined();
           expect(source[flag]).toBe(true);
           expect(row).toEqual({ contact: 'Row value' });
@@ -46,7 +46,7 @@ describe('CcdCollectionTableCaseFieldsFilterPipe', () => {
       const source = newCaseField('contact', 'Contact', null, textFieldType(), 'OPTIONAL').build();
       const parent = Object.assign(new CaseField(), {
         id: 'contacts', label: 'Contacts PRIVATE_NAME',
-        isTranslated: true, translationHandledLocally: true
+        isTranslated: true, labelRequiresInterpolation: true
       });
       const entries = [{
         key: 'contact', value: { caseField: source, label: source.label, type: { type: 'Text' } }
@@ -58,9 +58,9 @@ describe('CcdCollectionTableCaseFieldsFilterPipe', () => {
 
       expect(renderedChild.label).toBe('Contact');
       expect(!!renderedChild.isTranslated).toBe(false);
-      expect(!!renderedChild.translationHandledLocally).toBe(false);
+      expect(!!renderedChild.labelRequiresInterpolation).toBe(false);
       expect(source.isTranslated).toBe(false);
-      expect(source.translationHandledLocally).toBe(false);
+      expect(source.labelRequiresInterpolation).toBe(false);
     });
   });
 

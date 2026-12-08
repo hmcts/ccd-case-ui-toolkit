@@ -169,7 +169,7 @@ describe('ReadComplexFieldRawComponent', () => {
       expect(translateSpy).not.toHaveBeenCalled();
     });
 
-    (['isTranslated', 'translationHandledLocally'] as const).forEach(flag => {
+    (['isTranslated', 'labelRequiresInterpolation'] as const).forEach(flag => {
       it(`should bypass translation of an eligible heading when ${flag} is true`, () => {
         const child = renderField('Ordinary heading');
         child.label = 'Resolved PRIVATE_NAME';
@@ -191,7 +191,7 @@ describe('ReadComplexFieldRawComponent', () => {
 
       expect(heading()).toBe('Contact PRIVATE_NAME');
       expect(child.isTranslated).toBe(false);
-      expect(child.translationHandledLocally).toBe(true);
+      expect(child.labelRequiresInterpolation).toBe(true);
 
       translationResult$.next(template + ' [Translation in progress]');
       fixture.detectChanges();
@@ -218,7 +218,7 @@ describe('ReadComplexFieldRawComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('Label heading');
 
       child.label = 'Label PRIVATE_NAME';
-      child.translationHandledLocally = true;
+      child.labelRequiresInterpolation = true;
       fixture.detectChanges();
 
       expect(heading()).toBe('Label PRIVATE_NAME');

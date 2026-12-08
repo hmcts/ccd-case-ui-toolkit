@@ -22,7 +22,7 @@
           <div class="collection-title">
             <div class="float-left">
               <legend class="govuk-fieldset__legend">
-                <label [for]="item.prefix + i"><h3 class="heading-h3">{{ (caseField.isTranslated || caseField.translationHandledLocally)
+                <label [for]="item.prefix + i"><h3 class="heading-h3">{{ (caseField | ccdSkipRpxTranslate)
                     ? itemLabel(i)
                     : (itemLabel(i) | rpxTranslate) }}</h3></label>
               </legend>

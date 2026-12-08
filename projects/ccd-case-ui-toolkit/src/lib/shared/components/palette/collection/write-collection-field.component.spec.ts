@@ -179,7 +179,7 @@ describe('WriteCollectionFieldComponent', () => {
       expect(removeLabels()).toEqual(['Translated: Remove X', 'Translated: Remove X 2']);
     });
 
-    (['isTranslated', 'translationHandledLocally'] as const).forEach(flag => {
+    (['isTranslated', 'labelRequiresInterpolation'] as const).forEach(flag => {
       it(`should render item labels directly when ${flag} is true and translate only the Remove command`, () => {
         component.caseField.label = 'Contact PRIVATE_NAME';
         component.caseField[flag] = true;
@@ -194,13 +194,13 @@ describe('WriteCollectionFieldComponent', () => {
         expect(translateSpy.calls.allArgs().some(args => args[0]?.includes('PRIVATE_NAME'))).toBe(false);
         de.queryAll($WRITE_FIELDS).forEach(element => {
           expect(element.componentInstance.caseField.isTranslated).not.toBe(true);
-          expect(element.componentInstance.caseField.translationHandledLocally).not.toBe(true);
+          expect(element.componentInstance.caseField.labelRequiresInterpolation).not.toBe(true);
         });
       });
     });
 
     it('should display locally handled English fallback and Welsh updates without another lookup', () => {
-      component.caseField.translationHandledLocally = true;
+      component.caseField.labelRequiresInterpolation = true;
       component.caseField.label = 'Contact PRIVATE_NAME';
       fixture.detectChanges();
       expect(headings()).toEqual(['Contact PRIVATE_NAME', 'Contact PRIVATE_NAME 2']);

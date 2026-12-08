@@ -107,7 +107,7 @@ describe('ReadComplexFieldTableComponent', () => {
       expect(translationService.getTranslation$).not.toHaveBeenCalled();
     });
 
-    (['isTranslated', 'translationHandledLocally'] as const).forEach(flag => {
+    (['isTranslated', 'labelRequiresInterpolation'] as const).forEach(flag => {
       it(`should bypass parent translation when ${flag} is true while still translating an ordinary child`, () => {
         component.caseField.label = 'Parent PRIVATE_NAME';
         component.caseField[flag] = true;
@@ -135,7 +135,7 @@ describe('ReadComplexFieldTableComponent', () => {
 
     it('should display parent states supplied by an outer substitutor without translating resolved values', () => {
       component.caseField.label = 'English parent PRIVATE_NAME';
-      component.caseField.translationHandledLocally = true;
+      component.caseField.labelRequiresInterpolation = true;
       fixture.detectChanges();
 
       expect(parentHeading()).toBe('English parent PRIVATE_NAME');
@@ -161,7 +161,7 @@ describe('ReadComplexFieldTableComponent', () => {
 
       expect(childHeading()).toBe('Contact PRIVATE_NAME');
       expect(renderedChild().isTranslated).toBe(false);
-      expect(renderedChild().translationHandledLocally).toBe(true);
+      expect(renderedChild().labelRequiresInterpolation).toBe(true);
 
       translationResult$.next(template + ' [Translation in progress]');
       fixture.detectChanges();
@@ -194,7 +194,7 @@ describe('ReadComplexFieldTableComponent', () => {
       fixture.detectChanges();
 
       expect(component.caseField.isTranslated).toBeUndefined();
-      expect(component.caseField.translationHandledLocally).toBeUndefined();
+      expect(component.caseField.labelRequiresInterpolation).toBeUndefined();
       expect(parentHeading()).toBe('Translated: Collection heading 1');
       expect(translateSpy).toHaveBeenCalledWith('Collection heading 1');
     });

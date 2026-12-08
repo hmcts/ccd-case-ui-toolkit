@@ -97,7 +97,7 @@ describe('ReadComplexFieldCollectionTableComponent', () => {
       expect(de.query($COMPLEX_PANEL_SIMPLE_ROWS_HEADERS_CLICK).attributes['aria-label']).toBe('Translated: Sort Name');
     });
 
-    (['isTranslated', 'translationHandledLocally'] as const).forEach(flag => {
+    (['isTranslated', 'labelRequiresInterpolation'] as const).forEach(flag => {
       it(`should bypass parent label translation when ${flag} is true without bypassing child translation`, () => {
         component.caseField.label = 'Contacts PRIVATE_NAME';
         component.caseField[flag] = true;
