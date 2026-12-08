@@ -89,13 +89,13 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
     // changes language or returns to the page later.
     const originalLabel = this.caseField.originalLabel || currentLabel;
     this.caseField.labelRequiresInterpolation = this.placeholderService.hasPlaceholders(originalLabel);
-    const substitutedCurrentLabel = this.resolvePlaceholders(fields, currentLabel);
-
     if (!this.caseField.labelRequiresInterpolation) {
       // Static labels remain the render layer's responsibility.
-      this.setLabelState(substitutedCurrentLabel);
+      this.setLabelState(currentLabel);
       return;
     }
+
+    const substitutedCurrentLabel = this.resolvePlaceholders(fields, currentLabel);
 
     // Classify from the original template even when replacement values are unavailable.
     this.caseField.originalLabel = this.caseField.originalLabel || originalLabel;
