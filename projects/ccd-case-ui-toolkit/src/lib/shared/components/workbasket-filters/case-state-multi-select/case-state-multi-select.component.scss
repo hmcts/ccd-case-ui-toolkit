@@ -1,3 +1,8 @@
+@use "govuk-frontend/dist/govuk/components/select/mixin" as govuk-select;
+@use '../../../../components/typography.scss' as *;
+
+@include govuk-select.styles;
+
 :host {
   display: block;
   width: 100%;
@@ -23,8 +28,13 @@
 }
 
 .case-state-multi-select__trigger {
+  @include core-12pt;
+
   position: relative;
+  display: block;
+  width: 100%;
   padding-right: 35px;
+  cursor: default;
   text-align: left;
   white-space: nowrap;
   overflow: hidden;
