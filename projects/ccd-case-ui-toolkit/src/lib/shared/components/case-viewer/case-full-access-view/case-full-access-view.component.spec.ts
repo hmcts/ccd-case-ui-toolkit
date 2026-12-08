@@ -55,6 +55,7 @@ import { OrderService } from '../../../services/order';
 import { attr, text } from '../../../test/helpers';
 import { MockRpxTranslatePipe } from '../../../test/mock-rpx-translate.pipe';
 import { CaseEditComponent, CaseEditPageComponent, CaseNotifier, ConvertHrefToRouterService, PageValidationService, WizardFactoryService } from '../../case-editor';
+import { CaseHeaderComponent } from '../../case-header/case-header.component';
 import { DeleteOrCancelDialogComponent } from '../../dialogs';
 import { CaseFlagStatus, PaletteModule } from '../../palette';
 import { PVP_DISPLAY_TEXT, PVP_FLAG_CODE } from '../../palette/case-flag/utils/case-flag-priority.utils';
@@ -367,9 +368,8 @@ const $CASE_TAB_HEADERS = By.css('mat-tab-group>mat-tab:not(:first-child)');
 const $NAME_TAB_CONTENT = By.css('mat-tab-group>mat-tab[data-case-tab-id="NameTab"]');
 const $PRINT_LINK = By.css('#case-viewer-control-print');
 const $ERROR_SUMMARY = By.css('.error-summary');
-const $ERROR_HEADING_GENERIC = By.css('.error-summary>h1:first-child');
+const $ERROR_HEADING = By.css('h2.error-summary-heading');
 const $ERROR_MESSAGE_GENERIC = By.css('.govuk-error-summary__body>p:first-child');
-const $ERROR_HEADING_SPECIFIC = By.css('.error-summary>h2:first-child');
 const $ERROR_MESSAGE_SPECIFIC = By.css('.error-summary>p:nth-child(2)');
 const $CALLBACK_DATA_FIELD_ERROR_LIST = By.css('.error-summary-list');
 const $FIRST_FIELD_ERROR = By.css('li:first-child');
@@ -682,12 +682,13 @@ describe('CaseFullAccessViewComponent', () => {
           RouterTestingModule,
           caseActivityComponentMock,
           fieldReadComponentMock,
-          caseHeaderComponentMock,
           linkComponentMock,
           markdownComponentMock
         ],
         declarations: [
           CaseFullAccessViewComponent,
+          CaseHeaderComponent,
+          CaseReferencePipe,
           LabelSubstitutorDirective,
           DeleteOrCancelDialogComponent,
           CallbackErrorsComponent,
@@ -700,7 +701,6 @@ describe('CaseFullAccessViewComponent', () => {
         providers: [
           FieldsUtils,
           PlaceholderService,
-          CaseReferencePipe,
           { provide: NavigationNotifierService, useValue: navigationNotifierService },
           { provide: ErrorNotifierService, useValue: errorNotifierService },
           { provide: CaseNotifier, useValue: caseNotifier },
@@ -806,7 +806,7 @@ it('should set case view tab based on navigation end event', () => {
   });
 
   it('should render a case header', () => {
-    const header = de.query(By.directive(caseHeaderComponentMock));
+    const header = de.query(By.directive(CaseHeaderComponent));
     expect(header).toBeTruthy();
     expect(header.componentInstance.caseDetails).toEqual(caseViewData);
   });
@@ -1109,22 +1109,18 @@ it('should set case view tab based on navigation end event', () => {
     expect(component.ignoreWarning).toBeFalsy();
   });
 
-  xit('should display generic error heading and message when form error is set but no callback errors, warnings, or error details', () => {
-    ERROR.status = 200;
-    ERROR.callbackErrors = null;
-    ERROR.callbackWarnings = null;
-    ERROR.details = null;
-    errorNotifierService.announceError(ERROR);
+  it('should label the generic error summary with an h2 and keep Case details as the only h1', () => {
+    component.error = new HttpError();
     fixture.detectChanges();
 
     const error = de.query($ERROR_SUMMARY);
-    // expect(error).toBeTruthy();
+    const errorHeading = error.query($ERROR_HEADING);
 
-    const errorHeading = error.query($ERROR_HEADING_GENERIC);
+    expect(de.queryAll(By.css('h1')).map(text)).toEqual(['Case details']);
     expect(text(errorHeading)).toBe(ERROR_HEADING_GENERIC);
-
-    const errorMessage = error.query($ERROR_MESSAGE_GENERIC);
-    expect(text(errorMessage)).toBe(ERROR_MESSAGE_GENERIC);
+    expect(attr(error, 'role')).toBe('group');
+    expect(attr(error, 'aria-labelledby')).toBe(errorHeading.nativeElement.id);
+    expect(text(error.query($ERROR_MESSAGE_GENERIC))).toBe(ERROR_MESSAGE_GENERIC);
   });
 
   xit('should display specific error heading and message, and callback data field validation errors (if any)', () => {
@@ -1145,7 +1141,7 @@ it('should set case view tab based on navigation end event', () => {
     const error = de.query($ERROR_SUMMARY);
     expect(error).toBeFalsy();
 
-    const errorHeading = error.query($ERROR_HEADING_SPECIFIC);
+    const errorHeading = error.query($ERROR_HEADING);
     expect(text(errorHeading)).toBe(ERROR_HEADING_SPECIFIC);
 
     const errorMessage = error.query($ERROR_MESSAGE_SPECIFIC);
