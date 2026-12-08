@@ -21,7 +21,7 @@ describe('CasePrinterComponent', () => {
 
   const caseHeaderComponentMock: any = MockComponent({
     selector: 'ccd-case-header',
-    inputs: ['caseDetails']
+    inputs: ['caseDetails', 'heading']
   });
 
   const CASE_VIEW: CaseView = {
@@ -106,11 +106,13 @@ describe('CasePrinterComponent', () => {
     fixture.detectChanges();
   }));
 
-  it('should render a case header', () => {
+  it('should use the case header for the Print page heading and case details', () => {
     caseService.announceCase(CASE_VIEW);
     const header = de.query(By.directive(caseHeaderComponentMock));
     expect(header).toBeTruthy();
     expect(header.componentInstance.caseDetails).toEqual(CASE_VIEW);
+    expect(header.componentInstance.heading).toBe('Print');
+    expect(de.query(By.css('h2'))).toBeNull();
   });
 
   it('should call getPrintDocuments() on init', () => {

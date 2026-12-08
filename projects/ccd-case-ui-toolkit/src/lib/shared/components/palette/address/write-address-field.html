@@ -1,6 +1,6 @@
 <div class="form-group" [id]="id()">
   <div *ngIf="!isComplexWithHiddenFields()">
-    <h2 class="heading-h2">{{caseField | ccdFieldLabel}}</h2>
+    <h2 class="heading-h2" *ngIf="caseField.label?.trim() && (caseField | ccdFieldLabel)?.trim() as label">{{ label }}</h2>
     <span class="form-hint" *ngIf="caseField.hint_text">
       <ccd-markdown [content]="caseField.hint_text | rpxTranslate"></ccd-markdown>
     </span>

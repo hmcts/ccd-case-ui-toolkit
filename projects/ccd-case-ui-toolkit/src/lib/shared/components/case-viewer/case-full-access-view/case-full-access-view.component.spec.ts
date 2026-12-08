@@ -133,7 +133,8 @@ class CallbackErrorsComponent {
 
 const caseHeaderComponentMock: any = MockComponent({
   selector: 'ccd-case-header',
-  inputs: ['caseDetails']
+  inputs: ['caseDetails'],
+  template: '<ng-content select="[case-header-action]"></ng-content>'
 });
 
 const markdownComponentMock: any = MockComponent({
@@ -1182,10 +1183,11 @@ it('should set case view tab based on navigation end event', () => {
     expect(error).toBeFalsy();
   });
 
-  it('should contain a print link', () => {
+  it('should provide a print link to the case header', () => {
     const printLink = de.query($PRINT_LINK);
 
     expect(printLink).toBeTruthy();
+    expect(printLink.nativeElement.closest('ccd-case-header')).toBeTruthy();
     expect(printLink.componentInstance.routerLink).toEqual('print');
   });
 
