@@ -2,6 +2,25 @@ import { expect } from '@playwright/test';
 import { test } from '../fixtures/browser';
 
 test.describe('Case viewer', () => {
+  test('lays out the 300px Next step dropdown between its label and the Go button', async ({ page }) => {
+    await page.goto('/cases/case-details/PROBATE/GrantOfRepresentation/1111222233334444?host=case-viewer');
+    const trigger = page.locator('ccd-event-trigger');
+    const dropdown = trigger.getByRole('combobox', { name: 'Next step' });
+    const label = trigger.getByText('Next step', { exact: true });
+    const go = trigger.getByRole('button', { name: 'Go', exact: true });
+
+    await expect(dropdown).toHaveCSS('width', '300px');
+    await expect(dropdown.locator('option:checked')).toHaveText('Handle supplementary evidence');
+    await expect(go).toBeEnabled();
+
+    const [labelBox, dropdownBox, goBox] = await Promise.all([label.boundingBox(), dropdown.boundingBox(), go.boundingBox()]);
+    expect(labelBox!.x + labelBox!.width).toBeLessThan(dropdownBox!.x);
+    expect(dropdownBox!.x + dropdownBox!.width).toBeLessThan(goBox!.x);
+    const dropdownCenter = dropdownBox!.y + dropdownBox!.height / 2;
+    expect(Math.abs(labelBox!.y + labelBox!.height / 2 - dropdownCenter)).toBeLessThan(1);
+    expect(Math.abs(goBox!.y + goBox!.height / 2 - dropdownCenter)).toBeLessThan(1);
+  });
+
   test('Case matches tables fill the tab with short match records', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/cases/case-details/PROBATE/GrantOfRepresentation/1111222233334444?host=case-viewer');

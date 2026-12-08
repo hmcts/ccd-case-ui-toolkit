@@ -181,7 +181,7 @@ const documentManagementService: Pick<DocumentManagementService, 'parseCaseInfo'
       <toolkit-workflow-contract-controls *ngIf="showWorkflowContract" />
       <toolkit-identity-writer-controls *ngIf="showIdentityWriter" />
       <toolkit-field-boundary-controls *ngIf="hostArea === 'field-boundaries'" />
-      <ccd-case-viewer *ngIf="hostArea === 'case-viewer'" [caseDetails]="probateCase" [hasPrint]="false" [hasEventSelector]="false" />
+      <ccd-case-viewer *ngIf="hostArea === 'case-viewer'" [caseDetails]="probateCase" [hasPrint]="false" />
       <toolkit-flag-writer *ngIf="showFlagWriter" />
       <toolkit-linked-case-writer *ngIf="showLinkedWriter" />
       <toolkit-query-writer-controls *ngIf="showQueryWriter" />

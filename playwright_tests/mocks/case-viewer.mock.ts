@@ -49,7 +49,11 @@ export const probateCase: CaseView = {
   state: { id: 'CasePrinted', name: 'Case printed' },
   channels: [],
   events: [],
-  triggers: [],
+  triggers: [{
+    id: 'handleSupplementaryEvidence',
+    name: 'Handle supplementary evidence',
+    description: 'Handle supplementary evidence'
+  }],
   metadataFields: [],
   tabs: [
     { id: 'applicantDetailsTab', label: 'Applicant details', order: 1, fields: [textField('applicantName', 'Name', 'Jo Example')] },
