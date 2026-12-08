@@ -2,7 +2,8 @@
   <h1 *ngIf="!caseTitle.label; else customTitle" class="heading-h1 govuk-!-margin-0">{{ 'Case details' | rpxTranslate }}</h1>
   <ng-template #customTitle>
     <div class="case-title">
-      <ccd-label-field [caseField]="caseTitle" [labelCanBeTranslated]="false" [caseFields]="caseFields"></ccd-label-field>
+      <h1 class="govuk-visually-hidden">{{ 'Case details' | rpxTranslate }}</h1>
+      <ccd-label-field class="case-title__content" [caseField]="caseTitle" [labelCanBeTranslated]="false" [caseFields]="caseFields"></ccd-label-field>
     </div>
   </ng-template>
   <ng-content select="[case-header-action]"></ng-content>

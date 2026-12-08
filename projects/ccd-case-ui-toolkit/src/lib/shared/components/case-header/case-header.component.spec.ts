@@ -100,6 +100,7 @@ describe('CaseHeaderComponent', () => {
     const header = de.query($MARKDOWN);
     expect(header).toBeTruthy();
     expect(header.nativeElement.getAttribute('ng-reflect-content')).toEqual('Title');
-    expect(de.query($HEADING)).toBeNull();
+    expect(text(de.query($HEADING))).toBe('Case details');
+    expect(de.query($HEADING).nativeElement.classList.contains('govuk-visually-hidden')).toBe(true);
   });
 });

@@ -11,5 +11,9 @@
 }
 
 .case-header-row--custom {
-  margin: 47px 0 10px;
+  margin: 40px 0 10px;
+}
+
+.case-title__content ::ng-deep h3 {
+  margin-top: 0;
 }
