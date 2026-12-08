@@ -4,6 +4,9 @@ import { test } from '../fixtures/browser';
 test.describe('Case viewer', () => {
   test('lays out the 300px Next step dropdown between its label and the Go button', async ({ page }) => {
     await page.goto('/cases/case-details/PROBATE/GrantOfRepresentation/1111222233334444?host=case-viewer');
+    // Manage Cases applies this spacing globally to CCD dropdowns.
+    await page.addStyleTag({ content: '.ccd-dropdown { margin: 0 0 30px 0; }' });
+
     const trigger = page.locator('ccd-event-trigger');
     const dropdown = trigger.getByRole('combobox', { name: 'Next step' });
     const label = trigger.getByText('Next step', { exact: true });
