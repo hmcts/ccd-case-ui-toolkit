@@ -1,6 +1,6 @@
 ## RELEASE NOTES
 
-### Version 7.4.28-exui-1474
+### Version 7.4.28-exui-1474-1
 **EXUI-1474** Non-Descriptive Headings (AA) - issues 01, 04, 05
 
 ### Version 7.4.28
