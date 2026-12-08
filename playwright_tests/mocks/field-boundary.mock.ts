@@ -24,3 +24,34 @@ export const fieldBoundaryFields = [
   read('text-escaped', 'Text', '<strong>Literal content</strong>'),
   read('textarea-lines', 'TextArea', 'First line\nSecond line')
 ];
+
+export function buildUnavailableDateFields() {
+  function hearingDates(id: string, label: string, dateType: string, dates: Record<string, string>) {
+    const dateFields = [
+      read('unavailableDateType', 'Text', null, { label: 'Date type' }),
+      read('fromDate', 'Date', null, { label: 'From date', show_condition: 'unavailableDateType="DATE_RANGE"' }),
+      read('toDate', 'Date', null, { label: 'To date', show_condition: 'unavailableDateType="DATE_RANGE"' }),
+      read('date', 'Date', null, { label: 'Single date', show_condition: 'unavailableDateType="SINGLE_DATE"' })
+    ];
+    const value = [{ id: 'item-1', value: { unavailableDateType: dateType, ...dates } }];
+    const collection = read('smallClaimUnavailableDate', 'Collection', value, {
+      label: 'Unavailable dates',
+      field_type: {
+        id: 'Collection', type: 'Collection',
+        collection_field_type: { id: 'UnavailableDate', type: 'Complex', complex_fields: dateFields }
+      }
+    });
+    return read(id, 'Complex', { smallClaimUnavailableDate: value }, {
+      label, field_type: { id: 'Complex', type: 'Complex', complex_fields: [collection] }
+    });
+  }
+
+  return [
+    hearingDates('applicant1DQSmallClaimHearing', 'Applicant', 'SINGLE_DATE', {
+      date: '2026-02-07', fromDate: '2026-02-03', toDate: '2026-02-04'
+    }),
+    hearingDates('respondent1DQHearingSmallClaim', 'Respondent', 'DATE_RANGE', {
+      date: '2026-03-07', fromDate: '2026-03-03', toDate: '2026-03-04'
+    })
+  ];
+}

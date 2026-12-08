@@ -2,7 +2,7 @@ import { FlagType } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/doma
 
 export const flagWriterSelection = {
   flagDetailDisplay: { visibility: 'External', partyName: 'Applicant', flagDetail: {
-    name: 'Step-free access', status: 'Requested', flagComment: 'Needs step-free access', flagUpdateComment: '',
+    name: 'Step-free access', flagCode: 'RA0001', status: 'Requested', flagComment: 'Needs step-free access', flagUpdateComment: '',
     hearingRelevant: 'Yes', path: [], dateTimeCreated: '2025-01-01T00:00:00.000'
   } }
 };

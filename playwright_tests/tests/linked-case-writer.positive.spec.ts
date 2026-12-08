@@ -17,4 +17,42 @@ test.describe('Linked Cases proposed changes', () => {
     await expect(writer.getByTestId('linked-case-payload')).toHaveText('[]');
     await expect(writer.getByRole('row', { name: /Related evidence case/ })).toHaveCount(0);
   });
+
+  test('loads linked-case reasons for the current case type service', async ({ page }) => {
+    let servicesRequest: URL;
+    let reasonsRequest: URL;
+
+    await page.route('**/refdata/location/orgServices?*', async (route) => {
+      servicesRequest = new URL(route.request().url());
+      await route.fulfill({
+        json: [{ service_code: 'LINKED_CASE_TEST_SERVICE' }]
+      });
+    });
+    await page.route('**/lov/categories/CaseLinkingReasonCode?*', async (route) => {
+      reasonsRequest = new URL(route.request().url());
+      await route.fulfill({
+        json: {
+          list_of_values: [{
+            key: 'CLRC015',
+            value_en: 'Case consolidated',
+            value_cy: '',
+            lov_order: 1,
+            category_key: 'CaseLinkingReasonCode',
+            hint_text_en: '',
+            hint_text_cy: '',
+            parent_category: '',
+            parent_key: '',
+            active_flag: 'Y'
+          }]
+        }
+      });
+    });
+
+    await page.goto('/?linked-write=consumer');
+
+    const writer = page.getByTestId('linked-case-writer');
+    await expect(writer.getByTestId('linked-case-reasons')).toContainText('Case consolidated');
+    expect(servicesRequest!.searchParams.get('ccdCaseType')).toBe('TestCase');
+    expect(reasonsRequest!.searchParams.get('serviceId')).toBe('LINKED_CASE_TEST_SERVICE');
+  });
 });
