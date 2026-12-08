@@ -25,7 +25,7 @@ export class FieldLabelPipe implements PipeTransform {
   }
 
   private getTranslatedLabel(field: CaseField): string {
-    return (field.isTranslated || field.labelRequiresInterpolation)
+    return field.labelRequiresInterpolation
       ? field.label
       : this.rpxTranslationPipe.transform(field.label);
   }

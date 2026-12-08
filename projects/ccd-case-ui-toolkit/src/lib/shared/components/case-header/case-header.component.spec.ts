@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { MockComponent } from 'ng2-mock-component';
 import { LabelSubstitutorDirective, PlaceholderService } from '../../directives';
 import { createCaseView } from '../../fixture/case-view.test.fixture';
-import { CaseReferencePipe, CcdSkipRpxTranslatePipe } from '../../pipes';
+import { CaseReferencePipe } from '../../pipes';
 import { FieldsUtils } from '../../services';
 import { text } from '../../test/helpers';
 import { LabelFieldComponent } from '../palette';
@@ -29,7 +29,7 @@ describe('CaseHeaderComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed
       .configureTestingModule({
-        imports: [markdownComponentMock, CcdSkipRpxTranslatePipe],
+        imports: [markdownComponentMock],
         declarations: [
           CaseHeaderComponent,
           CaseReferencePipe,

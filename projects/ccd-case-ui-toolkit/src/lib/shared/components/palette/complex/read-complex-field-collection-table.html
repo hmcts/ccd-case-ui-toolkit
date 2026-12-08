@@ -1,6 +1,6 @@
 <div class="complex-panel" [hidden]="caseField.hidden">
   <dl class="complex-panel-title">
-    <dt><span class="text-16">{{ (caseField | ccdSkipRpxTranslate)
+    <dt><span class="text-16">{{ caseField.labelRequiresInterpolation
         ? caseField.label
         : (caseField.label | rpxTranslate) }}</span></dt>
     <dd></dd>
@@ -10,14 +10,14 @@
     <!-- <COMPLEX table field header>-->
     <tr>
       <th *ngFor="let heading of columns" scope="col">
-        <span class="text-16">{{ (columnsAllLabels[heading].caseField | ccdSkipRpxTranslate)
+        <span class="text-16">{{ columnsAllLabels[heading].caseField?.labelRequiresInterpolation
             ? columnsAllLabels[heading].caseField.label
             : (columnsAllLabels[heading].label | rpxTranslate) }}</span>
         <a href="#"
            (click)="sortRowsByColumns(heading); $event.preventDefault()"
            (keyup.enter)="sortRowsByColumns(heading)"
            class="sort-widget"
-           [attr.aria-label]="(columnsAllLabels[heading].caseField | ccdSkipRpxTranslate)
+           [attr.aria-label]="columnsAllLabels[heading].caseField?.labelRequiresInterpolation
              ? ('Sort' | rpxTranslate) + ' ' + columnsAllLabels[heading].caseField.label
              : ('Sort ' + columnsAllLabels[heading].label | rpxTranslate)"
            [innerHTML]="sortWidget(columnsAllLabels[heading])"></a>
@@ -57,7 +57,7 @@
               *ngFor="let vLabel of columnsVerticalLabel | keyvalue: keepOriginalOrder | ccdCollectionTableCaseFieldsFilter: caseField: rows[i] | ccdReadFieldsFilter:true :undefined :true">
               <!-- <COMPLEX table expandable body simple field>-->
               <tr class="complex-panel-simple-field accordion-body" *ngIf="item[vLabel.id]" [hidden]="vLabel.hidden">
-                <th scope="col"><span class="text-16">{{ (vLabel | ccdSkipRpxTranslate)
+                <th scope="col"><span class="text-16">{{ vLabel.labelRequiresInterpolation
                     ? vLabel.label
                     : (vLabel.label | rpxTranslate) }}</span></th>
                 <td *ngIf="vLabel['type'] !== 'Complex'" class="text-16">
@@ -78,7 +78,7 @@
                       </tr>
                       <ng-template #SimpleRow>
                         <tr class="complex-panel-nested-field" [hidden]="caseField.hidden">
-                          <th scope="col"><span class="text-16">{{ (caseField | ccdSkipRpxTranslate)
+                          <th scope="col"><span class="text-16">{{ caseField.labelRequiresInterpolation
                               ? caseField.label
                               : (caseField.label | rpxTranslate) }}</span></th>
                           <td *ngIf="!item[vLabel.id]?.hasOwnProperty('CaseReference')">

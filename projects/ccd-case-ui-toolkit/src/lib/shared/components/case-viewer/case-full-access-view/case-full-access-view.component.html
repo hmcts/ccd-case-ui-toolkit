@@ -79,7 +79,7 @@
                     <tr *ngSwitchCase="true">
                       <th [id]="'case-viewer-field-label--' + field.id" scope="row" *ngIf="!isFieldToHaveNoLabel(field) && field.label">
                         <div class="case-viewer-label text-16">
-                          {{ (field | ccdSkipRpxTranslate)
+                          {{ field.labelRequiresInterpolation
                               ? field.label
                               : (field.label | rpxTranslate) }}
                         </div>
@@ -94,7 +94,7 @@
                     </tr>
                     <tr *ngSwitchCase="false" class="compound-field">
                       <th scope="row"
-                          [attr.aria-label]="field.label && (field | ccdSkipRpxTranslate)
+                          [attr.aria-label]="field.label && field.labelRequiresInterpolation
                             ? field.label
                             : ((field.label || field.id) | rpxTranslate)"
                           [id]="'case-viewer-field-read--' + field.id">

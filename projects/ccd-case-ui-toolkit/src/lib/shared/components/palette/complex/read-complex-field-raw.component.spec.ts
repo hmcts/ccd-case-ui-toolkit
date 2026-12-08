@@ -169,11 +169,13 @@ describe('ReadComplexFieldRawComponent', () => {
       expect(translateSpy).not.toHaveBeenCalled();
     });
 
-    (['isTranslated', 'labelRequiresInterpolation'] as const).forEach(flag => {
+    [false, true].forEach(isTranslated => {
+      const flag = `labelRequiresInterpolation (isTranslated=${isTranslated})`;
       it(`should bypass translation of an eligible heading when ${flag} is true`, () => {
         const child = renderField('Ordinary heading');
         child.label = 'Resolved PRIVATE_NAME';
-        child[flag] = true;
+        child.labelRequiresInterpolation = true;
+        child.isTranslated = isTranslated;
         fixture.detectChanges();
 
         expect(heading()).toBe('Resolved PRIVATE_NAME');

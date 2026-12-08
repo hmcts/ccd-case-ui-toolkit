@@ -97,10 +97,12 @@ describe('ReadComplexFieldCollectionTableComponent', () => {
       expect(de.query($COMPLEX_PANEL_SIMPLE_ROWS_HEADERS_CLICK).attributes['aria-label']).toBe('Translated: Sort Name');
     });
 
-    (['isTranslated', 'labelRequiresInterpolation'] as const).forEach(flag => {
+    [false, true].forEach(isTranslated => {
+      const flag = `labelRequiresInterpolation (isTranslated=${isTranslated})`;
       it(`should bypass parent label translation when ${flag} is true without bypassing child translation`, () => {
         component.caseField.label = 'Contacts PRIVATE_NAME';
-        component.caseField[flag] = true;
+        component.caseField.labelRequiresInterpolation = true;
+        component.caseField.isTranslated = isTranslated;
         fixture.detectChanges();
 
         expect(de.query($COMPLEX_PANEL_TITLE).nativeElement.textContent).toBe('Contacts PRIVATE_NAME');
@@ -110,7 +112,8 @@ describe('ReadComplexFieldCollectionTableComponent', () => {
 
       it(`should bypass column and sort label translation when the source field's ${flag} is true`, () => {
         column.label = 'Contact PRIVATE_NAME';
-        column[flag] = true;
+        column.labelRequiresInterpolation = true;
+        column.isTranslated = isTranslated;
         fixture.detectChanges();
 
         expect(de.query($COMPLEX_PANEL_SIMPLE_ROWS_HEADERS).nativeElement.textContent).toBe('Contact PRIVATE_NAME');
@@ -122,7 +125,8 @@ describe('ReadComplexFieldCollectionTableComponent', () => {
 
       it(`should preserve an expanded child's ${flag} through cloning and not translate its resolved label`, () => {
         const child = newCaseField('details', 'Details PRIVATE_NAME', null, textFieldType(), 'OPTIONAL').build();
-        child[flag] = true;
+        child.labelRequiresInterpolation = true;
+        child.isTranslated = isTranslated;
         component.caseField.field_type.complex_fields.push(child);
         component.caseField.value[0].value.details = 'Row details';
 
@@ -133,8 +137,8 @@ describe('ReadComplexFieldCollectionTableComponent', () => {
         expect(heading.nativeElement.textContent).toBe('Details PRIVATE_NAME');
         expect(renderedField.label).toBe('Details PRIVATE_NAME');
         expect(renderedField.value).toBe('Row details');
-        expect(renderedField[flag]).toBe(true);
-        expect(child[flag]).toBe(true);
+        expect(renderedField.labelRequiresInterpolation).toBe(true);
+        expect(child.labelRequiresInterpolation).toBe(true);
         expect(child.label).toBe('Details PRIVATE_NAME');
         expect(translateSpy.calls.allArgs().some(args => args[0]?.includes('PRIVATE_NAME'))).toBe(false);
       });

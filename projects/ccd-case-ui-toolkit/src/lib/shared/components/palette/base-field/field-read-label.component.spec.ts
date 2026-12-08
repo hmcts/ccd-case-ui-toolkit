@@ -7,7 +7,6 @@ import { createFieldType, newCaseField } from '../../../fixture';
 import { text } from '../../../test/helpers';
 import { MockRpxTranslatePipe } from '../../../test/mock-rpx-translate.pipe';
 import { FieldReadLabelComponent } from './field-read-label.component';
-import { CcdSkipRpxTranslatePipe } from '../../../pipes/label-translation';
 
 const CASE_FIELD: CaseField = newCaseField('PersonFirstName', 'First name', null, null, 'OPTIONAL')
   .withValue('Johnny').build();
@@ -33,7 +32,6 @@ describe('FieldReadLabelComponent', () => {
     TestBed
       .configureTestingModule({
         imports: [
-          CcdSkipRpxTranslatePipe,
           FormsModule
         ],
         declarations: [
@@ -70,10 +68,12 @@ describe('FieldReadLabelComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('Ordinary label');
     });
 
-    (['isTranslated', 'labelRequiresInterpolation'] as const).forEach(flag => {
+    [false, true].forEach(isTranslated => {
+      const flag = `labelRequiresInterpolation (isTranslated=${isTranslated})`;
       it(`should display the label directly when ${flag} is true`, () => {
         component.caseField.label = 'Resolved PRIVATE_NAME';
-        component.caseField[flag] = true;
+        component.caseField.labelRequiresInterpolation = true;
+        component.caseField.isTranslated = isTranslated;
         fixture.detectChanges();
 
         expect(text(de.query(BY_FIELD_LABEL))).toBe('Resolved PRIVATE_NAME');

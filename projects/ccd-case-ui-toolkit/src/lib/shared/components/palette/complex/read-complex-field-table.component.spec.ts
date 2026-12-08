@@ -107,10 +107,12 @@ describe('ReadComplexFieldTableComponent', () => {
       expect(translationService.getTranslation$).not.toHaveBeenCalled();
     });
 
-    (['isTranslated', 'labelRequiresInterpolation'] as const).forEach(flag => {
+    [false, true].forEach(isTranslated => {
+      const flag = `labelRequiresInterpolation (isTranslated=${isTranslated})`;
       it(`should bypass parent translation when ${flag} is true while still translating an ordinary child`, () => {
         component.caseField.label = 'Parent PRIVATE_NAME';
-        component.caseField[flag] = true;
+        component.caseField.labelRequiresInterpolation = true;
+        component.caseField.isTranslated = isTranslated;
         fixture.detectChanges();
 
         expect(parentHeading()).toBe('Parent PRIVATE_NAME');
@@ -123,7 +125,8 @@ describe('ReadComplexFieldTableComponent', () => {
         fixture.detectChanges();
         const child = renderedChild();
         child.label = 'Child PRIVATE_NAME';
-        child[flag] = true;
+        child.labelRequiresInterpolation = true;
+        child.isTranslated = isTranslated;
         fixture.detectChanges();
 
         expect(parentHeading()).toBe('Translated: Parent label');

@@ -875,16 +875,16 @@ it('should set case view tab based on navigation end event', () => {
         expect(translateSpy).toHaveBeenCalledWith('Ordinary label');
       });
 
-      it(`should display an already-translated ${labelType} without another lookup`, () => {
+      it(`should translate a static ${labelType} regardless of isTranslated`, () => {
         const field = renderField(compound, 'Ordinary label');
-        field.label = 'Welsh result PRIVATE_NAME';
+        field.label = 'Static label';
         field.isTranslated = true;
         field.labelRequiresInterpolation = false;
         translateSpy.calls.reset();
         fixture.detectChanges();
 
-        expect(renderedLabel(compound)).toBe(field.label);
-        expect(translateSpy).not.toHaveBeenCalledWith(field.label);
+        expect(renderedLabel(compound)).toBe('Translated: Static label');
+        expect(translateSpy).toHaveBeenCalledWith(field.label);
       });
 
       it(`should render a locally handled ${labelType} while Welsh is pending, on fallback and after success`, () => {

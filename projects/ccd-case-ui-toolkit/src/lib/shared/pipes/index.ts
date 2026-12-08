@@ -2,7 +2,6 @@ export * from './case-reference';
 export * from './case-title';
 export * from './complex';
 export * from './generic';
-export * from './label-translation';
 export * from './link-cases-from-reason-code';
 export * from './link-cases-reason-code';
 export * from './pipes.module';

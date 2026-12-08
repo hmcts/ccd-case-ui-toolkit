@@ -164,10 +164,12 @@ describe('ReadOrganisationFieldTableComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('Organisation');
     });
 
-    (['isTranslated', 'labelRequiresInterpolation'] as const).forEach(flag => {
+    [false, true].forEach(isTranslated => {
+      const flag = `labelRequiresInterpolation (isTranslated=${isTranslated})`;
       it(`should display the heading directly when ${flag} is true`, () => {
         component.caseField.label = 'Organisation PRIVATE_NAME';
-        component.caseField[flag] = true;
+        component.caseField.labelRequiresInterpolation = true;
+        component.caseField.isTranslated = isTranslated;
         fixture.detectChanges();
 
         expect(heading()).toBe('Organisation PRIVATE_NAME');

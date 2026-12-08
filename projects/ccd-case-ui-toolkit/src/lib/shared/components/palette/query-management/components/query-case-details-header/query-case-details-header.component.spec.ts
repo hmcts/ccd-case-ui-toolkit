@@ -9,7 +9,7 @@ import { By } from '@angular/platform-browser';
 import { MockComponent } from 'ng2-mock-component';
 import { LabelSubstitutorDirective, PlaceholderService } from '../../../../../directives';
 import { createCaseView } from '../../../../../fixture/case-view.test.fixture';
-import { CaseReferencePipe, CcdSkipRpxTranslatePipe } from '../../../../../pipes';
+import { CaseReferencePipe } from '../../../../../pipes';
 import { FieldsUtils } from '../../../../../services';
 import { text } from '../../../../../test/helpers';
 import { LabelFieldComponent } from '../../../../palette';
@@ -38,7 +38,7 @@ describe('QueryCaseDetailsHeaderComponent', () => {
   beforeEach(async () => {
     const snapshotActivatedRoute = { data: { case: { case_id: '123', title_display: 'TitleDisplay' } } };
     await TestBed.configureTestingModule({
-      imports: [markdownComponentMock, CommonModule, FormsModule, ReactiveFormsModule, CcdSkipRpxTranslatePipe],
+      imports: [markdownComponentMock, CommonModule, FormsModule, ReactiveFormsModule],
       declarations: [QueryCaseDetailsHeaderComponent,
         CaseReferencePipe,
         LabelSubstitutorDirective,

@@ -4,7 +4,7 @@
       <dt [hidden]="field.hidden || field.field_type.type === 'Label'">
         <span class="text-16">
           {{ (isTranslatable(field)
-              && !(field | ccdSkipRpxTranslate))
+              && !field.labelRequiresInterpolation)
               ? (field.label | rpxTranslate)
               : field.label }}
         </span>

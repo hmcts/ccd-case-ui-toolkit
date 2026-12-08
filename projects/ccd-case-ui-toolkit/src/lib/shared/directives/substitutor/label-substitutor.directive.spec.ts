@@ -11,7 +11,6 @@ import createSpyObj = jasmine.createSpyObj;
 import { RpxTranslatePipe, RpxTranslationConfig, RpxTranslationService } from 'rpx-xui-translation';
 import { HttpClient, HttpHandler } from '@angular/common/http';
 import { BehaviorSubject } from 'rxjs';
-import { CcdSkipRpxTranslatePipe } from '../../pipes/label-translation';
 
 class MockRpxTranslationService {
   private langSubject = new BehaviorSubject<string>('en');
@@ -110,7 +109,6 @@ describe('LabelSubstitutorDirective with the label-field template', () => {
     );
     TestBed.configureTestingModule({
       declarations: [LabelTemplateTestHostComponent, LabelSubstitutorDirective, TestMarkdownComponent, RpxTranslatePipe],
-      imports: [CcdSkipRpxTranslatePipe],
       providers: [
         FieldsUtils,
         FormatTranslatorService,
@@ -953,6 +951,38 @@ describe('LabelSubstitutorDirective', () => {
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
     });
 
+    [false, true].forEach(cached => {
+      it(`should complete after a usable Welsh result and ignore later emissions (cached=${cached})`, () => {
+        translationService.setLanguage('cy');
+        if (cached) {
+          translationService.translationResult.next(welshTemplate);
+        }
+        fixture.detectChanges();
+
+        const directive = de.query(By.directive(LabelSubstitutorDirective)).injector.get(LabelSubstitutorDirective);
+        if (!cached) {
+          expect(directive['templateTranslationSubscription'].closed).toBe(false);
+          translationService.translationResult.next(welshTemplate);
+          fixture.detectChanges();
+        }
+
+        expect(directive['templateTranslationSubscription'].closed).toBe(true);
+        expect(labelEl.innerText).toBe(welshResolved);
+        placeholderService.resolvePlaceholders.calls.reset();
+
+        translationService.translationResult.next(englishTemplate);
+        translationService.translationResult.next(welshTemplate);
+        translationService.translationResult.next('Another Welsh ${LabelA}');
+        fixture.detectChanges();
+
+        expect(labelEl.innerText).toBe(welshResolved);
+        expect(comp.caseField.isTranslated).toBe(true);
+        expect(comp.caseField.labelRequiresInterpolation).toBe(true);
+        expect(placeholderService.resolvePlaceholders).not.toHaveBeenCalled();
+        expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
+      });
+    });
+
     it('should keep English locally when the service returns an English fallback', () => {
       fixture.detectChanges();
       translationService.setLanguage('cy');
@@ -996,6 +1026,19 @@ describe('LabelSubstitutorDirective', () => {
       expect(comp.caseField.isTranslated).toBe(false);
       expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
+
+      const directive = de.query(By.directive(LabelSubstitutorDirective)).injector.get(LabelSubstitutorDirective);
+      expect(directive['templateTranslationSubscription'].closed).toBe(false);
+
+      placeholderService.resolvePlaceholders.and.callFake((_fields: object, text: string) =>
+        text === welshTemplate ? welshResolved : text
+      );
+      translationService.translationResult.next(welshTemplate);
+      fixture.detectChanges();
+
+      expect(labelEl.innerText).toBe(welshResolved);
+      expect(comp.caseField.isTranslated).toBe(true);
+      expect(directive['templateTranslationSubscription'].closed).toBe(true);
     });
 
     it('should handle hint_text during language changes', () => {
@@ -1026,6 +1069,24 @@ describe('LabelSubstitutorDirective', () => {
       expect(comp.caseField.label).toBe(label);
       expect(comp.caseField.isTranslated).toBe(false);
       expect(comp.caseField.labelRequiresInterpolation).toBe(false);
+    });
+
+    it('should still interpolate hints and values when the label is static', () => {
+      comp.caseField.label = 'Static label';
+      comp.caseField.hint_text = 'Hint for ${LabelA}';
+      comp.caseField.value = 'Value for ${LabelA}';
+      placeholderService.resolvePlaceholders.and.callFake((_fields: object, text: string) =>
+        text?.replace('${LabelA}', 'ValueA')
+      );
+      translationService.setLanguage('cy');
+      fixture.detectChanges();
+
+      expect(comp.caseField.label).toBe('Static label');
+      expect(comp.caseField.hint_text).toBe('Hint for ValueA');
+      expect(comp.caseField.value).toBe('Value for ValueA');
+      expect(comp.caseField.labelRequiresInterpolation).toBe(false);
+      expect(translationService.getTranslation$).not.toHaveBeenCalled();
+      expect(placeholderService.resolvePlaceholders).not.toHaveBeenCalledWith(jasmine.anything(), 'Static label');
     });
 
     it('should preserve the original template across repeated language switches', () => {

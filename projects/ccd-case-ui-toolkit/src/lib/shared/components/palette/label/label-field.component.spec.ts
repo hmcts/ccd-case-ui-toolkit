@@ -10,7 +10,6 @@ import { FieldsUtils } from '../../../services/fields/fields.utils';
 import { LabelFieldComponent } from './label-field.component';
 import { RpxTranslatePipe, RpxTranslationConfig, RpxTranslationService } from 'rpx-xui-translation';
 import { HttpClient, HttpHandler } from '@angular/common/http';
-import { CcdSkipRpxTranslatePipe } from '../../../pipes/label-translation';
 
 describe('LabelFieldComponent', () => {
   const $CONTENT = By.css('dl>dt ccd-markdown');
@@ -56,7 +55,7 @@ describe('LabelFieldComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed
       .configureTestingModule({
-        imports: [markdownComponentMock, CcdSkipRpxTranslatePipe],
+        imports: [markdownComponentMock],
         declarations: [
           LabelFieldComponent,
           LabelSubstitutorDirective

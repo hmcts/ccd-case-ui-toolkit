@@ -179,10 +179,12 @@ describe('WriteCollectionFieldComponent', () => {
       expect(removeLabels()).toEqual(['Translated: Remove X', 'Translated: Remove X 2']);
     });
 
-    (['isTranslated', 'labelRequiresInterpolation'] as const).forEach(flag => {
+    [false, true].forEach(isTranslated => {
+      const flag = `labelRequiresInterpolation (isTranslated=${isTranslated})`;
       it(`should render item labels directly when ${flag} is true and translate only the Remove command`, () => {
         component.caseField.label = 'Contact PRIVATE_NAME';
-        component.caseField[flag] = true;
+        component.caseField.labelRequiresInterpolation = true;
+        component.caseField.isTranslated = isTranslated;
         fixture.detectChanges();
 
         expect(headings()).toEqual(['Contact PRIVATE_NAME', 'Contact PRIVATE_NAME 2']);

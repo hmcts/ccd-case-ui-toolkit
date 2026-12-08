@@ -30,7 +30,6 @@ import {
   SessionStorageService
 } from '../../../services';
 import { MockRpxTranslatePipe } from '../../../test/mock-rpx-translate.pipe';
-import { CcdSkipRpxTranslatePipe } from '../../../pipes/label-translation';
 import { IsCompoundPipe } from '../../palette/utils/is-compound.pipe';
 import { CaseEditPageText } from '../case-edit-page/case-edit-page-text.enum';
 import { aWizardPage } from '../case-edit.spec';
@@ -393,7 +392,6 @@ describe('CaseEditSubmitComponent', () => {
       sessionStorageService = createSpyObj<SessionStorageService>('sessionStorageService', ['getItem', 'removeItem']);
       sessionStorageService.getItem.and.returnValue(null);
       TestBed.configureTestingModule({
-        imports: [CcdSkipRpxTranslatePipe],
         declarations: [
           CaseEditSubmitComponent,
           LabelSubstitutorDirective,
@@ -507,16 +505,16 @@ describe('CaseEditSubmitComponent', () => {
         expect(translateSpy).toHaveBeenCalledWith('Ordinary label');
       });
 
-      it('should display an already-translated heading and ARIA label without another field-label lookup', () => {
+      it('should translate static headings and ARIA labels regardless of isTranslated', () => {
         const field = renderField('Ordinary label');
-        field.label = 'Welsh label PRIVATE_NAME';
+        field.label = 'Static label';
         field.isTranslated = true;
         field.labelRequiresInterpolation = false;
         fixture.detectChanges();
 
-        expect(heading()).toBe(field.label);
-        expectChangeText(field.label);
-        expect(translateSpy).not.toHaveBeenCalledWith(field.label);
+        expect(heading()).toBe('Translated: Static label');
+        expectChangeText('Translated: Static label');
+        expect(translateSpy).toHaveBeenCalledWith(field.label);
       });
 
       it('should keep interpolated values out of the pipe while Welsh is pending, on fallback and after success', () => {
@@ -1221,7 +1219,6 @@ describe('CaseEditSubmitComponent', () => {
       const linkedCasesService = new LinkedCasesService(jurisdictionService, searchService);
 
       TestBed.configureTestingModule({
-        imports: [CcdSkipRpxTranslatePipe],
         declarations: [
           CaseEditSubmitComponent,
           IsCompoundPipe,
@@ -1406,7 +1403,6 @@ describe('CaseEditSubmitComponent', () => {
       const linkedCasesService = new LinkedCasesService(jurisdictionService, searchService);
 
       TestBed.configureTestingModule({
-        imports: [CcdSkipRpxTranslatePipe],
         declarations: [
           CaseEditSubmitComponent,
           IsCompoundPipe,

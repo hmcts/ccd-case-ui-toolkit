@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { RpxTranslatePipe, RpxTranslationModule } from 'rpx-xui-translation';
-import { CcdSkipRpxTranslatePipe } from '../../../pipes/label-translation';
 import { DashPipe } from './dash.pipe';
 import { DatePipe } from './date.pipe';
 import { FieldLabelPipe } from './field-label.pipe';
@@ -13,7 +12,6 @@ import { IsReadOnlyPipe } from './is-read-only.pipe';
 
 @NgModule({
   imports: [
-    CcdSkipRpxTranslatePipe,
     CommonModule,
     RpxTranslationModule.forChild()
   ],
@@ -28,7 +26,6 @@ import { IsReadOnlyPipe } from './is-read-only.pipe';
     DashPipe
   ],
   exports: [
-    CcdSkipRpxTranslatePipe,
     DatePipe,
     FieldLabelPipe,
     FirstErrorPipe,

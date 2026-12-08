@@ -35,7 +35,7 @@
                       [formGroup]="editForm.controls['data']" [contextFields]="contextFields">
                     <th *ngIf="!isLabel(field) && !caseEdit.isCaseFlagSubmission" class="valign-top case-field-label">
                       <span class="text-16">
-                        {{ (field | ccdSkipRpxTranslate)
+                        {{ field.labelRequiresInterpolation
                             ? field.label
                             : (field.label | rpxTranslate) }}
                       </span>
@@ -51,7 +51,7 @@
                           href="#">
                           <span class="text-16"
                                 attr.aria-label="{{ 'Change' | rpxTranslate }} {{
-                                  (field | ccdSkipRpxTranslate)
+                                  field.labelRequiresInterpolation
                                     ? field.label
                                     : (field.label | rpxTranslate) }}">
                             {{ 'Change' | rpxTranslate }}

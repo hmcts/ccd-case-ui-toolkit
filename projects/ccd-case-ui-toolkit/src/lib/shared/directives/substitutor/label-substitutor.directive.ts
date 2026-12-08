@@ -5,7 +5,7 @@ import { CaseField } from '../../domain/definition/case-field.model';
 import { FieldsUtils } from '../../services/fields/fields.utils';
 import { PlaceholderService } from './services/placeholder.service';
 import { RpxTranslationService } from 'rpx-xui-translation';
-import { skip, Subscription } from 'rxjs';
+import { filter, map, skip, Subscription, take } from 'rxjs';
 
 @Directive({
   selector: '[ccdLabelSubstitutor]',
@@ -103,12 +103,11 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
       ? substitutedCurrentLabel
       : this.resolvePlaceholders(fields, originalLabel);
     const substitutedLabel = substitutedCurrentLabel || substitutedOriginalLabel;
-    this.applyTranslatedLabelState(fields, originalLabel, substitutedLabel);
+    this.applyTranslatedLabelState(originalLabel, substitutedLabel);
   }
 
 
   private applyTranslatedLabelState(
-    fields: object,
     originalLabel: string,
     substitutedLabel: string
   ): void {
@@ -122,37 +121,19 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
 
     this.templateTranslationSubscription = this.rpxTranslationService
       .getTranslation$(originalLabel)
-      .subscribe((translatedTemplate) => {
-        if (
-          this.rpxTranslationService.language !== 'cy' ||
-          !translatedTemplate ||
-          translatedTemplate.includes('[Translation in progress]')
-        ) {
-          return;
-        }
-
-        // Initial English emissions and English fallbacks are not Welsh results.
-        if (translatedTemplate.trim() === originalLabel.trim()) {
-          this.setLabelState(substitutedLabel, false);
-          this.cdr.markForCheck();
-          return;
-        }
-
-        // Re-read values at emission time so delayed translations use the latest form/context values.
-        const latestFields = this.getReadOnlyAndFormFields();
-        const resolvedLabel =
-          this.resolvePlaceholders(latestFields, translatedTemplate);
-
-        // Keep usable existing content if the template cannot be resolved.
-        if (resolvedLabel?.trim()) {
-          this.setLabelState(
-            resolvedLabel,
-            resolvedLabel !== substitutedLabel
-          );
-        } else {
-          this.setLabelState(substitutedLabel, false);
-        }
-
+      .pipe(
+        filter(translatedTemplate => this.rpxTranslationService.language === 'cy'
+          && !!translatedTemplate?.trim()
+          && !translatedTemplate.includes('[Translation in progress]')
+          && translatedTemplate.trim() !== originalLabel.trim()),
+        // Delayed translations must use the latest form/context values.
+        map(translatedTemplate => this.resolvePlaceholders(this.getReadOnlyAndFormFields(), translatedTemplate)),
+        filter(resolvedLabel => !!resolvedLabel?.trim()),
+        // Complete safely even when a cached Welsh template is emitted synchronously.
+        take(1)
+      )
+      .subscribe(resolvedLabel => {
+        this.setLabelState(resolvedLabel, resolvedLabel !== substitutedLabel);
         this.cdr.markForCheck();
       });
   }
