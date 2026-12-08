@@ -15,6 +15,30 @@ th,
   }
 }
 
+:host table.caseMatchesTab {
+  width: 100%;
+
+  // Let the rows participate directly in table layout through the label substitutor.
+  > tbody > div:not([hidden]) {
+    display: contents;
+
+    > tr > td {
+      padding-inline: 0;
+    }
+  }
+
+  ::ng-deep {
+    .collection-field-table,
+    .complex-panel-table {
+      width: 100%;
+    }
+
+    .collection-field-table > tbody > tr > td {
+      padding-inline: 0;
+    }
+  }
+}
+
 .case-viewer-controls {
    margin-top: 47px;
    margin-bottom: 20px;
