@@ -104,4 +104,22 @@ describe('CaseHeaderComponent', () => {
     expect(text(fixture.debugElement.query($PROMINENT_TEXT))).toBe('Updated title');
     expect(fixture.debugElement.queryAll($HEADING).map(text)).toEqual(['Case details']);
   });
+
+  it('should preserve visibility when converting HTML title headings to paragraphs', async () => {
+    fixture.componentInstance.caseDetails.state.title_display = [
+      '<h2 hidden>Hidden case title</h2>',
+      '<h3 aria-hidden="true" role="heading" aria-level="3">Decorative title</h3>',
+      '<h4 class="govuk-visually-hidden">Visually hidden title</h4>'
+    ].join('\n\n');
+
+    await renderTitle();
+
+    const de = fixture.debugElement;
+    const hiddenTitle = de.query(By.css('.markdown p[hidden]'));
+    expect(text(hiddenTitle)).toBe('Hidden case title');
+    expect(getComputedStyle(hiddenTitle.nativeElement).display).toBe('none');
+    expect(text(de.query(By.css('.markdown p[aria-hidden="true"]')))).toBe('Decorative title');
+    expect(text(de.query(By.css('.markdown p.govuk-visually-hidden.govuk-body')))).toBe('Visually hidden title');
+    expect(de.queryAll(By.css('h1, h2, h3, h4, h5, h6, [role="heading"], [aria-level]')).map(text)).toEqual(['Case details']);
+  });
 });

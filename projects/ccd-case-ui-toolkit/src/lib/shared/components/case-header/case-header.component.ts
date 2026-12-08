@@ -58,7 +58,13 @@ export class CaseHeaderComponent implements OnInit, OnDestroy {
   private renderTitleParagraphs(element: HTMLElement): void {
     for (const heading of Array.from(element.querySelectorAll('h1, h2, h3, h4, h5, h6'))) {
       const paragraph = heading.ownerDocument.createElement('p');
-      paragraph.className = 'govuk-body';
+      paragraph.classList.add('govuk-body', ...Array.from(heading.classList));
+      for (const attribute of ['hidden', 'aria-hidden']) {
+        const value = heading.getAttribute(attribute);
+        if (value !== null) {
+          paragraph.setAttribute(attribute, value);
+        }
+      }
       paragraph.append(...Array.from(heading.childNodes));
       heading.replaceWith(paragraph);
     }
