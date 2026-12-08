@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { RpxTranslatePipe, RpxTranslationService } from 'rpx-xui-translation';
+import { RpxTranslationService } from 'rpx-xui-translation';
 import { of, Subject } from 'rxjs';
 
 import { ConditionalShowModule } from '../../../directives/conditional-show/conditional-show.module';
@@ -44,7 +44,6 @@ describe('WriteAddressFieldComponent', () => {
   let debugElement: DebugElement;
   let fixture: ComponentFixture<WriteAddressFieldComponent>;
   let compoundPipe: jasmine.SpyObj<IsCompoundPipe>;
-  let translatePipe: jasmine.SpyObj<RpxTranslatePipe>;
 
   @Component({
     selector: `ccd-write-complex-type-field`,
@@ -122,8 +121,8 @@ describe('WriteAddressFieldComponent', () => {
     addressesService = createSpyObj<AddressesService>('addressesService', ['getAddressesForPostcode', 'getMandatoryError']);
     compoundPipe = createSpyObj<IsCompoundPipe>('compoundPipe', ['transform']);
     compoundPipe.transform.and.returnValue(false);
-    translatePipe = createSpyObj<RpxTranslatePipe>('translatePipe', ['transform']);
-    translatePipe.transform.and.returnValue(false);
+    const translationService = createSpyObj<RpxTranslationService>('RpxTranslationService', ['getTranslation$']);
+    translationService.getTranslation$.and.callFake((label: string) => of(label));
     TestBed
       .configureTestingModule({
         imports: [
@@ -143,10 +142,7 @@ describe('WriteAddressFieldComponent', () => {
         providers: [
           { provide: AddressesService, useValue: addressesService },
           { provide: IsCompoundPipe, useValue: compoundPipe },
-          {
-            provide: RpxTranslationService, useValue: jasmine.createSpyObj('RpxTranslationService',
-              ['getTranslation$', 'translate'])
-          }]
+          { provide: RpxTranslationService, useValue: translationService }]
       })
       .compileComponents();
 
@@ -184,8 +180,16 @@ describe('WriteAddressFieldComponent', () => {
 
     const heading = debugElement.query(By.css('h2.heading-h2')).nativeElement;
     const hint = debugElement.query($ADDRESS_HINT).nativeElement;
+    expect(heading.textContent.trim()).toBe(CASE_FIELD_LABEL);
     expect(hint.textContent).toContain('Non-represented defendants must have an address in England or Wales');
     expect(heading.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('should omit a whitespace-only address heading', () => {
+    writeAddressFieldComponent.caseField.label = ' ';
+    fixture.detectChanges();
+
+    expect(debugElement.query(By.css('h2.heading-h2'))).toBeNull();
   });
 
   it('should render bold markdown in address guidance', async () => {
