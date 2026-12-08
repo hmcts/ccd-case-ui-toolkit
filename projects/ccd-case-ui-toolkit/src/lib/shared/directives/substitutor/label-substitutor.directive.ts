@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Directive, Input, OnDestroy, OnInit} from '@angular/core';
+import { ChangeDetectorRef, Directive, Input, OnDestroy, OnInit, Optional, SkipSelf } from '@angular/core';
 import { AbstractControl, FormGroup } from '@angular/forms';
 
 import { CaseField } from '../../domain/definition/case-field.model';
@@ -25,19 +25,31 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
   private initialHintText: string;
   private languageSubscription: Subscription;
   private templateTranslationSubscription?: Subscription;
+  private ownedElements: string[] = [];
 
   constructor(
     private readonly fieldsUtils: FieldsUtils,
     private readonly placeholderService: PlaceholderService,
     private readonly rpxTranslationService: RpxTranslationService,
-    private readonly cdr: ChangeDetectorRef
+    private readonly cdr: ChangeDetectorRef,
+    @Optional() @SkipSelf() private readonly parentSubstitutor: LabelSubstitutorDirective
   ) {}
 
   public ngOnInit(): void {
-    this.initialLabel = this.caseField.label;
-    this.initialHintText = this.caseField.hint_text;
-    this.noCacheProcessing();
-    this.caseField.originalLabel = this.caseField.originalLabel || this.caseField.label;
+    // The same field can be rendered inside another substitutor with a richer form context.
+    this.ownedElements = this.elementsToSubstitute.filter(element => !this.hasAncestorOwner(element));
+    if (!this.ownedElements.length) {
+      return;
+    }
+
+    if (this.shouldSubstitute('label')) {
+      this.initialLabel = this.caseField.label;
+      this.noCacheProcessing();
+      this.caseField.originalLabel = this.caseField.originalLabel || this.caseField.label;
+    }
+    if (this.shouldSubstitute('hint_text')) {
+      this.initialHintText = this.caseField.hint_text;
+    }
     this.formGroup = this.formGroup || new FormGroup({});
 
     this.languageSubscription = this.rpxTranslationService.language$.pipe(
@@ -69,9 +81,8 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
   private applySubstitutions(): void {
     this.templateTranslationSubscription?.unsubscribe();
     const fields: object = this.getReadOnlyAndFormFields();
-    this.caseField.labelRequiresInterpolation = false;
-
     if (this.shouldSubstitute('label')) {
+      this.caseField.labelRequiresInterpolation = false;
       this.applyLabelSubstitution(fields);
     }
     if (this.shouldSubstitute('hint_text')) {
@@ -149,24 +160,25 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
   }
 
   private resetToInitialValues(isLanguageChange = false): void {
-    if (isLanguageChange && this.caseField?.originalLabel) {
-      this.caseField.label = this.caseField.originalLabel;
-    }
-    if (!isLanguageChange && this.initialLabel) {
-      this.caseField.label = this.initialLabel;
-    }
-    if (this.initialHintText) {
-      this.caseField.hint_text = this.initialHintText;
-    }
-
-    // Check if isTranslated is a property on caseField before setting it
-    if (this.caseField) {
+    if (this.shouldSubstitute('label') && this.caseField) {
+      if (isLanguageChange && this.caseField.originalLabel) {
+        this.caseField.label = this.caseField.originalLabel;
+      }
+      if (!isLanguageChange && this.initialLabel) {
+        this.caseField.label = this.initialLabel;
+      }
       this.caseField.isTranslated = false;
       this.caseField.labelRequiresInterpolation = false;
+    }
+    if (this.shouldSubstitute('hint_text') && this.initialHintText) {
+      this.caseField.hint_text = this.initialHintText;
     }
   }
 
   public ngOnDestroy(): void {
+    if (!this.ownedElements.length) {
+      return;
+    }
     this.resetToInitialValues();
     if (this.languageSubscription) {
       this.languageSubscription.unsubscribe();
@@ -177,7 +189,16 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
   }
 
   private shouldSubstitute(element: string): boolean {
-    return this.elementsToSubstitute.find(e => e === element) !== undefined;
+    return this.ownedElements.includes(element);
+  }
+
+  private hasAncestorOwner(element: string): boolean {
+    for (let ancestor = this.parentSubstitutor; ancestor; ancestor = ancestor.parentSubstitutor) {
+      if (ancestor.caseField === this.caseField && ancestor.shouldSubstitute(element)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private getReadOnlyAndFormFields(): object {

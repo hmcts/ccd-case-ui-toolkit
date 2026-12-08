@@ -5,12 +5,16 @@ import { By } from '@angular/platform-browser';
 import { CaseField } from '../../domain/definition/case-field.model';
 import { FormatTranslatorService } from '../../services/case-fields/format-translator.service';
 import { FieldsUtils } from '../../services/fields/fields.utils';
+import { LabelFieldComponent } from '../../components/palette/label/label-field.component';
+import { FieldReadComponent } from '../../components/palette/base-field/field-read.component';
+import { FieldReadLabelComponent } from '../../components/palette/base-field/field-read-label.component';
+import { PaletteService } from '../../components/palette/palette.service';
 import { LabelSubstitutorDirective } from './label-substitutor.directive';
 import { PlaceholderService } from './services/placeholder.service';
 import createSpyObj = jasmine.createSpyObj;
 import { RpxTranslatePipe, RpxTranslationConfig, RpxTranslationService } from 'rpx-xui-translation';
 import { HttpClient, HttpHandler } from '@angular/common/http';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 
 class MockRpxTranslationService {
   private langSubject = new BehaviorSubject<string>('en');
@@ -62,6 +66,51 @@ class LabelTemplateTestHostComponent {
   public caseField: CaseField;
   public caseFields: CaseField[];
   public labelCanBeTranslated = true;
+}
+
+@Component({
+  template: `
+    <div ccdLabelSubstitutor [caseField]="caseField" [formGroup]="formGroup" [contextFields]="caseFields">
+      <ccd-label-field *ngIf="showLabel && !useDynamicRenderer"
+        [caseField]="caseField" [caseFields]="caseFields" [labelCanBeTranslated]="true">
+      </ccd-label-field>
+      <ccd-field-read *ngIf="showLabel && useDynamicRenderer"
+        [caseField]="caseField" [caseFields]="caseFields" [formGroup]="formGroup">
+      </ccd-field-read>
+    </div>`,
+  standalone: false
+})
+class NestedLabelTestHostComponent {
+  public caseField: CaseField;
+  public caseFields: CaseField[];
+  public formGroup = new FormGroup({ personName: new FormControl('CURRENT_NAME') });
+  public showLabel = true;
+  public useDynamicRenderer = false;
+}
+
+@Component({
+  template: `
+    <div ccdLabelSubstitutor [caseField]="outerField" [formGroup]="outerForm"
+      [elementsToSubstitute]="outerElements">
+      <section ccdLabelSubstitutor [caseField]="middleField" [formGroup]="middleForm"
+        [elementsToSubstitute]="middleElements">
+        <span *ngIf="showInner" ccdLabelSubstitutor [caseField]="innerField" [formGroup]="innerForm"
+          [elementsToSubstitute]="innerElements">{{ innerField.label }}</span>
+      </section>
+    </div>`,
+  standalone: false
+})
+class OwnershipTestHostComponent {
+  public outerField: CaseField;
+  public middleField: CaseField;
+  public innerField: CaseField;
+  public outerElements = ['label', 'hint_text'];
+  public middleElements: string[] = [];
+  public innerElements = ['label', 'hint_text'];
+  public outerForm = new FormGroup({ personName: new FormControl('OUTER_NAME') });
+  public middleForm = new FormGroup({ personName: new FormControl('MIDDLE_NAME') });
+  public innerForm = new FormGroup({ personName: new FormControl('INNER_NAME') });
+  public showInner = true;
 }
 
 @Component({
@@ -147,6 +196,212 @@ describe('LabelSubstitutorDirective with the label-field template', () => {
     expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
     expect(mockTranslationPipe.transform).not.toHaveBeenCalled();
     fixture.destroy();
+  });
+});
+
+describe('LabelSubstitutorDirective with a nested label component', () => {
+  const englishTemplate = 'Contact ${personName}';
+  const welshTemplate = 'Cysylltwch a ${personName}';
+  let translationService: MockRpxTranslationService;
+  let translationResult: Subject<string>;
+  let fixture: ComponentFixture<NestedLabelTestHostComponent>;
+  let comp: NestedLabelTestHostComponent;
+  let resolveSpy: jasmine.Spy;
+  const displayedLabel = () => fixture.debugElement.query(By.css('ccd-markdown')).nativeElement.textContent.trim();
+
+  beforeEach(() => {
+    translationService = new MockRpxTranslationService();
+    translationResult = new Subject<string>();
+    translationService.getTranslation$.and.returnValue(translationResult.asObservable());
+    TestBed.configureTestingModule({
+      declarations: [
+        NestedLabelTestHostComponent,
+        LabelFieldComponent,
+        FieldReadComponent,
+        FieldReadLabelComponent,
+        LabelSubstitutorDirective,
+        TestMarkdownComponent,
+        RpxTranslatePipe
+      ],
+      providers: [
+        FieldsUtils,
+        FormatTranslatorService,
+        PlaceholderService,
+        { provide: PaletteService, useValue: { getFieldComponentClass: () => LabelFieldComponent } },
+        { provide: RpxTranslationService, useValue: translationService }
+      ]
+    });
+    resolveSpy = spyOn(TestBed.inject(PlaceholderService), 'resolvePlaceholders').and.callThrough();
+    fixture = TestBed.createComponent(NestedLabelTestHostComponent);
+    comp = fixture.componentInstance;
+    comp.caseField = field('ContactLabel', null, { id: 'Label', type: 'Label' }, englishTemplate);
+    comp.caseFields = [comp.caseField];
+  });
+
+  [undefined, 'STALE_NAME'].forEach(caseValue => {
+    it(`should preserve live form values when delayed Welsh arrives and the case value is ${caseValue}`, () => {
+      if (caseValue !== undefined) {
+        comp.caseFields.push(textField('personName', caseValue));
+      }
+
+      fixture.detectChanges();
+      expect(displayedLabel()).toBe('Contact CURRENT_NAME');
+
+      translationService.setLanguage('cy');
+      fixture.detectChanges();
+      translationResult.next(welshTemplate);
+      fixture.detectChanges();
+
+      // The form-aware outer directive can resolve the right value; it must not be overwritten by the inner one.
+      expect(resolveSpy).toHaveBeenCalledWith(jasmine.objectContaining({ personName: 'CURRENT_NAME' }), welshTemplate);
+      expect(displayedLabel()).toBe('Cysylltwch a CURRENT_NAME');
+      expect(comp.caseField.label).toBe('Cysylltwch a CURRENT_NAME');
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
+      expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
+      fixture.destroy();
+    });
+  });
+
+  it('should keep the form-aware result when Welsh is cached before initialisation', () => {
+    translationService.setLanguage('cy');
+    translationService.getTranslation$.and.returnValue(new BehaviorSubject(welshTemplate).asObservable());
+    fixture.detectChanges();
+
+    expect(displayedLabel()).toBe('Cysylltwch a CURRENT_NAME');
+    expect(comp.caseField.isTranslated).toBe(true);
+    expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
+  });
+
+  it('should preserve the owner across repeated language switches and use updated form values', () => {
+    fixture.detectChanges();
+    translationService.setLanguage('cy');
+    translationResult.next(welshTemplate);
+    fixture.detectChanges();
+    expect(displayedLabel()).toBe('Cysylltwch a CURRENT_NAME');
+
+    comp.formGroup.controls.personName.setValue('UPDATED_NAME');
+    translationService.setLanguage('en');
+    fixture.detectChanges();
+    expect(displayedLabel()).toBe('Contact UPDATED_NAME');
+
+    translationService.setLanguage('cy');
+    translationResult.next(welshTemplate);
+    fixture.detectChanges();
+    expect(displayedLabel()).toBe('Cysylltwch a UPDATED_NAME');
+    expect(translationService.getTranslation$.calls.allArgs()).toEqual([[englishTemplate], [englishTemplate]]);
+  });
+
+  it('should not reset the shared field when the delegated label component is destroyed', () => {
+    comp.caseField.hint_text = 'Hint for ${personName}';
+    fixture.detectChanges();
+    translationService.setLanguage('cy');
+    translationResult.next(welshTemplate);
+    fixture.detectChanges();
+
+    comp.showLabel = false;
+    fixture.detectChanges();
+
+    expect(comp.caseField.label).toBe('Cysylltwch a CURRENT_NAME');
+    expect(comp.caseField.hint_text).toBe('Hint for CURRENT_NAME');
+    expect(comp.caseField.isTranslated).toBe(true);
+    expect(comp.caseField.labelRequiresInterpolation).toBe(true);
+  });
+
+  it('should find the owner through the real dynamic read renderer', async () => {
+    comp.useDynamicRenderer = true;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    translationService.setLanguage('cy');
+    translationResult.next(welshTemplate);
+    fixture.detectChanges();
+
+    expect(displayedLabel()).toBe('Cysylltwch a CURRENT_NAME');
+    expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
+  });
+});
+
+describe('LabelSubstitutorDirective element ownership', () => {
+  const englishTemplate = 'Contact ${personName}';
+  const welshTemplate = 'Cysylltwch a ${personName}';
+  let fixture: ComponentFixture<OwnershipTestHostComponent>;
+  let comp: OwnershipTestHostComponent;
+  let translationService: MockRpxTranslationService;
+
+  beforeEach(() => {
+    translationService = new MockRpxTranslationService();
+    TestBed.configureTestingModule({
+      declarations: [OwnershipTestHostComponent, LabelSubstitutorDirective],
+      providers: [
+        FieldsUtils,
+        FormatTranslatorService,
+        PlaceholderService,
+        { provide: RpxTranslationService, useValue: translationService }
+      ]
+    });
+    fixture = TestBed.createComponent(OwnershipTestHostComponent);
+    comp = fixture.componentInstance;
+    comp.outerField = field('RepeatedId', null, { id: 'Label', type: 'Label' }, englishTemplate, 'Hint for ${personName}');
+    comp.middleField = comp.outerField;
+    comp.innerField = comp.outerField;
+  });
+
+  it('should find the same-field owner past an ancestor handling a different object with the same ID', () => {
+    comp.middleField = field('RepeatedId', null, { id: 'Label', type: 'Label' }, englishTemplate);
+    comp.middleElements = ['label'];
+    fixture.detectChanges();
+
+    expect(comp.outerField.label).toBe('Contact OUTER_NAME');
+    expect(comp.middleField.label).toBe('Contact MIDDLE_NAME');
+    translationService.setLanguage('cy');
+    translationService.translationResult.next(welshTemplate);
+    fixture.detectChanges();
+
+    expect(comp.outerField.label).toBe('Cysylltwch a OUTER_NAME');
+    expect(comp.middleField.label).toBe('Cysylltwch a MIDDLE_NAME');
+    expect(comp.innerField).toBe(comp.outerField);
+    expect(translationService.getTranslation$.calls.allArgs()).toEqual([[englishTemplate], [englishTemplate]]);
+  });
+
+  it('should process an independent value without resetting ancestor-owned labels or hints', () => {
+    comp.outerElements = ['label'];
+    comp.middleElements = ['hint_text'];
+    comp.innerElements = ['label', 'hint_text', 'value'];
+    comp.innerField.value = 'Value for ${personName}';
+    fixture.detectChanges();
+
+    expect(comp.innerField.label).toBe('Contact OUTER_NAME');
+    expect(comp.innerField.hint_text).toBe('Hint for MIDDLE_NAME');
+    expect(comp.innerField.value).toBe('Value for INNER_NAME');
+    expect(comp.innerField.labelRequiresInterpolation).toBe(true);
+
+    translationService.setLanguage('cy');
+    translationService.translationResult.next(welshTemplate);
+    fixture.detectChanges();
+    expect(comp.innerField.label).toBe('Cysylltwch a OUTER_NAME');
+    expect(comp.innerField.isTranslated).toBe(true);
+    expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
+
+    comp.showInner = false;
+    fixture.detectChanges();
+    expect(comp.outerField.label).toBe('Cysylltwch a OUTER_NAME');
+    expect(comp.outerField.hint_text).toBe('Hint for MIDDLE_NAME');
+    expect(comp.outerField.isTranslated).toBe(true);
+    expect(comp.outerField.labelRequiresInterpolation).toBe(true);
+  });
+
+  it('should allow an inner label owner to process NOCACHE when the ancestor owns only hints', () => {
+    comp.outerElements = ['hint_text'];
+    comp.innerElements = ['label'];
+    comp.outerField.label = 'Contact ${personName[NOCACHE]}';
+    fixture.detectChanges();
+
+    expect(comp.innerField.label).toBe('Contact INNER_NAME');
+    expect(comp.innerField.noCacheLabel).toBe(englishTemplate);
+    expect(comp.innerField.originalLabel).toBe(englishTemplate);
+    expect(comp.innerField.hint_text).toBe('Hint for OUTER_NAME');
+    expect(comp.innerField.labelRequiresInterpolation).toBe(true);
   });
 });
 
