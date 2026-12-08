@@ -63,6 +63,19 @@ describe('CaseHeaderComponent', () => {
     expect(text(reference.query(By.css('strong[class~="govuk-!-font-weight-bold"]')))).toBe('#1234-5678-9012-3456');
   });
 
+  it('should render a draft status below Case details for a saved draft', () => {
+    const { caseDetails } = fixture.componentInstance;
+    caseDetails.case_id = 'DRAFT12345';
+    caseDetails.state.title_display = '# Configured case title';
+
+    fixture.detectChanges();
+
+    const de = fixture.debugElement;
+    expect(de.queryAll($HEADING).map(text)).toEqual(['Case details']);
+    expect(de.queryAll($PROMINENT_TEXT).map(text)).toEqual(['#DRAFT']);
+    expect(de.query(By.css('ccd-markdown'))).toBeNull();
+  });
+
   it('should project the print link beside the case reference below the page heading', () => {
     const actionFixture = TestBed.createComponent(CaseHeaderWithActionComponent);
     actionFixture.detectChanges();
