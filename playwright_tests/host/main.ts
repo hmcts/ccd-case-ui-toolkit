@@ -54,7 +54,7 @@ import { HttpErrorService } from '../../projects/ccd-case-ui-toolkit/src/lib/sha
 import { caseFileViewService } from '../mocks/case-file-service.mock';
 import { fieldFormFields } from '../mocks/field-form.mock';
 import { caseNotifierCases } from '../mocks/case-notifier.mock';
-import { probateCase } from '../mocks/case-viewer.mock';
+import { employmentCase, probateCase } from '../mocks/case-viewer.mock';
 import { FlagWriterControlsComponent } from './flag-writer-controls.component';
 import { LinkedCaseWriterControlsComponent } from './linked-case-writer-controls.component';
 import { QueryWriterControlsComponent } from './query-writer-controls.component';
@@ -181,7 +181,7 @@ const documentManagementService: Pick<DocumentManagementService, 'parseCaseInfo'
       <toolkit-workflow-contract-controls *ngIf="showWorkflowContract" />
       <toolkit-identity-writer-controls *ngIf="showIdentityWriter" />
       <toolkit-field-boundary-controls *ngIf="hostArea === 'field-boundaries'" />
-      <ccd-case-viewer *ngIf="hostArea === 'case-viewer'" [caseDetails]="probateCase" [hasPrint]="false" />
+      <ccd-case-viewer *ngIf="hostArea === 'case-viewer'" [caseDetails]="caseDetails" [hasPrint]="false" />
       <toolkit-flag-writer *ngIf="showFlagWriter" />
       <toolkit-linked-case-writer *ngIf="showLinkedWriter" />
       <toolkit-query-writer-controls *ngIf="showQueryWriter" />
@@ -381,7 +381,7 @@ class ToolkitTestHost {
   readonly showLinkedCases = new URLSearchParams(window.location.search).has('linked-cases');
   readonly showWorkflowContract = new URLSearchParams(window.location.search).has('workflow-contract');
   readonly showIdentityWriter = new URLSearchParams(window.location.search).has('identity-write');
-  readonly probateCase = probateCase;
+  readonly caseDetails = window.location.pathname.startsWith('/cases/case-details/EMPLOYMENT/') ? employmentCase : probateCase;
   readonly showContractHost = this.showWorkflowContract || this.showIdentityWriter || this.hostArea === 'field-boundaries' || this.hostArea === 'case-viewer';
   readonly showFlagWriter = new URLSearchParams(window.location.search).has('flags-write');
   readonly showLinkedWriter = new URLSearchParams(window.location.search).has('linked-write');
