@@ -44,6 +44,7 @@ test('new source-host specs keep positive and negative coverage visible where pr
     'case-file-media',
     'case-file-search',
     'case-file-viewer',
+    'case-viewer', // Layout checks use successfully rendered case details.
     'identity-controls',
     'viewer-payment'
   ]);

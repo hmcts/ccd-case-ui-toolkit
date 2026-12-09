@@ -14,6 +14,7 @@ import { of, throwError } from 'rxjs';
 import { RpxTranslationConfig, RpxTranslationModule } from 'rpx-xui-translation';
 import { AlertMessageType, AlertService, CaseEditorModule, CaseNotifier, PaletteModule, CaseField } from '../../projects/ccd-case-ui-toolkit/src/public-api';
 import { BannersModule } from '../../projects/ccd-case-ui-toolkit/src/lib/components/banners/banners.module';
+import { CaseViewerModule } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-viewer.module';
 import { CasesService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/cases.service';
 import { addressesService } from '../mocks/address-service.mock';
 import { AddressesService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services/addresses/addresses.service';
@@ -53,6 +54,7 @@ import { HttpErrorService } from '../../projects/ccd-case-ui-toolkit/src/lib/sha
 import { caseFileViewService } from '../mocks/case-file-service.mock';
 import { fieldFormFields } from '../mocks/field-form.mock';
 import { caseNotifierCases } from '../mocks/case-notifier.mock';
+import { probateCase } from '../mocks/case-viewer.mock';
 import { FlagWriterControlsComponent } from './flag-writer-controls.component';
 import { LinkedCaseWriterControlsComponent } from './linked-case-writer-controls.component';
 import { QueryWriterControlsComponent } from './query-writer-controls.component';
@@ -120,6 +122,7 @@ const linkedCasesService = {
   linkedCases: [],
   initialCaseLinks: [],
   caseFieldValue: [],
+  resetLinkedCaseData: () => undefined,
   getCaseName: (caseView: any) => caseView.case_fields?.caseNameHmctsInternal || 'Case name missing',
   mapLookupIDToValueFromJurisdictions: (_fieldName, value) => value === 'TEST' ? 'Test service' : value
 } as Partial<LinkedCasesService>;
@@ -169,15 +172,16 @@ const documentManagementService: Pick<DocumentManagementService, 'parseCaseInfo'
           ? ['judiciary']
           : new URLSearchParams(window.location.search).has('external-user') ? ['pui-case-manager'] : ['caseworker-test'],
       sub: 'caseworker@example.invalid'
-    }) } },
+    }), removeItem: () => undefined } },
     { provide: WindowService, useValue: windowService }
   ],
-  imports: [CommonModule, AsyncPipe, PaletteModule, CaseEditorModule, BannersModule, ReactiveFormsModule, JsonPipe, WorkflowContractControlsComponent, IdentityWriterControlsComponent, FieldBoundaryControlsComponent, ReferenceIdentityControlsComponent, QueryWriterControlsComponent, LinkedCaseWriterControlsComponent, FlagWriterControlsComponent],
+  imports: [CommonModule, AsyncPipe, PaletteModule, CaseEditorModule, CaseViewerModule, BannersModule, ReactiveFormsModule, JsonPipe, WorkflowContractControlsComponent, IdentityWriterControlsComponent, FieldBoundaryControlsComponent, ReferenceIdentityControlsComponent, QueryWriterControlsComponent, LinkedCaseWriterControlsComponent, FlagWriterControlsComponent],
   template: `
     <main>
       <toolkit-workflow-contract-controls *ngIf="showWorkflowContract" />
       <toolkit-identity-writer-controls *ngIf="showIdentityWriter" />
       <toolkit-field-boundary-controls *ngIf="hostArea === 'field-boundaries'" />
+      <ccd-case-viewer *ngIf="hostArea === 'case-viewer'" [caseDetails]="probateCase" [hasPrint]="false" />
       <toolkit-flag-writer *ngIf="showFlagWriter" />
       <toolkit-linked-case-writer *ngIf="showLinkedWriter" />
       <toolkit-query-writer-controls *ngIf="showQueryWriter" />
@@ -377,7 +381,8 @@ class ToolkitTestHost {
   readonly showLinkedCases = new URLSearchParams(window.location.search).has('linked-cases');
   readonly showWorkflowContract = new URLSearchParams(window.location.search).has('workflow-contract');
   readonly showIdentityWriter = new URLSearchParams(window.location.search).has('identity-write');
-  readonly showContractHost = this.showWorkflowContract || this.showIdentityWriter || this.hostArea === 'field-boundaries';
+  readonly probateCase = probateCase;
+  readonly showContractHost = this.showWorkflowContract || this.showIdentityWriter || this.hostArea === 'field-boundaries' || this.hostArea === 'case-viewer';
   readonly showFlagWriter = new URLSearchParams(window.location.search).has('flags-write');
   readonly showLinkedWriter = new URLSearchParams(window.location.search).has('linked-write');
   readonly showQueryWriter = new URLSearchParams(window.location.search).has('query-write');
@@ -435,7 +440,7 @@ bootstrapApplication(ToolkitTestHost, {
     provideHttpClient(),
     { provide: AbstractAppConfig, useValue: testAppConfig },
     provideNoopAnimations(),
-    provideRouter([]),
+    provideRouter([{ path: 'cases/case-details/:jid/:ctid/:cid', children: [] }]),
     { provide: ActivatedRoute, useValue: launcherRoute },
     AlertService,
     { provide: CasesService, useValue: caseNotifierCasesService },

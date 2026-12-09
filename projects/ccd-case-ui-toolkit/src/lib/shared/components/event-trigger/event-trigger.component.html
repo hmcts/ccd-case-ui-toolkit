@@ -1,5 +1,5 @@
 <form *ngIf="triggers && triggers.length" class="event-trigger" (ngSubmit)="triggerSubmit()" [formGroup]="triggerForm">
-  <div class="govuk-form-group" style="width: 350px !important;">
+  <div class="govuk-form-group">
     <label class="govuk-label" for="next-step">{{'Next step' | rpxTranslate}}</label>
     <select class="govuk-select ccd-dropdown" id="next-step" (change)="triggerChange()" formControlName="trigger" [ngClass]="{
           'EventTrigger-empty': !triggerForm.value['trigger']
