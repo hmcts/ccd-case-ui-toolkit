@@ -15,7 +15,11 @@ test.describe('Address and document lifecycle', () => {
     await expect(uk.getByRole('textbox', { name: 'Country' })).toHaveValue('United Kingdom');
     await expect.poll(async () => JSON.parse(await page.getByTestId('address-document-values').innerText())['address-uk']).toMatchObject({ AddressLine1: '1 Test Street', PostTown: 'London', PostCode: 'SW1A 1AA', Country: 'United Kingdom' });
 
-    await global.getByRole('link', { name: 'I can\'t enter a UK postcode' }).click();
+    const manualEntry = global.getByRole('link', { name: 'I can\'t enter a UK postcode' });
+    const target = await manualEntry.boundingBox();
+    expect(target?.width).toBeGreaterThanOrEqual(24);
+    expect(target?.height).toBeGreaterThanOrEqual(24);
+    await manualEntry.click();
     await global.locator('input[id="_detailAddressLine1"]').fill('42 Global Road');
     await global.locator('input[id="_detailPostTown"]').fill('Paris');
     await global.locator('input[id="_detailCountry"]').fill('France');
