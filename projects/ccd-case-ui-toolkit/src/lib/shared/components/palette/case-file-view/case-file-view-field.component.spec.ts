@@ -271,8 +271,10 @@ describe('CaseFileViewFieldComponent', () => {
     component.errorMessages = ['Error 1', 'Error 2'];
     fixture.detectChanges();
     const listElements = fixture.debugElement.queryAll(By.css('#case-file-view-field-errors .govuk-error-summary__list li'));
-    const errorMessagesFromElements = listElements.map(item => item.nativeElement.textContent);
+    const errorMessagesFromElements = listElements.map(item => item.nativeElement.textContent.trim());
     expect(component.errorMessages).toEqual(errorMessagesFromElements);
+    expect(fixture.nativeElement.querySelector('#case-file-view-field-errors [role="alert"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('#case-file-view-field-errors button, #case-file-view-field-errors a')).toBeNull();
   });
 
   it('should enable icp when config contains true', () => {

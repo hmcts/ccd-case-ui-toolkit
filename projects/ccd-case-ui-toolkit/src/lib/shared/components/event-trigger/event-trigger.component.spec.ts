@@ -128,6 +128,22 @@ describe('EventTriggerComponent', () => {
       });
     });
 
+    it('should use the translated button text as its accessible name', () => {
+      const button = de.query($SUBMIT_BUTTON);
+      const label = de.query(By.css('label[for="next-step"]'));
+
+      expect(text(label)).toBe('Next action');
+      component.triggerText = 'Go to next action';
+      fixture.detectChanges();
+      expect(text(button)).toBe('Go to next action');
+      expect(attr(button, 'aria-label')).toBe(null);
+
+      component.triggerText = 'Ignore warning and go to next step';
+      fixture.detectChanges();
+      expect(text(button)).toBe('Ignore warning and go to next step');
+      expect(attr(button, 'aria-label')).toBe(null);
+    });
+
     it('should initially display default placeholder option when more than 1 trigger', () => {
       const defaultOption = de.query($SELECT_DEFAULT);
 

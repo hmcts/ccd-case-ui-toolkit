@@ -10,8 +10,7 @@
      <div class="govuk-error-summary__body">
        <ul class="govuk-list govuk-error-summary__list">
          <li *ngFor="let errorMessage of errorMessages">
-           <a [id]="'error-' + errorMessage.fieldId" href="#" (click)="$event.preventDefault()"
-             class="validation-error">{{ errorMessage.description | rpxTranslate }}</a>
+           {{ errorMessage.description | rpxTranslate }}
          </li>
        </ul>
      </div>
