@@ -1,5 +1,4 @@
-import { Component, ComponentFactoryResolver, ComponentRef, Injector, Input, OnChanges, OnDestroy, OnInit, SimpleChanges,
-  ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, ComponentFactoryResolver, Injector, Input, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { plainToClassFromExist } from 'class-transformer';
 import { CaseField } from '../../../domain/definition/case-field.model';
@@ -13,7 +12,7 @@ const FIX_CASEFIELD_FOR = ['FixedList', 'DynamicList', 'DynamicMultiSelectList']
   templateUrl: './field-read.html',
   standalone: false
 })
-export class FieldReadComponent extends AbstractFieldReadComponent implements OnInit, OnChanges, OnDestroy {
+export class FieldReadComponent extends AbstractFieldReadComponent implements OnInit {
   @Input()
   public withLabel = false;
 
@@ -26,8 +25,6 @@ export class FieldReadComponent extends AbstractFieldReadComponent implements On
 
   @ViewChild('fieldContainer', { static: false, read: ViewContainerRef })
   public fieldContainer: ViewContainerRef;
-  private componentRef: ComponentRef<any>;
-  private destroyed = false;
 
   constructor(private readonly resolver: ComponentFactoryResolver, private readonly paletteService: PaletteService) {
     super();
@@ -36,47 +33,35 @@ export class FieldReadComponent extends AbstractFieldReadComponent implements On
   public ngOnInit(): void {
     // Ensure all field values are resolved by label interpolation before the component is fully initialised.
     Promise.resolve(null).then(() => {
-      if (!this.fieldContainer || this.destroyed) {
-        return;
-      }
       const componentClass = this.paletteService.getFieldComponentClass(this.caseField, false);
       const injector = Injector.create({
         providers: [],
         parent: this.fieldContainer?.injector
       });
 
-      this.componentRef = this.resolver.resolveComponentFactory(componentClass).create(injector);
-      this.applyInputsToChild();
-      this.fieldContainer.insert(this.componentRef.hostView);
+      const component = this.resolver.resolveComponentFactory(componentClass).create(injector);
+
+      // Provide component @Inputs
+      // Only Fixed list use plainToClassFromExist
+      // Better performance
+      // TODO AW 30/12/20 figure out why FixedLists need plainToClassFromExist
+      // Added a check to make sure it's NOT already a CaseField and then
+      // assigning it back to this.caseField so we don't create separation.
+      if (FIX_CASEFIELD_FOR.indexOf(this.caseField.field_type.type) > -1 && !(this.caseField instanceof CaseField)) {
+        this.caseField = plainToClassFromExist(new CaseField(), this.caseField);
+      }
+      component.instance['caseField'] = this.caseField;
+      component.instance['caseFields'] = this.caseFields;
+      component.instance['formGroup'] = this.formGroup;
+      component.instance['topLevelFormGroup'] = this.topLevelFormGroup;
+      component.instance['idPrefix'] = this.idPrefix;
+      component.instance['parent'] = this.parent;
+      component.instance['caseReference'] = this.caseReference;
+      component.instance['context'] = this.context;
+      component.instance['labelCanBeTranslated'] = this.labelCanBeTranslated(this.caseField);
+
+      this.fieldContainer?.insert(component.hostView);
     });
-  }
-
-  public ngOnChanges(changes: SimpleChanges): void {
-    if (this.componentRef && (changes.caseField || changes.caseFields || changes.formGroup || changes.topLevelFormGroup
-      || changes.idPrefix || changes.parent || changes.caseReference || changes.context)) {
-      this.applyInputsToChild();
-      this.componentRef.changeDetectorRef.detectChanges();
-    }
-  }
-
-  public ngOnDestroy(): void {
-    this.destroyed = true;
-  }
-
-  private applyInputsToChild(): void {
-    // Keep list fields as CaseField instances on initial assignment and subsequent updates.
-    if (FIX_CASEFIELD_FOR.indexOf(this.caseField.field_type.type) > -1 && !(this.caseField instanceof CaseField)) {
-      this.caseField = plainToClassFromExist(new CaseField(), this.caseField);
-    }
-    this.componentRef.instance['caseField'] = this.caseField;
-    this.componentRef.instance['caseFields'] = this.caseFields;
-    this.componentRef.instance['formGroup'] = this.formGroup;
-    this.componentRef.instance['topLevelFormGroup'] = this.topLevelFormGroup;
-    this.componentRef.instance['idPrefix'] = this.idPrefix;
-    this.componentRef.instance['parent'] = this.parent;
-    this.componentRef.instance['caseReference'] = this.caseReference;
-    this.componentRef.instance['context'] = this.context;
-    this.componentRef.instance['labelCanBeTranslated'] = this.labelCanBeTranslated(this.caseField);
   }
 
   private labelCanBeTranslated(caseField: CaseField): boolean {

@@ -41,13 +41,11 @@ const CLASS = 'text-cls';
 
 @Component({
   template: `
-    <span class="${CLASS}">{{ caseField?.label }}</span>
+    <span class="${CLASS}"></span>
   `,
   standalone: false
 })
-class FieldTestComponent {
-  @Input() public caseField: CaseField;
-}
+class FieldTestComponent { }
 
 @Component({
   selector: 'ccd-field-read-label',
@@ -204,98 +202,6 @@ describe('FieldReadComponent', () => {
     const fieldReadLabelComponent = de.query(By.css('ccd-field-read-label'));
     const fieldReadLabel = fieldReadLabelComponent.componentInstance;
     expect(fieldReadLabel.withLabel).toBe(true);
-  });
-
-  it('should forward a replacement field and refresh the existing dynamic renderer', () => {
-    fixture.detectChanges();
-    const originalRenderer = de.query($FIELD_TEST).componentInstance;
-    const updatedField = Object.assign(new CaseField(), CASE_FIELD, {
-      label: 'Welsh PRIVATE_NAME', labelRequiresInterpolation: true, isTranslated: true
-    });
-
-    fixture.componentRef.setInput('caseField', updatedField);
-    fixture.detectChanges();
-
-    const rendered = de.query($FIELD_TEST);
-    expect(rendered.componentInstance).toBe(originalRenderer);
-    expect(rendered.componentInstance.caseField).toBe(updatedField);
-    expect(rendered.nativeElement.textContent).toBe('Welsh PRIVATE_NAME');
-    expect(paletteService.getFieldComponentClass).toHaveBeenCalledTimes(1);
-  });
-
-  [
-    { input: 'caseFields', value: [new CaseField()] },
-    { input: 'formGroup', value: new FormGroup({}) },
-    { input: 'topLevelFormGroup', value: new FormGroup({}) },
-    { input: 'parent', value: new FormGroup({}) },
-    { input: 'idPrefix', value: 'updated_' },
-    { input: 'caseReference', value: '1234567812345678' },
-    { input: 'context', value: PaletteContext.TABLE_VIEW }
-  ].forEach(({ input, value }) => {
-    it(`should forward a changed ${input} to the existing renderer`, () => {
-      fixture.detectChanges();
-      const originalRenderer = de.query($FIELD_TEST).componentInstance;
-
-      fixture.componentRef.setInput(input, value);
-      fixture.detectChanges();
-
-      expect(de.query($FIELD_TEST).componentInstance).toBe(originalRenderer);
-      expect(originalRenderer[input]).toBe(value);
-      expect(paletteService.getFieldComponentClass).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  ['FixedList', 'DynamicList', 'DynamicMultiSelectList'].forEach(type => {
-    it(`should retain CaseField conversion when a replacement ${type} field arrives`, () => {
-      const updatedField = {
-        id: 'List', label: 'List label', field_type: { id: type, type }, value: null
-      };
-      fixture.componentRef.setInput('caseField', updatedField);
-      fixture.detectChanges();
-
-      const renderedField = de.query($FIELD_TEST).componentInstance.caseField;
-      expect(renderedField instanceof CaseField).toBe(true);
-      expect(renderedField).toBe(component.caseField);
-      expect(renderedField.label).toBe('List label');
-    });
-  });
-
-  it('should recalculate labelCanBeTranslated for a replacement label field', () => {
-    const updatedField = Object.assign(new CaseField(), {
-      id: 'Label', label: 'Label content', field_type: { id: 'Label', type: 'Label' }
-    });
-    fixture.componentRef.setInput('caseField', updatedField);
-    fixture.detectChanges();
-    expect(de.query($FIELD_TEST).componentInstance.labelCanBeTranslated).toBe(true);
-
-    fixture.componentRef.setInput('caseField', CASE_FIELD);
-    fixture.detectChanges();
-    expect(de.query($FIELD_TEST).componentInstance.labelCanBeTranslated).toBe(false);
-  });
-
-  it('should use the latest inputs if they change before deferred creation completes', async () => {
-    const pendingFixture = TestBed.createComponent(FieldReadComponent);
-    pendingFixture.componentRef.setInput('caseField', CASE_FIELD);
-    pendingFixture.detectChanges();
-    const updatedField = Object.assign(new CaseField(), CASE_FIELD, { label: 'Latest label' });
-    pendingFixture.componentRef.setInput('caseField', updatedField);
-    pendingFixture.detectChanges();
-    await pendingFixture.whenStable();
-    pendingFixture.detectChanges();
-
-    expect(pendingFixture.debugElement.query($FIELD_TEST).componentInstance.caseField).toBe(updatedField);
-    pendingFixture.destroy();
-  });
-
-  it('should not create a dynamic child after its view is destroyed', async () => {
-    const callsBefore = paletteService.getFieldComponentClass.calls.count();
-    const pendingFixture = TestBed.createComponent(FieldReadComponent);
-    pendingFixture.componentRef.setInput('caseField', CASE_FIELD);
-    pendingFixture.detectChanges();
-    pendingFixture.destroy();
-    await Promise.resolve();
-
-    expect(paletteService.getFieldComponentClass.calls.count()).toBe(callsBefore);
   });
 
   function createCaseField(id: string, value: any, displayContext = 'READONLY'): CaseField {

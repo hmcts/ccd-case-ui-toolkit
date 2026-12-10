@@ -54,6 +54,7 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
   public triggerText: string;
   public formValuesChanged = false;
   public pageChangeSubject: Subject<boolean> = new Subject();
+  public caseTitle: CaseField;
   public caseFields: CaseField[];
   public failingCaseFields: CaseField[];
   public validationErrors: CaseEditValidationError[] = [];
@@ -186,6 +187,9 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
         }
       }
     });
+    this.caseTitle = {
+      label: this.getCaseTitle()
+    } as CaseField;
   }
 
   public ngAfterViewChecked(): void {
