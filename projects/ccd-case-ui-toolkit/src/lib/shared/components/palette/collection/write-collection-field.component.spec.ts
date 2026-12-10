@@ -174,6 +174,24 @@ describe('WriteCollectionFieldComponent', () => {
     expect(field2.idPrefix).toEqual(`${caseField.id}_`);
   });
 
+  ['FixedRadioList', 'DynamicRadioList'].forEach((radioType) => {
+    it(`should pass ID prefix with index when ${radioType} type so each row has its own radio group`, () => {
+      caseField.field_type = {
+        id: radioType,
+        type: 'Collection',
+        collection_field_type: { id: radioType, type: radioType }
+      } as FieldType;
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      const field1 = de.queryAll($WRITE_FIELDS)[0].componentInstance;
+      const field2 = de.queryAll($WRITE_FIELDS)[1].componentInstance;
+
+      expect(field1.idPrefix).toEqual(`${caseField.id}_0_`);
+      expect(field2.idPrefix).toEqual(`${caseField.id}_1_`);
+    });
+  });
+
   it('should pass ID prefix with index when Complex type', () => {
     caseField.field_type = COMPLEX_FIELD_TYPE;
     component.ngOnInit();
