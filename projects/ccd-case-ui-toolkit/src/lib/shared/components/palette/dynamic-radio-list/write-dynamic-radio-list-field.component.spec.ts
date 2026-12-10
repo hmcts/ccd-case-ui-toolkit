@@ -117,6 +117,7 @@ describe('WriteDynamicRadioListFieldComponent', () => {
 
     expect(hint).not.toBeNull();
     expect(hint.textContent).toBe(component.caseField.hint_text);
+    expect(legend.textContent.trim().replace(/\s+/g, ' ')).toBe('X (Optional) Select the type of claimant you represent');
     expect(question.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     for (const radio of de.queryAll($RADIO)) {
       expect(attr(radio, 'aria-describedby')).toBeNull();
