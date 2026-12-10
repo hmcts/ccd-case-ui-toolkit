@@ -8,6 +8,10 @@ import { FormValueService } from '../../../services/form/form-value.service';
 @Injectable()
 export class PlaceholderService {
 
+    public hasPlaceholders(stringToResolve: string): boolean {
+        return PlaceholderService.PlaceholderSubstitutor.hasPlaceholders(stringToResolve);
+    }
+
     public resolvePlaceholders(pageFormFields: object, stringToResolve: string): string {
         const ps = new PlaceholderService.PlaceholderSubstitutor({pageFormFields, stringToResolve});
         return ps.resolvePlaceholders();
@@ -25,6 +29,10 @@ export namespace PlaceholderService {
         private static readonly NEW_LINE = `
 ___
 `;
+
+        public static hasPlaceholders(value: string): boolean {
+            return typeof value === 'string' && PlaceholderSubstitutor.PLACEHOLDER_PATTERN.test(value);
+        }
 
         private static readonly PLACEHOLDER_START =
             PlaceholderSubstitutor.STARTING_PLACEHOLDER + PlaceholderSubstitutor.OPENING_PLACEHOLDER;
@@ -82,9 +90,7 @@ ___
         }
 
         private hasUnresolvedPlaceholder(): boolean {
-            return this.stringToResolve
-                && typeof this.stringToResolve === 'string'
-                && !!this.stringToResolve.match(PlaceholderSubstitutor.PLACEHOLDER_PATTERN);
+            return PlaceholderSubstitutor.hasPlaceholders(this.stringToResolve);
         }
 
         private isStartPlaceholderAndNotCollecting(): boolean {

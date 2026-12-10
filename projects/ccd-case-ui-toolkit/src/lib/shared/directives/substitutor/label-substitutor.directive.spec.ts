@@ -101,7 +101,8 @@ describe('LabelSubstitutorDirective with the label-field template', () => {
     const englishTemplate = 'Claim fee is ${feeAmount}';
     const welshTemplate = 'Ffi hawlio yw ${feeAmount}';
     const translationService = new MockRpxTranslationService();
-    const placeholderService = createSpyObj<PlaceholderService>('placeholderService', ['resolvePlaceholders']);
+    const placeholderService = createSpyObj<PlaceholderService>('placeholderService', ['resolvePlaceholders', 'hasPlaceholders']);
+    placeholderService.hasPlaceholders.and.callFake(text => new PlaceholderService().hasPlaceholders(text));
     const mockTranslationPipe = createSpyObj<RpxTranslatePipe>('RpxTranslatePipe', ['transform']);
     placeholderService.resolvePlaceholders.and.callFake((_fields: object, text: string) =>
       text?.replace('${feeAmount}', '415')
@@ -137,7 +138,7 @@ describe('LabelSubstitutorDirective with the label-field template', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Claim fee is 415');
     expect(comp.caseField.isTranslated).toBe(false);
-    expect(comp.caseField.translationHandledLocally).toBe(true);
+    expect(comp.caseField.labelRequiresInterpolation).toBe(true);
 
     translationService.translationResult.next(welshTemplate);
     fixture.detectChanges();
@@ -161,7 +162,8 @@ describe('LabelSubstitutorDirective', () => {
   let mockTranslationPipe: any;
 
   beforeEach(() => {
-    placeholderService = createSpyObj<PlaceholderService>('placeholderService', ['resolvePlaceholders']);
+    placeholderService = createSpyObj<PlaceholderService>('placeholderService', ['resolvePlaceholders', 'hasPlaceholders']);
+    placeholderService.hasPlaceholders.and.callFake(text => new PlaceholderService().hasPlaceholders(text));
     mockTranslationPipe = createSpyObj<RpxTranslatePipe>('RpxTranslatePipe', ['transform']);
 
     TestBed.configureTestingModule({
@@ -277,7 +279,7 @@ describe('LabelSubstitutorDirective', () => {
     });
 
     it('should pass case field value to substitute label when case field value but no form field value present', () => {
-      const label = 'someLabel:';
+      const label = 'someLabel ${LabelA}:';
       comp.caseField = textField('LabelB', undefined, label);
       comp.caseFields = [comp.caseField, field('LabelA', 'ValueA', '')];
       fixture.detectChanges();
@@ -286,7 +288,7 @@ describe('LabelSubstitutorDirective', () => {
     });
 
     it('should pass form value to substitute label if both case field and form values exist for same field', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       comp.caseFields = [comp.caseField, field('LabelA', 'ValueA1', '')];
       comp.formGroup = new FormGroup({
@@ -298,7 +300,7 @@ describe('LabelSubstitutorDirective', () => {
     });
 
     it('should pass correct values when both form field and case field values present for different fields', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       comp.caseFields = [comp.caseField, textField('LabelD', 'ValueD', '')];
       comp.formGroup = new FormGroup({
@@ -313,7 +315,7 @@ describe('LabelSubstitutorDirective', () => {
   });
 
   describe('list type fields', () => {
-    const LABEL = 'someLabel';
+    const LABEL = 'someLabel ${LabelA}';
     const init = (type: string, value: any, items: string[], labelAValue?: any): void => {
       comp.caseField = textField('LabelB', '', LABEL);
       comp.caseFields = [comp.caseField, field('LabelA', value, {
@@ -389,7 +391,7 @@ describe('LabelSubstitutorDirective', () => {
   });
 
   describe('MoneyGBP type fields', () => {
-    const LABEL = 'someLabel';
+    const LABEL = 'someLabel ${LabelA}';
     const init = (value: string, labelAValue?: string): void => {
       comp.caseField = textField('LabelB', '', LABEL);
       comp.caseFields = [comp.caseField, field('LabelA', value, {
@@ -420,7 +422,7 @@ describe('LabelSubstitutorDirective', () => {
     });
 
     it('should pass form field value with MoneyGBP when both form and case field values present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       comp.caseFields = [comp.caseField, field('LabelA', '99999', {
         id: 'LabelA',
@@ -438,7 +440,7 @@ describe('LabelSubstitutorDirective', () => {
   describe('Date type fields', () => {
 
     it('should pass case field value with Date when case field value but no form field value present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       comp.caseFields = [comp.caseField, field('LabelA', '2018-03-07', {
         id: 'LabelA',
@@ -450,7 +452,7 @@ describe('LabelSubstitutorDirective', () => {
     });
 
     it('should pass form field value with Date when form field value but no case field value present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       comp.caseFields = [comp.caseField, field('LabelA', '', {
         id: 'LabelA',
@@ -465,7 +467,7 @@ describe('LabelSubstitutorDirective', () => {
     });
 
     it('should pass form field value with Date when both form and case field values present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       comp.caseFields = [comp.caseField, field('LabelA', '2018-03-07', {
         id: 'LabelA',
@@ -480,7 +482,7 @@ describe('LabelSubstitutorDirective', () => {
     });
 
     it('should pass form field value with invalid date when both form and case field values present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       comp.caseFields = [comp.caseField, field('LabelA', 'bob', {
         id: 'LabelA',
@@ -502,7 +504,7 @@ describe('LabelSubstitutorDirective', () => {
   describe('Collection type fields', () => {
 
     it('should pass form field value with comma delimited text items when case field value but no form field value present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       const VALUES = [
         {
@@ -529,7 +531,7 @@ describe('LabelSubstitutorDirective', () => {
     });
 
     it('should pass form field value with comma delimited text items when form field value but no case field value present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       const VALUES = [
         {
@@ -559,7 +561,7 @@ describe('LabelSubstitutorDirective', () => {
     });
 
     it('should pass form field value with comma delimited text items when both form and case field values present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       const VALUES = [
         {
@@ -602,7 +604,7 @@ describe('LabelSubstitutorDirective', () => {
   describe('Collection of fixed list type fields', () => {
 
     it('should pass form field value with comma delimited label items when case field value but no form field value present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       const VALUES = [{ value: 'ValueA' }, { value: 'ValueC' }, { value: 'ValueD' }];
       comp.caseFields = [comp.caseField, field('LabelA', VALUES, {
@@ -633,7 +635,7 @@ describe('LabelSubstitutorDirective', () => {
     });
 
     it('should pass form field value with comma delimited label items when form field value but no case field value present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       const VALUES = [{ value: 'ValueA' }, { value: 'ValueC' }, { value: 'ValueD' }];
       comp.caseFields = [comp.caseField, field('LabelA', [], {
@@ -667,7 +669,7 @@ describe('LabelSubstitutorDirective', () => {
     });
 
     it('should pass form field value with comma delimited label items when both form and case field values present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       const VALUES = [{ value: 'ValueA' }, { value: 'ValueC' }, { value: 'ValueD' }];
       comp.caseFields = [comp.caseField, field('LabelA', [{ value: 'ValueD' }, { value: 'ValueD' }, { value: 'ValueD' }], {
@@ -704,7 +706,7 @@ describe('LabelSubstitutorDirective', () => {
   describe('Collection of MoneyGBP type fields', () => {
 
     it('should pass form field value with comma delimited label items when case field value but no form field value present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       const RAW_VALUES = [{ value: '12345' }, { value: '34888' }, { value: '9944521' }];
       const TRANSFORMED_VALUES = [{ value: '£123.45' }, { value: '£348.88' }, { value: '£99,445.21' }];
@@ -722,7 +724,7 @@ describe('LabelSubstitutorDirective', () => {
     });
 
     it('should pass form field value with comma delimited label items when form field value but no case field value present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       const RAW_VALUES = [{ value: '12345' }, { value: '34888' }, { value: '9944521' }];
       const TRANSFORMED_VALUES = [{ value: '£123.45' }, { value: '£348.88' }, { value: '£99,445.21' }];
@@ -743,7 +745,7 @@ describe('LabelSubstitutorDirective', () => {
     });
 
     it('should pass form field value with comma delimited label items when both form and case field values present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       const RAW_VALUES = [{ value: '12345' }, { value: '34888' }, { value: '9944521' }];
       const TRANSFORMED_VALUES = [{ value: '£123.45' }, { value: '£348.88' }, { value: '£99,445.21' }];
@@ -767,7 +769,7 @@ describe('LabelSubstitutorDirective', () => {
   describe('Collection of Date type fields', () => {
 
     it('should pass form field value with comma delimited label items when case field value but no form field value present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       const RAW_VALUES = [{ value: '2018-03-07' }, { value: '2015-02-22' }, { value: '2017-12-12' }];
       const TRANSFORMED_VALUES = [{ value: '7 Mar 2018' }, { value: '22 Feb 2015' }, { value: '12 Dec 2017' }];
@@ -785,7 +787,7 @@ describe('LabelSubstitutorDirective', () => {
     });
 
     it('should pass form field value with comma delimited label items when form field value but no case field value present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       const RAW_VALUES = [{ value: '2018-03-07' }, { value: '2015-02-22' }, { value: '2017-12-12' }];
       const TRANSFORMED_VALUES = [{ value: '7 Mar 2018' }, { value: '22 Feb 2015' }, { value: '12 Dec 2017' }];
@@ -806,7 +808,7 @@ describe('LabelSubstitutorDirective', () => {
     });
 
     it('should pass form field value with comma delimited label items when both form and case field values present', () => {
-      const label = 'someLabel';
+      const label = 'someLabel ${LabelA}';
       comp.caseField = textField('LabelB', '', label);
       const RAW_VALUES = [{ value: '2018-03-07' }, { value: '2015-02-22' }, { value: '2017-12-12' }];
       const TRANSFORMED_VALUES = [{ value: '7 Mar 2018' }, { value: '22 Feb 2015' }, { value: '12 Dec 2017' }];
@@ -857,7 +859,53 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(labelEl.innerText).toBe(englishResolved);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
+      expect(translationService.getTranslation$).not.toHaveBeenCalled();
+    });
+
+    it('should classify the original template even when resolution leaves the text unchanged', () => {
+      placeholderService.resolvePlaceholders.and.callFake((_fields: object, text: string) => text);
+      translationService.setLanguage('cy');
+      fixture.detectChanges();
+
+      expect(comp.caseField.label).toBe(englishTemplate);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
+      expect(comp.caseField.isTranslated).toBe(false);
+      expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
+      expect(mockTranslationPipe.transform).not.toHaveBeenCalled();
+    });
+
+    it('should classify a template even when the referenced value is missing', () => {
+      const template = 'Fee is ${missingFeeAmount}';
+      comp.caseField.label = template;
+      placeholderService.resolvePlaceholders.and.callFake((fields: object, text: string) =>
+        new PlaceholderService().resolvePlaceholders(fields, text)
+      );
+      fixture.detectChanges();
+
+      expect(comp.caseField.label).toBe('Fee is ');
+      expect(comp.caseField.originalLabel).toBe(template);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
+      expect(comp.caseField.isTranslated).toBe(false);
+      expect(translationService.getTranslation$).not.toHaveBeenCalled();
+    });
+
+    it('should classify a previously interpolated label using its original template', () => {
+      comp.caseField.originalLabel = englishTemplate;
+      comp.caseField.label = englishResolved;
+      fixture.detectChanges();
+
+      expect(comp.caseField.label).toBe(englishResolved);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
+      expect(comp.caseField.originalLabel).toBe(englishTemplate);
+    });
+
+    it('should not classify a label when only other elements are selected for substitution', () => {
+      comp.elementsToSubstitute = ['hint_text'];
+      fixture.detectChanges();
+
+      expect(comp.caseField.label).toBe(englishTemplate);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(false);
       expect(translationService.getTranslation$).not.toHaveBeenCalled();
     });
 
@@ -868,7 +916,7 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(labelEl.innerText).toBe(englishResolved);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
 
       translationService.translationResult.next(englishTemplate + ' [Translation in progress]');
@@ -883,7 +931,7 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(labelEl.innerText).toBe(welshResolved);
       expect(comp.caseField.isTranslated).toBe(true);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(comp.caseField.originalLabel).toBe(englishTemplate);
       expect(placeholderService.resolvePlaceholders).toHaveBeenCalledWith(
         jasmine.objectContaining({ LabelA: 'ValueA' }),
@@ -903,6 +951,38 @@ describe('LabelSubstitutorDirective', () => {
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
     });
 
+    [false, true].forEach(cached => {
+      it(`should complete after a usable Welsh result and ignore later emissions (cached=${cached})`, () => {
+        translationService.setLanguage('cy');
+        if (cached) {
+          translationService.translationResult.next(welshTemplate);
+        }
+        fixture.detectChanges();
+
+        const directive = de.query(By.directive(LabelSubstitutorDirective)).injector.get(LabelSubstitutorDirective);
+        if (!cached) {
+          expect(directive['templateTranslationSubscription'].closed).toBe(false);
+          translationService.translationResult.next(welshTemplate);
+          fixture.detectChanges();
+        }
+
+        expect(directive['templateTranslationSubscription'].closed).toBe(true);
+        expect(labelEl.innerText).toBe(welshResolved);
+        placeholderService.resolvePlaceholders.calls.reset();
+
+        translationService.translationResult.next(englishTemplate);
+        translationService.translationResult.next(welshTemplate);
+        translationService.translationResult.next('Another Welsh ${LabelA}');
+        fixture.detectChanges();
+
+        expect(labelEl.innerText).toBe(welshResolved);
+        expect(comp.caseField.isTranslated).toBe(true);
+        expect(comp.caseField.labelRequiresInterpolation).toBe(true);
+        expect(placeholderService.resolvePlaceholders).not.toHaveBeenCalled();
+        expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
+      });
+    });
+
     it('should keep English locally when the service returns an English fallback', () => {
       fixture.detectChanges();
       translationService.setLanguage('cy');
@@ -912,7 +992,7 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(labelEl.innerText).toBe(englishResolved);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
       expect(mockTranslationPipe.transform).not.toHaveBeenCalled();
     });
@@ -944,8 +1024,21 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(labelEl.innerText).toBe(englishResolved);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
+
+      const directive = de.query(By.directive(LabelSubstitutorDirective)).injector.get(LabelSubstitutorDirective);
+      expect(directive['templateTranslationSubscription'].closed).toBe(false);
+
+      placeholderService.resolvePlaceholders.and.callFake((_fields: object, text: string) =>
+        text === welshTemplate ? welshResolved : text
+      );
+      translationService.translationResult.next(welshTemplate);
+      fixture.detectChanges();
+
+      expect(labelEl.innerText).toBe(welshResolved);
+      expect(comp.caseField.isTranslated).toBe(true);
+      expect(directive['templateTranslationSubscription'].closed).toBe(true);
     });
 
     it('should handle hint_text during language changes', () => {
@@ -967,13 +1060,33 @@ describe('LabelSubstitutorDirective', () => {
     it('should leave labels without placeholders to the render layer', () => {
       const label = 'Simple label without placeholders';
       comp.caseField.label = label;
+      comp.elementsToSubstitute = ['label'];
       translationService.setLanguage('cy');
       fixture.detectChanges();
 
+      expect(placeholderService.resolvePlaceholders).not.toHaveBeenCalled();
       expect(translationService.getTranslation$).not.toHaveBeenCalled();
       expect(comp.caseField.label).toBe(label);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(false);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(false);
+    });
+
+    it('should still interpolate hints and values when the label is static', () => {
+      comp.caseField.label = 'Static label';
+      comp.caseField.hint_text = 'Hint for ${LabelA}';
+      comp.caseField.value = 'Value for ${LabelA}';
+      placeholderService.resolvePlaceholders.and.callFake((_fields: object, text: string) =>
+        text?.replace('${LabelA}', 'ValueA')
+      );
+      translationService.setLanguage('cy');
+      fixture.detectChanges();
+
+      expect(comp.caseField.label).toBe('Static label');
+      expect(comp.caseField.hint_text).toBe('Hint for ValueA');
+      expect(comp.caseField.value).toBe('Value for ValueA');
+      expect(comp.caseField.labelRequiresInterpolation).toBe(false);
+      expect(translationService.getTranslation$).not.toHaveBeenCalled();
+      expect(placeholderService.resolvePlaceholders).not.toHaveBeenCalledWith(jasmine.anything(), 'Static label');
     });
 
     it('should preserve the original template across repeated language switches', () => {
@@ -1026,7 +1139,7 @@ describe('LabelSubstitutorDirective', () => {
       fixture.detectChanges();
 
       expect(labelEl.innerText).toBe(englishResolved);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
 
       translationService.translationResult.next(welshTemplate);
@@ -1064,7 +1177,7 @@ describe('LabelSubstitutorDirective', () => {
       fixture.detectChanges();
 
       expect(labelEl.innerText).toBe(interpolated);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(original);
 
       translationService.translationResult.next(brokenWelsh);
@@ -1074,7 +1187,7 @@ describe('LabelSubstitutorDirective', () => {
       expect(translationService.getTranslation$).not.toHaveBeenCalledWith(interpolated);
       expect(mockTranslationPipe.transform).not.toHaveBeenCalled();
       expect(comp.caseField.originalLabel).toBe(original);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
     });
 
     it('should keep an existing English label when the original template can no longer be resolved', () => {
@@ -1093,7 +1206,7 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(comp.caseField.label).toBe(resolvedTable);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).not.toHaveBeenCalled();
     });
 
@@ -1110,7 +1223,7 @@ describe('LabelSubstitutorDirective', () => {
       expect(pendingTranslation.closed).toBe(true);
       expect(labelEl.innerText).toBe(englishResolved);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
     });
 
@@ -1181,7 +1294,7 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(labelEl.innerText).toBe(englishResolved);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(true);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(true);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
     });
 
@@ -1197,7 +1310,7 @@ describe('LabelSubstitutorDirective', () => {
       expect(translationSubscription.closed).toBe(true);
       expect(comp.caseField.label).toBe(englishTemplate);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(false);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(false);
 
       translationService.translationResult.next(welshTemplate);
       translationService.setLanguage('en');
@@ -1205,7 +1318,7 @@ describe('LabelSubstitutorDirective', () => {
 
       expect(comp.caseField.label).toBe(englishTemplate);
       expect(comp.caseField.isTranslated).toBe(false);
-      expect(comp.caseField.translationHandledLocally).toBe(false);
+      expect(comp.caseField.labelRequiresInterpolation).toBe(false);
       expect(translationService.getTranslation$).toHaveBeenCalledOnceWith(englishTemplate);
     });
 

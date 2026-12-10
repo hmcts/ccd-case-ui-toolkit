@@ -7,6 +7,27 @@ describe('PlaceholderService', () => {
     placeholderService = new PlaceholderService();
   });
 
+  describe('original template classification', () => {
+    [
+      '${feeAmount}',
+      'The fee is ${feeAmount}.',
+      'Contact ${person.name}',
+      '${contacts[0].name}',
+      '${feeAmount[NOCACHE]}'
+    ].forEach(template => {
+      it(`should recognise the existing placeholder grammar in ${template}`, () => {
+        expect(placeholderService.hasPlaceholders(template)).toBe(true);
+        expect(placeholderService.hasPlaceholders(template)).toBe(true);
+      });
+    });
+
+    ['', 'A static label', 'Fee is 415', '${}', '${invalid-key}', '${not closed', null, undefined].forEach(template => {
+      it(`should not classify ${JSON.stringify(template)} as an interpolation template`, () => {
+        expect(placeholderService.hasPlaceholders(template)).toBe(false);
+      });
+    });
+  });
+
   describe('simple types', () => {
 
     it('should not substitute if no page form fields', () => {

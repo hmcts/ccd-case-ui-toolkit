@@ -44,7 +44,8 @@ export class CaseField implements Orderable {
   public _value: any;
   public _list_items: any = [];
   private isTranslatedFlag: boolean = false;
-  private _translationHandledLocally?: boolean;
+  // Classification of the original label template, independent of translation completion.
+  private _labelRequiresInterpolation?: boolean;
 
   @Expose()
   public get value(): any {
@@ -201,11 +202,11 @@ export class CaseField implements Orderable {
     this.isTranslatedFlag = val;
   }
 
-  get translationHandledLocally(): boolean {
-    return !!this._translationHandledLocally;
+  get labelRequiresInterpolation(): boolean {
+    return !!this._labelRequiresInterpolation;
   }
 
-  set translationHandledLocally(value: boolean) {
-    this._translationHandledLocally = value;
+  set labelRequiresInterpolation(value: boolean) {
+    this._labelRequiresInterpolation = value;
   }
 }

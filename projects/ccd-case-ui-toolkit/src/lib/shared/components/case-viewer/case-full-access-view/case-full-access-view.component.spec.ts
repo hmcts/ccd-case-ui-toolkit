@@ -848,7 +848,7 @@ it('should set case view tab based on navigation end event', () => {
       fixture.detectChanges();
 
       // Mock tabs do not instantiate matTabContent; render the real lazy template explicitly.
-      const tab = de.query(By.css('mat-tab#TranslationGuardTab'));
+      const tab = de.query(By.css('mat-tab[data-case-tab-id="TranslationGuardTab"]'));
       const content = tab.queryAllNodes(node => !!node.injector.get(TemplateRef, null))[0];
       expect(content).toBeDefined();
       content.injector.get(ViewContainerRef).createEmbeddedView(content.injector.get(TemplateRef));
@@ -875,16 +875,16 @@ it('should set case view tab based on navigation end event', () => {
         expect(translateSpy).toHaveBeenCalledWith('Ordinary label');
       });
 
-      it(`should display an already-translated ${labelType} without another lookup`, () => {
+      it(`should translate a static ${labelType} regardless of isTranslated`, () => {
         const field = renderField(compound, 'Ordinary label');
-        field.label = 'Welsh result PRIVATE_NAME';
+        field.label = 'Static label';
         field.isTranslated = true;
-        field.translationHandledLocally = false;
+        field.labelRequiresInterpolation = false;
         translateSpy.calls.reset();
         fixture.detectChanges();
 
-        expect(renderedLabel(compound)).toBe(field.label);
-        expect(translateSpy).not.toHaveBeenCalledWith(field.label);
+        expect(renderedLabel(compound)).toBe('Translated: Static label');
+        expect(translateSpy).toHaveBeenCalledWith(field.label);
       });
 
       it(`should render a locally handled ${labelType} while Welsh is pending, on fallback and after success`, () => {
@@ -899,7 +899,7 @@ it('should set case view tab based on navigation end event', () => {
 
         expect(renderedLabel(compound)).toBe('Contact PRIVATE_NAME');
         expect(field.isTranslated).toBe(false);
-        expect(field.translationHandledLocally).toBe(true);
+        expect(field.labelRequiresInterpolation).toBe(true);
 
         translationResult$.next(template + ' [Translation in progress]');
         fixture.detectChanges();
@@ -923,7 +923,7 @@ it('should set case view tab based on navigation end event', () => {
       it(`should retain the translated field-ID ARIA fallback when the label is ${label === undefined ? 'missing' : 'empty'}`, () => {
         const field = renderField(true, label);
         field.isTranslated = true;
-        field.translationHandledLocally = true;
+        field.labelRequiresInterpolation = true;
         fixture.detectChanges();
 
         expect(renderedLabel(true)).toBe('Translated: TranslationGuardField');

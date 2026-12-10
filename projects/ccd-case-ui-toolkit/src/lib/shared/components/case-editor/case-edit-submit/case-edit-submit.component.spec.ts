@@ -505,16 +505,16 @@ describe('CaseEditSubmitComponent', () => {
         expect(translateSpy).toHaveBeenCalledWith('Ordinary label');
       });
 
-      it('should display an already-translated heading and ARIA label without another field-label lookup', () => {
+      it('should translate static headings and ARIA labels regardless of isTranslated', () => {
         const field = renderField('Ordinary label');
-        field.label = 'Welsh label PRIVATE_NAME';
+        field.label = 'Static label';
         field.isTranslated = true;
-        field.translationHandledLocally = false;
+        field.labelRequiresInterpolation = false;
         fixture.detectChanges();
 
-        expect(heading()).toBe(field.label);
-        expectChangeText(field.label);
-        expect(translateSpy).not.toHaveBeenCalledWith(field.label);
+        expect(heading()).toBe('Translated: Static label');
+        expectChangeText('Translated: Static label');
+        expect(translateSpy).toHaveBeenCalledWith(field.label);
       });
 
       it('should keep interpolated values out of the pipe while Welsh is pending, on fallback and after success', () => {
@@ -528,7 +528,7 @@ describe('CaseEditSubmitComponent', () => {
         expect(heading()).toBe('Contact PRIVATE_NAME');
         expectChangeText('Contact PRIVATE_NAME');
         expect(field.isTranslated).toBe(false);
-        expect(field.translationHandledLocally).toBe(true);
+        expect(field.labelRequiresInterpolation).toBe(true);
 
         translationResult$.next(template + ' [Translation in progress]');
         fixture.detectChanges();

@@ -8,8 +8,13 @@
 
 <!--Case ID or Title -->
 <div *ngIf="getCaseTitle(); then titleBlock; else idBlock"></div>
-<ng-template #titleBlock>
-  <ccd-markdown [content]="demoteCaseTitleHeadingLevel(getCaseTitle() | ccdCaseTitle: caseFields : editForm.controls['data'] | rpxTranslate)"></ccd-markdown>
+<ng-template #titleBlock ccdLabelSubstitutor [caseField]="caseTitle" [contextFields]="caseFields">
+  <ccd-markdown *ngIf="!caseTitle.isTranslated && !caseTitle.labelRequiresInterpolation"
+                [content]="demoteCaseTitleHeadingLevel(caseTitle.label | ccdCaseTitle: caseFields : editForm.controls['data'] | rpxTranslate)">
+  </ccd-markdown>
+  <ccd-markdown *ngIf="caseTitle.isTranslated || caseTitle.labelRequiresInterpolation"
+                [content]="demoteCaseTitleHeadingLevel(caseTitle.label | ccdCaseTitle: caseFields : editForm.controls['data'])">
+  </ccd-markdown>
 </ng-template>
 <ng-template #idBlock>
   <h2 *ngIf="getCaseId()" class="heading-h2">#{{ getCaseId() | ccdCaseReference }}</h2>

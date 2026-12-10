@@ -68,10 +68,12 @@ describe('FieldReadLabelComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('Ordinary label');
     });
 
-    (['isTranslated', 'translationHandledLocally'] as const).forEach(flag => {
+    [false, true].forEach(isTranslated => {
+      const flag = `labelRequiresInterpolation (isTranslated=${isTranslated})`;
       it(`should display the label directly when ${flag} is true`, () => {
         component.caseField.label = 'Resolved PRIVATE_NAME';
-        component.caseField[flag] = true;
+        component.caseField.labelRequiresInterpolation = true;
+        component.caseField.isTranslated = isTranslated;
         fixture.detectChanges();
 
         expect(text(de.query(BY_FIELD_LABEL))).toBe('Resolved PRIVATE_NAME');
@@ -81,7 +83,7 @@ describe('FieldReadLabelComponent', () => {
 
     it('should render locally handled English fallback and Welsh updates without another lookup', () => {
       // Translation belongs to the caller; the wrapper renders the supplied state.
-      component.caseField.translationHandledLocally = true;
+      component.caseField.labelRequiresInterpolation = true;
       component.caseField.label = 'English fallback PRIVATE_NAME';
       fixture.detectChanges();
 
@@ -98,7 +100,7 @@ describe('FieldReadLabelComponent', () => {
 
     it('should still omit the heading for a locally handled Label field', () => {
       component.caseField = Object.assign(new CaseField(), CASE_FIELD_OF_LABEL_TYPE, {
-        translationHandledLocally: true
+        labelRequiresInterpolation: true
       });
       fixture.detectChanges();
 
@@ -108,7 +110,7 @@ describe('FieldReadLabelComponent', () => {
 
     it('should still omit the heading for an ordinary Complex field', () => {
       component.caseField.field_type = createFieldType('Complex', 'Complex', []);
-      component.caseField.translationHandledLocally = true;
+      component.caseField.labelRequiresInterpolation = true;
       fixture.detectChanges();
 
       expect(de.query(BY_FIELD_LABEL)).toBeNull();
@@ -118,7 +120,7 @@ describe('FieldReadLabelComponent', () => {
     it('should display a locally handled CaseLink heading directly', () => {
       component.caseField = Object.assign(new CaseField(), CASE_LINK_FIELD, {
         label: 'Case link PRIVATE_NAME',
-        translationHandledLocally: true
+        labelRequiresInterpolation: true
       });
       fixture.detectChanges();
 

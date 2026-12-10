@@ -164,10 +164,12 @@ describe('ReadOrganisationFieldTableComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('Organisation');
     });
 
-    (['isTranslated', 'translationHandledLocally'] as const).forEach(flag => {
+    [false, true].forEach(isTranslated => {
+      const flag = `labelRequiresInterpolation (isTranslated=${isTranslated})`;
       it(`should display the heading directly when ${flag} is true`, () => {
         component.caseField.label = 'Organisation PRIVATE_NAME';
-        component.caseField[flag] = true;
+        component.caseField.labelRequiresInterpolation = true;
+        component.caseField.isTranslated = isTranslated;
         fixture.detectChanges();
 
         expect(heading()).toBe('Organisation PRIVATE_NAME');
@@ -176,7 +178,7 @@ describe('ReadOrganisationFieldTableComponent', () => {
     });
 
     it('should display locally handled English fallback and Welsh updates without another lookup', () => {
-      component.caseField.translationHandledLocally = true;
+      component.caseField.labelRequiresInterpolation = true;
       component.caseField.label = 'Organisation PRIVATE_NAME';
       fixture.detectChanges();
       expect(heading()).toBe('Organisation PRIVATE_NAME');

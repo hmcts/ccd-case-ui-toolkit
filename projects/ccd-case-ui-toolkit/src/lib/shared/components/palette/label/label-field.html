@@ -1,10 +1,10 @@
 <dl [hidden]="caseField.hidden" class="case-field" ccdLabelSubstitutor [caseField]="caseField" [contextFields]="caseFields" [id]="caseField.id">
   <dt>
-    <ccd-markdown *ngIf="labelCanBeTranslated && !caseField.isTranslated && !caseField.translationHandledLocally"
+    <ccd-markdown *ngIf="labelCanBeTranslated && !caseField.labelRequiresInterpolation"
       [content]="caseField.label | rpxTranslate">
     </ccd-markdown>
 
-    <ccd-markdown *ngIf="labelCanBeTranslated && (caseField.isTranslated || caseField.translationHandledLocally)"
+    <ccd-markdown *ngIf="labelCanBeTranslated && caseField.labelRequiresInterpolation"
       [content]="caseField.label">
     </ccd-markdown>
 
