@@ -226,6 +226,13 @@ describe('SelectFlagTypeComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should render the flag type radios as one named group', () => {
+    fixture.detectChanges();
+    const radioButtons = Array.from(fixture.debugElement.nativeElement.querySelectorAll('input[type="radio"]')) as HTMLInputElement[];
+    expect(radioButtons.length).toBeGreaterThan(1);
+    radioButtons.forEach((radio) => expect(radio.getAttribute('name')).toBe(CaseFlagFormFields.FLAG_TYPE));
+  });
+
   it('should set selected flag type if radio button selected for "Other"', () => {
     fixture.detectChanges();
     // Third radio button (with index 2) expected to be "Other" from test data

@@ -22,7 +22,7 @@
       </div>
       <div class="govuk-radios govuk-radios--conditional" data-module="govuk-radios" id="conditional-radios-list">
         <div class="govuk-radios__item" *ngFor="let flagType of flagTypes; index as i; trackBy: identifyFlagType">
-          <input class="govuk-radios__input" id="flag-type-{{i}}" [name]="caseFlagFormField.FLAG_TYPE" type="radio"
+          <input class="govuk-radios__input" id="flag-type-{{i}}" [name]="caseFlagFormField.FLAG_TYPE" [attr.name]="caseFlagFormField.FLAG_TYPE" type="radio"
             [value]="flagType" [formControlName]="caseFlagFormField.FLAG_TYPE" />
           <label class="govuk-label govuk-radios__label" for="flag-type-{{i}}">
             {{flagType | flagFieldDisplay:'name'}}
