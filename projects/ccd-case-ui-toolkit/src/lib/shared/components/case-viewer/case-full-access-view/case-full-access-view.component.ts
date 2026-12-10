@@ -47,8 +47,8 @@ import { PVP_DISPLAY_TEXT, hasActivePvpFlagInCaseFields } from '../../palette/ca
 })
 export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges {
   public static readonly ORIGIN_QUERY_PARAM = 'origin';
-  public static readonly TRIGGER_TEXT_START = 'Go';
-  public static readonly TRIGGER_TEXT_CONTINUE = 'Ignore Warning and Go';
+  public static readonly TRIGGER_TEXT_START = 'Go to next step';
+  public static readonly TRIGGER_TEXT_CONTINUE = 'Ignore warning and go to next step';
   public static readonly UNICODE_SPACE = '%20';
   public static readonly EMPTY_SPACE = ' ';
   private readonly HEARINGS_TAB_LABEL = 'Hearings';
