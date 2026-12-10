@@ -1,3 +1,9 @@
 ccd-markdown .markdown pre {
   padding-bottom: 15px;
 }
+
+ccd-markdown .markdown p {
+  // EXUI-5717 - Made important to override default margins for specific instance
+  // More general styling specifies default margins for paragraphs
+  margin: 0 !important;
+}

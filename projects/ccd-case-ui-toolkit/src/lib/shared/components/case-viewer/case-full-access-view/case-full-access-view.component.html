@@ -63,7 +63,7 @@
               <exui-tasks-ce *ngSwitchCase="'tasks'"></exui-tasks-ce>
               <exui-roles-and-access-ce *ngSwitchCase="'roles-and-access'"></exui-roles-and-access-ce>
               <exui-case-hearings-ce *ngSwitchCase="'hearings'"></exui-case-hearings-ce>
-              <table *ngSwitchDefault [class]="viewerTab.tab.id" [attr.aria-label]="'case viewer table' | rpxTranslate">
+              <table *ngSwitchDefault class="case-viewer-fields" [class]="viewerTab.tab.id" [attr.aria-label]="'case viewer table' | rpxTranslate">
                 <tbody>
                 <ng-container *ngFor="let field of viewerTab.tab | ccdTabFields | ccdReadFieldsFilter:false :undefined :true : formGroup?.controls['data']">
                   <div ccdLabelSubstitutor [caseField]="field" [contextFields]="caseFields" [hidden]="field.hidden">

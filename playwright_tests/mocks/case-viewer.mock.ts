@@ -60,3 +60,46 @@ export const probateCase: CaseView = {
     { id: 'caseMatchesTab', label: 'Case matches', order: 2, fields: [caseMatches] }
   ]
 };
+
+const hearings = Object.assign(new CaseField(), {
+  id: 'hearings',
+  label: '',
+  display_context: 'READONLY',
+  display_context_parameter: '#TABLE(number, date, type, venue)',
+  field_type: {
+    id: 'Collection',
+    type: 'Collection',
+    collection_field_type: {
+      id: 'Hearing',
+      type: 'Complex',
+      complex_fields: [
+        textField('number', 'Hearing Number'),
+        textField('date', 'Hearing Dates'),
+        textField('type', 'Hearing type'),
+        textField('venue', 'Hearing Venue'),
+        textField('format', 'Hearing Format')
+      ]
+    }
+  },
+  value: [{ id: '1', value: { number: '1', date: '7 Jan 2027', type: 'Costs Hearing', venue: 'Newcastle CFT', format: 'Hybrid' } }]
+});
+
+const divider = Object.assign(new CaseField(), {
+  id: 'hearingsDivider',
+  label: '---',
+  display_context: 'READONLY',
+  field_type: { id: 'Label', type: 'Label' }
+});
+
+export const employmentCase: CaseView = {
+  ...probateCase,
+  case_type: {
+    id: 'ET_EnglandWales',
+    name: 'Employment Tribunal',
+    jurisdiction: { id: 'EMPLOYMENT', name: 'Employment' }
+  },
+  tabs: [
+    { id: 'caseDetails', label: 'Case Details', order: 1, fields: [textField('caseName', 'Case name', 'Example case')] },
+    { id: 'ecmHearings', label: 'ECM Hearings', order: 2, fields: [hearings, divider] }
+  ]
+};

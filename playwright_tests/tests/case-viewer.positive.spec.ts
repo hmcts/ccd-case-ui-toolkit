@@ -1,5 +1,27 @@
-import { expect } from '@playwright/test';
+import { expect, Page } from '@playwright/test';
 import { test } from '../fixtures/browser';
+
+async function applyManageCasesTableStyles(page: Page): Promise<void> {
+  // The toolkit host does not load the Manage Cases stylesheets.
+  await page.addStyleTag({ content: `
+    .grid-row { overflow: hidden; margin: 0 -15px; }
+    .column-one-half, .column-full { box-sizing: border-box; float: left; padding: 0 15px; }
+    .column-one-half { width: 50%; }
+    .column-full { width: 100%; }
+    table:not(.govuk-table) { border-collapse: collapse; border-spacing: 0; }
+    table:not(.govuk-table) :is(th, td) { padding: 10px 20px 10px 0; }
+    table:not(.govuk-table) :is(th, td):last-child { padding-right: 0; }
+    .mat-mdc-tab-body-content { box-sizing: border-box; padding: 15px; }
+    .govuk-visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  ` });
+}
 
 test.describe('Case viewer', () => {
   test('lays out the 300px Next step dropdown between its label and the Go button', async ({ page }) => {
@@ -28,20 +50,8 @@ test.describe('Case viewer', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/cases/case-details/PROBATE/GrantOfRepresentation/1111222233334444?host=case-viewer');
 
-    // Match the Manage Cases styles that affect the table's layout.
-    await page.addStyleTag({ content: `
-      table:not(.govuk-table) { border-collapse: collapse; border-spacing: 0; width: 100%; }
-      table:not(.govuk-table) :is(th, td) { padding: 10px 20px 10px 0; }
-      .mat-mdc-tab-body-content { box-sizing: border-box; padding: 15px; }
-      .govuk-visually-hidden {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        overflow: hidden;
-        clip-path: inset(50%);
-      }
-    ` });
+    await applyManageCasesTableStyles(page);
+    await page.addStyleTag({ content: 'table:not(.govuk-table) { width: 100%; }' });
 
     const tab = page.getByRole('tab', { name: 'Case matches', exact: true });
     await tab.click();
@@ -60,5 +70,28 @@ test.describe('Case viewer', () => {
       const tableWidth = await match.evaluate((table) => table.getBoundingClientRect().width);
       expect(Math.abs(availableWidth - tableWidth), 'Match table should fill the tab content width').toBeLessThanOrEqual(4);
     }
+  });
+
+  test('ECM Hearings fills the case-details tab before and after expanding a hearing', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/cases/case-details/EMPLOYMENT/ET_EnglandWales/1111222233334444?host=case-viewer');
+    await applyManageCasesTableStyles(page);
+
+    await page.getByRole('tab', { name: 'ECM Hearings', exact: true }).click();
+    const panel = page.getByRole('tabpanel', { name: 'ECM Hearings', exact: true });
+    const hearings = panel.getByRole('table', { name: 'complex panel table', exact: true });
+    const details = panel.getByRole('table', { name: 'complex panel table expanded', exact: true });
+    await expect(hearings).toBeVisible();
+    await expect(details).toBeHidden();
+
+    const availableWidth = await panel.locator('.mat-mdc-tab-body-content').evaluate((content) => {
+      const { paddingLeft, paddingRight } = getComputedStyle(content);
+      return content.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+    });
+    expect(Math.abs((await hearings.boundingBox())!.width - availableWidth)).toBeLessThanOrEqual(4);
+
+    await hearings.getByRole('cell', { name: 'Newcastle CFT', exact: true }).click();
+    await expect(details.getByText('Hybrid', { exact: true })).toBeVisible();
+    expect(Math.abs((await hearings.boundingBox())!.width - availableWidth)).toBeLessThanOrEqual(4);
   });
 });
