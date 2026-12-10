@@ -94,4 +94,11 @@ describe('WriteFixedRadioListFieldComponent', () => {
     expect(attr(options[1], 'id')).toEqual('MarritalStatus-F');
     expect(attr(options[2], 'id')).toEqual('MarritalStatus-O');
   });
+
+  it('should render the options as one radio group named after the field', () => {
+    const options = de.queryAll($RADIO);
+
+    expect(options.length).toEqual(3);
+    options.forEach((option) => expect(option.nativeElement.getAttribute('name')).toEqual(FIELD_ID));
+  });
 });

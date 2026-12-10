@@ -141,6 +141,12 @@ describe('SelectFlagLocationComponent', () => {
     expect(nextButtonElement).toBeNull();
   });
 
+  it('should render the flag location radios as one named group', () => {
+    const radioButtons = Array.from(fixture.debugElement.nativeElement.querySelectorAll('input[type="radio"]')) as HTMLInputElement[];
+    expect(radioButtons.length).toBe(3);
+    radioButtons.forEach((radio) => expect(radio.getAttribute('name')).toBe('selectedLocation'));
+  });
+
   it('should display a radio button for each party (no duplicates) and one for case level', () => {
     // Original data has 4 Flags objects, so the filtered result should be 3 because the duplicate party has been removed
     expect(component.filteredFlagsData.length).toBe(3);

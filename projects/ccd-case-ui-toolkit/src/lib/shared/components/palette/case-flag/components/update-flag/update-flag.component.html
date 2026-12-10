@@ -92,7 +92,7 @@
             <div class="govuk-radios__item" *ngFor="let status of validStatusProgressions">
               <input class="govuk-radios__input" type="radio"
                       [id]="caseFlagFormFields.STATUS + '_' + status"
-                      [name]="caseFlagFormFields.STATUS"
+                      [name]="caseFlagFormFields.STATUS" [attr.name]="caseFlagFormFields.STATUS"
                       [formControlName]="caseFlagFormFields.STATUS"
                       [value]="status">
               <label class="govuk-label govuk-radios__label" [for]="caseFlagFormFields.STATUS + '_' + status">
