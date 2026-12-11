@@ -1,6 +1,6 @@
 {
   "name": "@hmcts/ccd-case-ui-toolkit",
-  "version": "7.4.28-srt-styling-fixes-5",
+  "version": "7.4.28-srt-styling-fixes-6",
   "engines": {
     "node": ">=24.22.2"
   },
