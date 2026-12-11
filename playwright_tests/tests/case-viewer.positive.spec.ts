@@ -94,4 +94,36 @@ test.describe('Case viewer', () => {
     await expect(details.getByText('Hybrid', { exact: true })).toBeVisible();
     expect(Math.abs((await hearings.boundingBox())!.width - availableWidth)).toBeLessThanOrEqual(4);
   });
+
+  test('Claimant details and address fill the tab alongside a labelled documents table', async ({ page }) => {
+    await page.setViewportSize({ width: 2400, height: 900 });
+    await page.goto('/cases/case-details/EMPLOYMENT/ET_EnglandWales/1111222233334444?host=case-viewer');
+    await applyManageCasesTableStyles(page);
+    await page.addStyleTag({ content: 'table:not(.govuk-table) { width: 100%; }' });
+
+    await page.getByRole('tab', { name: 'Claimant', exact: true }).click();
+    const panel = page.getByRole('tabpanel', { name: 'Claimant', exact: true });
+    const content = panel.locator('.mat-mdc-tab-body-content');
+    const tabBounds = await content.evaluate((element) => {
+      const { left, right } = element.getBoundingClientRect();
+      const { paddingLeft, paddingRight } = getComputedStyle(element);
+      return { left: left + parseFloat(paddingLeft), right: right - parseFloat(paddingRight) };
+    });
+    const details = panel.getByRole('table', { name: 'complex field table', exact: true });
+    await expect(details).toHaveCount(2);
+    await expect(details.filter({ hasText: 'Alex' })).toBeVisible();
+    await expect(details.filter({ hasText: '1 Example Street' })).toBeVisible();
+    for (const table of await details.all()) {
+      const bounds = (await table.boundingBox())!;
+      expect(Math.abs(bounds.x - tabBounds.left)).toBeLessThanOrEqual(4);
+      expect(Math.abs(bounds.x + bounds.width - tabBounds.right), 'Details and address should span both columns').toBeLessThanOrEqual(4);
+    }
+
+    const documentsLabel = panel.getByRole('rowheader', { name: 'Claimant Documents', exact: true });
+    const documents = panel.getByRole('table', { name: 'complex panel table', exact: true });
+    await expect(documents.getByRole('cell', { name: 'Example claim.pdf', exact: true })).toBeVisible();
+    const [labelBounds, documentBounds] = await Promise.all([documentsLabel.boundingBox(), documents.boundingBox()]);
+    expect(documentBounds!.x).toBeGreaterThanOrEqual(labelBounds!.x + labelBounds!.width);
+    expect(Math.abs(documentBounds!.x + documentBounds!.width - tabBounds.right)).toBeLessThanOrEqual(4);
+  });
 });

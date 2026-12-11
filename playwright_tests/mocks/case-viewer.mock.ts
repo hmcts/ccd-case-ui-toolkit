@@ -91,6 +91,47 @@ const divider = Object.assign(new CaseField(), {
   field_type: { id: 'Label', type: 'Label' }
 });
 
+const claimantDetails = Object.assign(new CaseField(), {
+  id: 'claimantDetails',
+  label: 'Claimant Details',
+  display_context: 'READONLY',
+  field_type: {
+    id: 'ClaimantDetails',
+    type: 'Complex',
+    complex_fields: [textField('firstName', 'First name'), textField('lastName', 'Last name')]
+  },
+  value: { firstName: 'Alex', lastName: 'Example' }
+});
+
+const claimantDocuments = Object.assign(new CaseField(), {
+  id: 'claimantDocuments',
+  label: 'Claimant Documents',
+  display_context: 'READONLY',
+  display_context_parameter: '#TABLE(document, type)',
+  field_type: {
+    id: 'Collection',
+    type: 'Collection',
+    collection_field_type: {
+      id: 'ClaimantDocument',
+      type: 'Complex',
+      complex_fields: [textField('document', 'Document'), textField('type', 'Type of Document')]
+    }
+  },
+  value: [{ id: '1', value: { document: 'Example claim.pdf', type: 'ET1' } }]
+});
+
+const claimantAddress = Object.assign(new CaseField(), {
+  id: 'claimantAddress',
+  label: 'Address',
+  display_context: 'READONLY',
+  field_type: {
+    id: 'AddressUK',
+    type: 'Complex',
+    complex_fields: [textField('AddressLine1', 'Building and Street'), textField('PostTown', 'Town or City')]
+  },
+  value: { AddressLine1: '1 Example Street', PostTown: 'Leeds' }
+});
+
 export const employmentCase: CaseView = {
   ...probateCase,
   case_type: {
@@ -100,6 +141,7 @@ export const employmentCase: CaseView = {
   },
   tabs: [
     { id: 'caseDetails', label: 'Case Details', order: 1, fields: [textField('caseName', 'Case name', 'Example case')] },
-    { id: 'ecmHearings', label: 'ECM Hearings', order: 2, fields: [hearings, divider] }
+    { id: 'ecmHearings', label: 'ECM Hearings', order: 2, fields: [hearings, divider] },
+    { id: 'claimant', label: 'Claimant', order: 3, fields: [claimantDetails, claimantDocuments, claimantAddress] }
   ]
 };
