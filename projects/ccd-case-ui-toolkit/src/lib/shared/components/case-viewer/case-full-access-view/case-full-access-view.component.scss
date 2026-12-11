@@ -1,5 +1,4 @@
-th,
-.compound-field > td {
+th {
   width: 1%;
   white-space: nowrap;
   vertical-align: top;
@@ -12,49 +11,28 @@ th,
 
   > td {
     padding: 0;
+    vertical-align: top;
   }
 }
 
-:host ::ng-deep table.case-viewer-fields:has(ccd-read-complex-field-collection-table) {
+:host table.case-viewer-fields {
   width: 100%;
-
-  // Let the field rows share the tab's table width across the label substitutor wrappers.
-  > tbody > div:not([hidden]) {
-    display: contents;
-
-    > .compound-field > td:has(ccd-read-complex-field-collection-table) {
-      width: auto;
-    }
-  }
-
-  .collection-field-table:has(ccd-read-complex-field-collection-table),
-  ccd-read-complex-field-collection-table .complex-panel-table {
-    width: 100%;
-  }
-}
-
-// Note: Below styling may replicate styling from above - possibly could be consolidated or removed
-:host table.caseMatchesTab {
-  width: 100%;
-
-  // Let the rows participate directly in table layout through the label substitutor.
-  > tbody > div:not([hidden]) {
-    display: contents;
-
-    > tr > td {
-      padding-inline: 0;
-    }
-  }
 
   ::ng-deep {
     .collection-field-table,
     .complex-panel-table {
       width: 100%;
     }
+  }
+}
 
-    .collection-field-table > tbody > tr > td {
-      padding-inline: 0;
-    }
+:host table.caseMatchesTab {
+  > tbody > tr > td {
+    padding-inline: 0;
+  }
+
+  ::ng-deep .collection-field-table > tbody > tr > td {
+    padding-inline: 0;
   }
 }
 
