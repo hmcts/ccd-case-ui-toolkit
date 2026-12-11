@@ -7,6 +7,7 @@ import { EnumDisplayDescriptionPipe } from './generic/enum-display-description/e
 import { LinkCasesFromReasonValuePipe } from './link-cases-from-reason-code/ccd-link-cases-from-reason-code.pipe';
 import { LinkCasesReasonValuePipe } from './link-cases-reason-code/ccd-link-cases-reason-code.pipe';
 import { SortSearchResultPipe } from './search-result/sorting/sort-search-result.pipe';
+import { CcdInterpolatePipe } from './interpolation';
 
 const pipeDeclarations = [
   CaseReferencePipe,
@@ -19,7 +20,8 @@ const pipeDeclarations = [
   CcdPageFieldsPipe,
   LinkCasesReasonValuePipe,
   LinkCasesFromReasonValuePipe,
-  EnumDisplayDescriptionPipe
+  EnumDisplayDescriptionPipe,
+  CcdInterpolatePipe
 ];
 
 @NgModule({
