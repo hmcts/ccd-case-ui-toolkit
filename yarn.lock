@@ -3008,7 +3008,7 @@ __metadata:
     "@edium/fsm": "npm:^3.0.2"
     "@eslint/eslintrc": "npm:^3.3.7"
     "@eslint/js": "npm:^10.0.0"
-    "@hmcts/ccpay-web-component": "npm:6.7.1-beta5"
+    "@hmcts/ccpay-web-component": "npm:6.7.1-beta6"
     "@hmcts/media-viewer": "npm:4.2.49"
     "@ngrx/effects": "npm:^20.1.0"
     "@ngrx/store": "npm:^20.1.0"
@@ -3119,9 +3119,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@hmcts/ccpay-web-component@npm:6.7.1-beta5":
-  version: 6.7.1-beta5
-  resolution: "@hmcts/ccpay-web-component@npm:6.7.1-beta5"
+"@hmcts/ccpay-web-component@npm:6.7.1-beta6":
+  version: 6.7.1-beta6
+  resolution: "@hmcts/ccpay-web-component@npm:6.7.1-beta6"
   dependencies:
     exceljs: "npm:^4.4.0"
     file-saver: "npm:^2.0.2"
@@ -3129,7 +3129,7 @@ __metadata:
   peerDependencies:
     "@angular/common": ^20.3.1
     "@angular/core": ~20.3.1
-  checksum: 10/c26752554710f964adcfd25bd4f19e83a6f6712f8af56d260d1592401746174955f7dfd76a33aae4fbf7264f98436e0ae8400db34976c26f93aac8766a0cbc1d
+  checksum: 10/e15b3598976d3b875724ded8532ec1952a4c835068b891ded939b04556edf42c4ac2fa1f58c4f7879c4c767ca09aaa6d9b08b74a6cf9b6d30f3824811b76cc5d
   languageName: node
   linkType: hard
 
