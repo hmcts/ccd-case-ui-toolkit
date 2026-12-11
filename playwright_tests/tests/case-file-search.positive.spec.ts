@@ -2,6 +2,31 @@ import { expect } from '@playwright/test';
 import { test } from '../fixtures/browser';
 
 test.describe('Case File Viewer search and ordering', () => {
+  test('exposes the document count as an accessible status when search results change', async ({ page }) => {
+    await page.goto('/');
+    const folder = page.getByTestId('launcher-mini-app-controls').locator('ccd-case-file-view-folder');
+    const search = folder.getByRole('searchbox', { name: 'Search by document name' });
+
+    await expect(folder).toMatchAriaSnapshot(`
+      - status: Documents (12)
+    `);
+
+    await search.fill('Lager');
+    await expect(folder).toMatchAriaSnapshot(`
+      - status: Documents (1)
+    `);
+
+    await search.fill('No matching document');
+    await expect(folder).toMatchAriaSnapshot(`
+      - status: Documents (0)
+    `);
+
+    await search.clear();
+    await expect(folder).toMatchAriaSnapshot(`
+      - status: Documents (12)
+    `);
+  });
+
   test('finds a named document and restores the category tree when cleared', async ({ page }) => {
     await page.goto('/');
     const viewer = page.getByTestId('launcher-mini-app-controls');

@@ -5,10 +5,13 @@
   <span class="form-hint" *ngIf="caseField.hint_text">
     <markdown [data]="caseField.hint_text | rpxTranslate"></markdown>
   </span>
+  <div role="status">
+    <span *ngIf="!valid && isUploadingFile()">{{ fileUploadMessages | rpxTranslate }}</span>
+  </div>
   <span class="error-message"
         role="alert"
         tabindex="0"
-        [hidden]="!(fileUploadMessages && !valid)">
+        [hidden]="!fileUploadMessages || valid || isUploadingFile()">
     {{ fileUploadMessages | rpxTranslate }}
   </span>
   <div>

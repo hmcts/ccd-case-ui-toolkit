@@ -10,7 +10,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { RpxTranslationConfig, RpxTranslationModule } from 'rpx-xui-translation';
 import { AlertMessageType, AlertService, CaseEditorModule, CaseNotifier, PaletteModule, CaseField } from '../../projects/ccd-case-ui-toolkit/src/public-api';
 import { BannersModule } from '../../projects/ccd-case-ui-toolkit/src/lib/components/banners/banners.module';
@@ -136,13 +136,20 @@ const documentManagementService: Pick<DocumentManagementService, 'parseCaseInfo'
     ? { caseType: 'TestCase', jurisdiction: 'TEST', caseId: launcherCaseReference }
     : null,
   isDocumentSecureModeEnabled: () => new URLSearchParams(window.location.search).has('secure-document-error') || new URLSearchParams(window.location.search).has('secure-document'),
-  uploadFile: (data: FormData) => new URLSearchParams(window.location.search).has('secure-document-error')
-    ? throwError(() => ({ status: 500, error: 'secure service: {"error":"Secure upload rejected"}<EOL>.' }))
-    : (data.get('files') as File | null)?.name === 'fail.pdf'
-      ? throwError(() => ({ status: 502 }))
-      : new URLSearchParams(window.location.search).has('secure-document')
-        ? of({ documents: [{ _links: { self: { href: 'https://document.example/documents/secure' }, binary: { href: 'https://document.example/documents/secure/binary' } }, originalDocumentName: 'secure.pdf', hashToken: 'secure-hash' }] } as any)
-        : of({ _embedded: { documents: [{ _links: { self: { href: 'https://document.example/documents/uploaded' }, binary: { href: 'https://document.example/documents/uploaded/binary' } }, originalDocumentName: 'uploaded.pdf' }] } } as any),
+  uploadFile: (data: FormData) => {
+    const fileName = (data.get('files') as File | null)?.name;
+    if (fileName === 'pending.pdf') {
+      return NEVER;
+    }
+    const params = new URLSearchParams(window.location.search);
+    return params.has('secure-document-error')
+      ? throwError(() => ({ status: 500, error: 'secure service: {"error":"Secure upload rejected"}<EOL>.' }))
+      : fileName === 'fail.pdf'
+        ? throwError(() => ({ status: 502 }))
+        : params.has('secure-document')
+          ? of({ documents: [{ _links: { self: { href: 'https://document.example/documents/secure' }, binary: { href: 'https://document.example/documents/secure/binary' } }, originalDocumentName: 'secure.pdf', hashToken: 'secure-hash' }] } as any)
+          : of({ _embedded: { documents: [{ _links: { self: { href: 'https://document.example/documents/uploaded' }, binary: { href: 'https://document.example/documents/uploaded/binary' } }, originalDocumentName: 'uploaded.pdf' }] } } as any);
+  },
   getDocumentBinaryUrl: (value: any) => value.document_binary_url,
   isHtmlDocument: (value: any) => new URLSearchParams(window.location.search).has('case-file-html') || value?.content_type === 'text/html',
   getMediaViewerInfo: () => JSON.stringify({
