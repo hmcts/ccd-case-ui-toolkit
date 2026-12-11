@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { PaletteModule } from '../../projects/ccd-case-ui-toolkit/src/public-api';
 import { CaseworkerService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-worker.service';
 import { OrganisationConverter } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/domain/organisation/organisation-converter';
@@ -13,7 +13,16 @@ import { referenceIdentityFields } from '../mocks/reference-identity.mock';
   providers: [
     OrganisationConverter,
     { provide: OrganisationService, useValue: { getActiveOrganisations: () => of([{ organisationIdentifier: 'ORG-123', name: 'Reference Organisation', addressLine1: '1 Test Street', addressLine2: null, addressLine3: null, townCity: 'London', county: null, country: 'UK', postCode: 'SW1A 1AA' }]) } },
-    { provide: CaseworkerService, useValue: { getUserByIdamId: (idamId: string) => idamId === 'staff-123' ? of({ firstName: 'Staff', lastName: 'Member' }) : of(null) } },
+    { provide: CaseworkerService, useValue: {
+      getUserByIdamId: (idamId: string) => {
+        if (idamId !== 'staff-123') {
+          return of(null);
+        }
+        return new URLSearchParams(window.location.search).has('staff-lookup-pending')
+          ? NEVER
+          : of({ firstName: 'Staff', lastName: 'Member' });
+      }
+    } },
     { provide: JurisdictionService, useValue: {
       searchJudicialUsersByPersonalCodes: () => of([{ fullName: 'Judicial Reader', emailId: 'judicial@example.test' }]),
       getJudicialUserByIdamId: (idamId: string) => of(idamId === 'judicial-123' ? { fullName: 'Judicial Fallback' } : null)

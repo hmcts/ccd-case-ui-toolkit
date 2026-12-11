@@ -52,8 +52,8 @@
             </tr>
           </tbody>
         </table>
-        <div *ngIf="(simpleOrganisations$ | async)?.length === 0 && (searchOrgValue$ | async)?.length > 2">
-          <div class="no-result-message">
+        <div role="status">
+          <div *ngIf="(simpleOrganisations$ | async)?.length === 0 && (searchOrgValue$ | async)?.length > 2" class="no-result-message">
             {{'No results found.' | rpxTranslate}}
           </div>
         </div>

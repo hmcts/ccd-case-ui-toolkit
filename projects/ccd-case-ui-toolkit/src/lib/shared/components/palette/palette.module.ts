@@ -32,6 +32,7 @@ import { JurisdictionService } from '../../services/jurisdiction/jurisdiction.se
 import { LoadingModule } from '../../services/loading/loading.module';
 import { WindowService } from '../../services/window';
 import { CaseEventCompletionComponent, CaseEventCompletionTaskCancelledComponent, CaseEventCompletionTaskReassignedComponent } from '../case-editor/case-event-completion';
+import { LoadingSpinnerModule } from '../loading-spinner/loading-spinner.module';
 import { WriteAddressFieldComponent } from './address/write-address-field.component';
 import { FieldReadComponent, FieldReadLabelComponent, FieldWriteComponent } from './base-field';
 import { CaseFileViewOverlayMenuComponent } from './case-file-view';
@@ -305,6 +306,7 @@ const PALETTE_COMPONENTS = [
     FootersModule,
     BodyModule,
     FormModule,
+    LoadingSpinnerModule,
     TabsModule,
     LabelSubstitutorModule,
     TranslatedMarkdownModule,

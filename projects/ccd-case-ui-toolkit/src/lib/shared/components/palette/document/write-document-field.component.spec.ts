@@ -520,7 +520,7 @@ describe('WriteDocumentFieldComponent', () => {
 
   it('should call isUploadAFile', () => {
     component.fileUploadMessages = undefined;
-    const result = component['isUpLoadingAFile']();
+    const result = component.isUploadingFile();
     fixture.detectChanges();
 
     expect(result).toBeFalsy();

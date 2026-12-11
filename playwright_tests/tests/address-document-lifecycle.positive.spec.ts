@@ -50,6 +50,20 @@ test.describe('Address and document lifecycle', () => {
     await expect(page.getByRole('button', { name: 'uploaded.pdf' })).toBeVisible();
   });
 
+  test('exposes upload progress as a status and clears it on cancellation', async ({ page }) => {
+    await page.goto('/');
+    const document = page.getByTestId('document-control');
+    const status = document.getByRole('status');
+    await expect(status).toBeEmpty();
+
+    await document.locator('#supporting-document').setInputFiles({ name: 'pending.pdf', mimeType: 'application/pdf', buffer: Buffer.from('pdf') });
+    await expect(status).toMatchAriaSnapshot('- status: Uploading...');
+    await expect(document.getByRole('alert')).toHaveCount(0);
+
+    await document.getByRole('button', { name: 'Cancel upload' }).click();
+    await expect(status).toBeEmpty();
+  });
+
   test('binds the secure document hash with its URLs and filename', async ({ page }) => {
     await page.goto('/?secure-document');
     await page.getByTestId('document-control').locator('#supporting-document').setInputFiles({ name: 'secure.pdf', mimeType: 'application/pdf', buffer: Buffer.from('pdf') });

@@ -129,6 +129,10 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
     return this.fileUploadStateService.isUploadInProgress();
   }
 
+  public isUploadingFile(): boolean {
+    return this.fileUploadMessages === WriteDocumentFieldComponent.UPLOAD_WAITING_FILE_STATUS;
+  }
+
   public cancelUpload(): void {
     if (this.fileUploadSubscription) {
       this.fileUploadSubscription.unsubscribe();
@@ -217,7 +221,7 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
 
   private fileValidations(): void {
     if (this.isAMandatoryComponent()) {
-      if (this.clickInsideTheDocument && this.validateFormUploadedDocument() && !this.isUpLoadingAFile()) {
+      if (this.clickInsideTheDocument && this.validateFormUploadedDocument() && !this.isUploadingFile()) {
         this.displayFileUploadMessages(WriteDocumentFieldComponent.UPLOAD_ERROR_FILE_REQUIRED);
       }
     }
@@ -238,10 +242,6 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
   private displayFileUploadMessages(fileUploadMessage: string): void {
     this.valid = false;
     this.fileUploadMessages = fileUploadMessage;
-  }
-
-  private isUpLoadingAFile(): boolean {
-    return this.fileUploadMessages === WriteDocumentFieldComponent.UPLOAD_WAITING_FILE_STATUS;
   }
 
   private validateFormUploadedDocument(): boolean {
