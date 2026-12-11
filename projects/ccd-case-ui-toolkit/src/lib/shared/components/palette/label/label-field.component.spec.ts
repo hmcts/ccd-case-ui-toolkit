@@ -7,6 +7,7 @@ import { PlaceholderService } from '../../../directives/substitutor/services/pla
 import { CaseField } from '../../../domain/definition/case-field.model';
 import { FieldType } from '../../../domain/definition/field-type.model';
 import { FieldsUtils } from '../../../services/fields/fields.utils';
+import { PipesModule } from '../../../pipes/pipes.module';
 import { LabelFieldComponent } from './label-field.component';
 import { RpxTranslatePipe, RpxTranslationConfig, RpxTranslationService } from 'rpx-xui-translation';
 import { HttpClient, HttpHandler } from '@angular/common/http';
@@ -57,7 +58,7 @@ describe('LabelFieldComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed
       .configureTestingModule({
-        imports: [markdownComponentMock, ReactiveFormsModule],
+        imports: [markdownComponentMock, ReactiveFormsModule, PipesModule],
         declarations: [
           LabelFieldComponent,
           LabelSubstitutorDirective,
