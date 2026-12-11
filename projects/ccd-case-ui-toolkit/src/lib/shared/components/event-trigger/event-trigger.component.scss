@@ -1,36 +1,29 @@
 @use 'components/govuk-toolkit-shim' as *;
 
 .event-trigger {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 20px;
+  width: auto;
+
   margin-top: 40px;
   margin-bottom: 20px;
 
-  .govuk-form-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-    margin: 0;
-  }
-
-  .govuk-label,
-  .govuk-button,
-  select {
+  .form-group {
+    margin-top: 3px;
+    margin-right: 10px;
     margin-bottom: 0;
+    float: left;
+    text-align: right;
+    width: 325px;
+    .form-label {
+      float: left;
+      margin-top: 5px;
+    }
   }
 
   select {
-    width: 300px;
-    min-width: 0;
-    max-width: 100%;
-
     &.EventTrigger-empty,
     [data-default] {
       color: $secondary-text-colour;
     }
+    width: 250px;
   }
 }

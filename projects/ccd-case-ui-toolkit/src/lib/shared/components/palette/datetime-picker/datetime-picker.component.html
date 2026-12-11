@@ -1,17 +1,18 @@
 <div class="govuk-form-group  bottom-30" [id]="caseField.id"
-     [ngClass]="{'govuk-form-group--error': dateControl && !dateControl.valid && dateControl.dirty && caseFieldLabel}">
-  <fieldset class="govuk-fieldset">
-    <legend class="govuk-fieldset__legend">
-      <ng-container *ngIf="caseField.label && caseFieldLabel">{{(caseField | ccdFieldLabel)}}</ng-container>
-      <ng-container *ngIf="!caseFieldLabel">{{caseField.label}}</ng-container>
-      <div class="govuk-hint" *ngIf="caseField.hint_text">{{caseField.hint_text | rpxTranslate}}</div>
+  [ngClass]="{'form-group-error': dateControl && !dateControl.valid && dateControl.dirty && caseFieldLabel}">
+  <fieldset>
+    <legend>
+      <span class="form-label" *ngIf="caseField.label && caseFieldLabel">{{(caseField | ccdFieldLabel)}}</span>
+      <span class="form-label" *ngIf="!caseFieldLabel">{{caseField.label}}</span>
+      <span class="form-hint" *ngIf="caseField.hint_text">{{caseField.hint_text | rpxTranslate}}</span>
       <ng-container *ngIf="caseFieldLabel">
-        <span class="govuk-error-message"
-              *ngIf="dateControl && dateControl.errors && dateControl.dirty && !(minError || maxError)"><span class="govuk-visually-hidden">{{'Error:' | rpxTranslate}}</span> {{(dateControl.errors | ccdFirstError:caseField.label)}}</span>
-        <span class="govuk-error-message"
-              *ngIf="dateControl && dateControl.dirty && minError"><span class="govuk-visually-hidden">{{'Error:' | rpxTranslate}}</span> {{'This date is older than the minimum date allowed' | rpxTranslate}}</span>
-        <span class="govuk-error-message"
-              *ngIf="dateControl && dateControl.dirty && maxError"><span class="govuk-visually-hidden">{{'Error:' | rpxTranslate}}</span> {{'This date is later than the maximum date allowed' | rpxTranslate}}</span>
+        <span class="error-message"
+          *ngIf="dateControl && dateControl.errors && dateControl.dirty && !(minError || maxError)">{{(dateControl.errors
+          | ccdFirstError:caseField.label)}}</span>
+        <span class="error-message" *ngIf="dateControl && dateControl.dirty && minError">{{'This date is older than the
+          minimum date allowed' | rpxTranslate}}</span>
+        <span class="error-message" *ngIf="dateControl && dateControl.dirty && maxError">{{'This date is later than the
+          maximum date allowed' | rpxTranslate}}</span>
       </ng-container>
     </legend>
     <div class="datepicker-container">

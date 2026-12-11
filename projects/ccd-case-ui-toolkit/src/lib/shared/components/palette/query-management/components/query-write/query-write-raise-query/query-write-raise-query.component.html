@@ -43,11 +43,7 @@
             formControlName="subject"
             maxlength="200"
             (input)="onSubjectInput()"
-            [attr.aria-describedby]="
-              submitted && (formGroup.get('subject').hasError('required') || formGroup.get('subject').hasError('maxlength'))
-                ? 'subject-hint subject-error'
-                : 'subject-hint'
-            " />
+            aria-describedby="subject-error" />
       </div>
 
         <div class="govuk-form-group"
@@ -66,7 +62,7 @@
           </p>
           <textarea [formControlName]="'body'"
                     id="body" name="body" rows="5"
-                    [attr.aria-describedby]="submitted && formGroup.get('body').hasError('required') ? 'body-hint body-error' : 'body-hint'"
+                    aria-describedby="body-hint body-error"
                     class="govuk-textarea"
                     [class.govuk-textarea--error]="submitted && formGroup.get('body').hasError('required')"
           >
@@ -89,7 +85,6 @@
             <div class="govuk-radios__item">
               <input class="govuk-radios__input" id="isHearingRelated-yes" name="isHearingRelated"
                      type="radio"
-                     [attr.aria-describedby]="submitted && formGroup.get('isHearingRelated').hasError('required') ? 'isHearingRelated-error' : null"
                      formControlName="isHearingRelated"
                      [checked]="formGroup.get('isHearingRelated').value === true" [value]="true"
               >
@@ -100,7 +95,6 @@
             <div class="govuk-radios__item">
               <input class="govuk-radios__input" id="isHearingRelated-no" name="isHearingRelated"
                      type="radio"
-                     [attr.aria-describedby]="submitted && formGroup.get('isHearingRelated').hasError('required') ? 'isHearingRelated-error' : null"
                      formControlName="isHearingRelated"
                      [checked]="formGroup.get('isHearingRelated').value === false" [value]="false"
               >

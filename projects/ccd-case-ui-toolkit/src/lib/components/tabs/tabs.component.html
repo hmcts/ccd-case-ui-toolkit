@@ -1,15 +1,9 @@
-<div class="govuk-tabs" data-module="govuk-tabs">
+<div class="tabs">
 
-  <ul class="govuk-tabs__list" role="tablist">
-    <li
-      class="govuk-tabs__list-item"
-      [class.govuk-tabs__list-item--selected]="panel.selected"
-      role="presentation"
-      *ngFor="let panel of panels"
-    >
+  <ul class="tabs-list" role="list">
+    <li class="tabs-list-item" *ngFor="let panel of panels">
       <a
-        class="govuk-tabs__tab"
-        [id]="'tab_' + panel.id"
+        class="tabs-toggle"
         [routerLink]="['.']"
         [fragment]="panel.id"
         role="tab"
@@ -17,11 +11,16 @@
         [attr.aria-controls]="panel.id"
         [attr.aria-selected]="panel.selected"
         tabindex="0"
+        [ngClass]="{
+          'tabs-toggle-selected': panel.selected
+        }"
         #tab
       >{{panel.title | rpxTranslate}}</a>
     </li>
   </ul>
 
-  <ng-content></ng-content>
+  <div class="tabs-content">
+    <ng-content></ng-content>
+  </div>
 
 </div>

@@ -58,7 +58,7 @@ const VALUES = [
 const $WRITE_FIELDS = By.css('ccd-field-write');
 const $ADD_BUTTON_TOP = By.css('.write-collection-add-item__top');
 const $ADD_BUTTON_BOTTOM = By.css('.write-collection-add-item__bottom');
-const $REMOVE_BUTTONS = By.css('.collection-title .govuk-button.govuk-button--secondary');
+const $REMOVE_BUTTONS = By.css('.collection-title .button.button-secondary');
 
 const fieldWriteComponent = MockComponent({
   selector: 'ccd-field-write',
@@ -349,10 +349,10 @@ describe('WriteCollectionFieldComponent', () => {
 
     const radio = document.createElement('input');
     radio.type = 'radio';
-    radio.className = 'govuk-radios__input';
+    radio.className = 'form-control';
     const text = document.createElement('input');
     text.type = 'text';
-    text.className = 'govuk-input';
+    text.className = 'form-control';
     root.appendChild(radio);
     root.appendChild(text);
 
@@ -370,10 +370,10 @@ describe('WriteCollectionFieldComponent', () => {
     expect(root).toBeTruthy();
 
     const select = document.createElement('select');
-    select.className = 'govuk-select';
+    select.className = 'form-control';
     const input = document.createElement('input');
     input.type = 'text';
-    input.className = 'govuk-input';
+    input.className = 'form-control';
     root.appendChild(select);
     root.appendChild(input);
 

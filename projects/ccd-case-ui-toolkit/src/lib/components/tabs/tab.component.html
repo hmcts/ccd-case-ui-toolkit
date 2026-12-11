@@ -1,9 +1,10 @@
 <div
-  class="govuk-tabs__panel"
-  [class.govuk-tabs__panel--hidden]="!selected"
+  class="tabs-panel"
   [id]="id"
   role="tabpanel"
-  [attr.aria-labelledby]="'tab_' + id"
+  [ngClass]="{
+          'js-hidden': !selected
+        }"
   [attr.aria-hidden]="!selected"
 >
   <ng-content></ng-content>

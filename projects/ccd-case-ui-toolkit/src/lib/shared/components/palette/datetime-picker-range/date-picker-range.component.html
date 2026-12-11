@@ -1,6 +1,6 @@
-<div class="govuk-form-group" [ngClass]="{'form-group-error': dateRangeErrors.length}">
+<div class="form-group" [ngClass]="{'form-group-error': dateRangeErrors.length}">
   <span class="error-message" *ngFor="let error of dateRangeErrors">{{error.message | rpxTranslate}}</span>
-  <span class="govuk-label">Last Modified Date</span>
+  <span class="form-label">Last Modified Date:</span>
   <div class="date-range">
     <ccd-datetime-picker [caseField]="dateFromField" [formGroup]="formGroup" [caseFieldLabel]="false"
                          (dateChange)="validateDateRange()">

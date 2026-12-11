@@ -250,9 +250,7 @@ export class WriteCollectionFieldComponent extends AbstractFieldWriteComponent i
       return;
     }
 
-    const controls = Array.from(root.querySelectorAll<HTMLElement>(
-      '.govuk-input, .govuk-select, .govuk-textarea, .govuk-checkboxes__input, .govuk-radios__input'
-    ));
+    const controls = Array.from(root.querySelectorAll<HTMLElement>('.form-control'));
     const focusTarget = controls.find(control => {
       if (!(control instanceof HTMLInputElement)) {
         return true;

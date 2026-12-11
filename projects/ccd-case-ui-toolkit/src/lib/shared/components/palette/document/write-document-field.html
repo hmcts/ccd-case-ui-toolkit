@@ -1,13 +1,15 @@
-<div class="govuk-form-group" [ngClass]="{'govuk-form-group--error bottom-30': !valid}">
-  <label class="govuk-label" [for]="id()" attr.aria-label="{{caseField | ccdFieldLabel}}">{{(caseField | ccdFieldLabel)}}</label>
-  <div class="govuk-hint" *ngIf="caseField.hint_text">
+<div class="form-group" [ngClass]="{'form-group-error bottom-30': !valid}">
+  <label [for]="id()">
+    <span class="form-label" attr.aria-label="{{caseField | ccdFieldLabel}}">{{(caseField | ccdFieldLabel)}}</span>
+  </label>
+  <span class="form-hint" *ngIf="caseField.hint_text">
     <markdown [data]="caseField.hint_text | rpxTranslate"></markdown>
-  </div>
-  <span class="govuk-error-message"
+  </span>
+  <span class="error-message"
         role="alert"
         tabindex="0"
         [hidden]="!(fileUploadMessages && !valid)">
-    <span class="govuk-visually-hidden">{{'Error:' | rpxTranslate}}</span> {{ fileUploadMessages | rpxTranslate }}
+    {{ fileUploadMessages | rpxTranslate }}
   </span>
   <div>
     <!--<span *ngIf="getUploadedFileName()" class="text-16">File name: {{getUploadedFileName()}}</span>-->
@@ -16,10 +18,10 @@
 
   <div style='position:relative'>
     <div [id]="createElementId('fileInputWrapper')" (click)="fileSelectEvent()" (keyup)="fileSelectEvent()"></div>
-    <input class="govuk-input bottom-30" [id]="id()" type="file" (keydown.Tab)="fileValidationsOnTab()" (change)="fileChangeEvent($event, caseField.field_type.regular_expression)"
+    <input class="form-control bottom-30" [id]="id()" type="file" (keydown.Tab)="fileValidationsOnTab()" (change)="fileChangeEvent($event, caseField.field_type.regular_expression)"
            accept="{{caseField.field_type.regular_expression}}" #fileInput/>
   </div>
 </div>
-<div class="govuk-form-group bottom-30">
-  <button class="govuk-button govuk-button--secondary" type="button" aria-label="Cancel upload" (click)="cancelUpload()" [disabled]="!isUploadInProgress()">{{'Cancel upload' | rpxTranslate}}</button>
+<div class="form-group bottom-30">
+  <button class="button button-secondary" type="button" aria-label="Cancel upload" (click)="cancelUpload()" [disabled]="!isUploadInProgress()">{{'Cancel upload' | rpxTranslate}}</button>
 </div>

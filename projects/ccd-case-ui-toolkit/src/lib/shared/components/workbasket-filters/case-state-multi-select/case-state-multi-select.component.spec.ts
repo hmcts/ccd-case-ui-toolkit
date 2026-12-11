@@ -29,8 +29,6 @@ describe('CaseStateMultiSelectComponent', () => {
 
     expect(trigger.textContent).toContain('Any');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
-    expect(trigger.classList).toContain('govuk-select');
-    expect(trigger.classList).not.toContain('form-control');
   });
 
   it('uses a labelled fieldset for the state selection actions', () => {

@@ -1,13 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  Input,
-  NgZone,
-  OnInit,
-  Renderer2,
-  ViewEncapsulation
-} from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, NgZone, OnInit, Renderer2 } from '@angular/core';
 import * as marked from 'marked';
 import { Tokens } from 'marked';
 import { Router } from '@angular/router';
@@ -15,8 +6,6 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'ccd-markdown',
   templateUrl: './markdown.html',
-  styleUrls: ['./markdown.component.scss'],
-  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
