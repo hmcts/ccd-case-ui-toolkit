@@ -18,7 +18,8 @@
       (messageType && messageType === respondToQuery) || (messageType && messageType === followUpQuery && query?.isHmctsStaff?.toLowerCase() === 'yes' && query?.children?.length === 0); else sequentialQuery">
       <button id="ask-follow-up-question" class="govuk-button" data-module="govuk-button"
               [routerLink]="['/query-management', 'query', caseId, '4', query.id]">
-        {{ 'Ask a follow-up question' | rpxTranslate }}
+        {{ (messageType && messageType === followUpQuery && query?.isHmctsStaff?.toLowerCase() === 'yes' && query?.children?.length === 0
+          ? 'Respond' : 'Ask a follow-up question') | rpxTranslate }}
       </button>
     </ng-container>
     <ng-template #sequentialQuery>
