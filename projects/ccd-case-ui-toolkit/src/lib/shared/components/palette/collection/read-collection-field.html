@@ -1,4 +1,4 @@
-<table *ngIf="caseField.value && caseField.value.length " class="collection-field-table" aria-label="collection table">
+<table *ngIf="caseField.value?.length" class="collection-field-table" aria-label="collection table">
   <ng-container [ngSwitch]="isDisplayContextParameterAvailable">
     <tbody *ngSwitchCase="true">
     <tr>
@@ -23,6 +23,7 @@
     </tbody>
     <tbody *ngSwitchCase="false">
     <tr *ngFor="let item of caseField.value; let i = index">
+      <th scope="row" class="govuk-visually-hidden">{{ caseField.label }} {{ i + 1 }}</th>
       <td>
         <ccd-field-read
           [caseField]="{

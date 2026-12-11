@@ -1,29 +1,27 @@
-<!-- Generic error heading and error message to be displayed only if there are no specific callback errors or warnings, or no error details -->
-<div *ngIf="error && !(error.callbackErrors || error.callbackWarnings || error.details)" class="error-summary"
+<div *ngIf="error && (error.details || !(error.callbackErrors || error.callbackWarnings))"
+     id="case-full-access-error-summary" class="govuk-error-summary"
      role="group" aria-labelledby="edit-case-event_error-summary-heading" tabindex="-1">
-  <h1 class="heading-h1 error-summary-heading" id="edit-case-event_error-summary-heading">
-    {{'Something went wrong' | rpxTranslate}}
-  </h1>
-  <div class="govuk-error-summary__body" id="edit-case-event_error-summary-body">
-    <p>{{"We're working to fix the problem. Try again shortly." | rpxTranslate}}</p>
-    <p>
-      <a href="get-help" target="_blank">
-        {{"Contact us" | rpxTranslate}}</a> {{"if you're still having problems." | rpxTranslate}}
-    </p>
-  </div>
-</div>
-<!-- Callback error heading and error message to be displayed if there are specific error details -->
-<div *ngIf="error && error.details" class="error-summary" role="group"
-     aria-labelledby="edit-case-event_error-summary-heading" tabindex="-1">
-  <h2 class="heading-h2 error-summary-heading" id="edit-case-event_error-summary-heading">
-    {{'The callback data failed validation' | rpxTranslate}}
+  <h2 class="govuk-error-summary__title" id="edit-case-event_error-summary-heading">
+    <ng-container *ngIf="error.details; else genericErrorTitle">{{'The callback data failed validation' | rpxTranslate}}</ng-container>
+    <ng-template #genericErrorTitle>{{'Something went wrong' | rpxTranslate}}</ng-template>
   </h2>
-  <p>{{error.message | rpxTranslate}}</p>
-  <ul *ngIf="error.details?.field_errors" class="error-summary-list">
-    <li *ngFor="let fieldError of error.details.field_errors">
-      {{fieldError.message | rpxTranslate}}
-    </li>
-  </ul>
+  <div class="govuk-error-summary__body" id="edit-case-event_error-summary-body">
+    <ng-container *ngIf="error.details; else genericErrorBody">
+      <p class="govuk-body">{{error.message | rpxTranslate}}</p>
+      <ul *ngIf="error.details?.field_errors" class="govuk-list govuk-error-summary__list">
+        <li *ngFor="let fieldError of error.details.field_errors">
+          {{fieldError.message | rpxTranslate}}
+        </li>
+      </ul>
+    </ng-container>
+    <ng-template #genericErrorBody>
+      <p class="govuk-body">{{"We're working to fix the problem. Try again shortly." | rpxTranslate}}</p>
+      <p class="govuk-body">
+        <a href="get-help" target="_blank">
+          {{"Contact us" | rpxTranslate}}</a> {{"if you're still having problems." | rpxTranslate}}
+      </p>
+    </ng-template>
+  </div>
 </div>
 <ccd-callback-errors
   [triggerTextContinue]="triggerTextStart"
@@ -36,7 +34,7 @@
   <div class="column-one-half">
     <ccd-case-header [caseDetails]="caseDetails"></ccd-case-header>
     <div class="case-viewer-controls" *ngIf="hasPrint && !isDraft() && isPrintEnabled()">
-      <a id="case-viewer-control-print" routerLink="print" class="button button-secondary">{{'Print' | rpxTranslate}}</a>
+      <a id="case-viewer-control-print" routerLink="print" class="govuk-button govuk-button--secondary">{{'Print' | rpxTranslate}}</a>
     </div>
   </div>
   <div *ngIf="hasEventSelector" class="column-one-half">
@@ -59,56 +57,45 @@
       <!-- Let Material generate header IDs so URL tab fragments do not trigger anchor scrolling. -->
       <mat-tab-group #tabGroup animationDuration="0ms" (selectedIndexChange)="tabChanged($event)" [disableRipple]="true" [(selectedIndex)]="selectedTabIndex"
         [selectedIndex]="selectedTabIndex">
-        <mat-tab *ngFor="let tab of prependedTabs" [attr.data-case-tab-id]="tab.id" [label]="tab.label | rpxTranslate">
+        <mat-tab *ngFor="let viewerTab of viewerTabs; let curIdx=index" [attr.data-case-tab-id]="viewerTab.tab.id" [label]="viewerTab.tab.label | rpxTranslate" [aria-label]="curIdx === 0 ? viewerTab.tab.label + ', Please use left and right arrow keys to navigate case tabs' : '' | rpxTranslate">
           <ng-template matTabContent>
-            <ng-container *ngIf="tab.id === 'tasks'">
-              <exui-tasks-ce></exui-tasks-ce>
-            </ng-container>
-            <ng-container *ngIf="tab.id === 'roles-and-access'">
-              <exui-roles-and-access-ce></exui-roles-and-access-ce>
-            </ng-container>
-          </ng-template>
-        </mat-tab>
-        <mat-tab *ngFor="let tab of sortedTabs; let curIdx=index" [attr.data-case-tab-id]="tab.id" [label]="tab.label | rpxTranslate" [aria-label]="curIdx === 0 ? tab.label + ', Please use left and right arrow keys to navigate case tabs' : '' | rpxTranslate">
-          <ng-template matTabContent>
-            <table [class]="tab.id" [attr.aria-label]="'case viewer table' | rpxTranslate">
-              <tbody>
-              <ng-container *ngFor="let field of tab | ccdTabFields | ccdReadFieldsFilter:false :undefined :true : formGroup?.controls['data']">
-                <div ccdLabelSubstitutor [caseField]="field" [contextFields]="caseFields" [hidden]="field.hidden">
-                  <ng-container [ngSwitch]="!(field | ccdIsCompound)">
-                    <tr *ngSwitchCase="true">
-                      <th [id]="'case-viewer-field-label--' + field.id" scope="row" *ngIf="!isFieldToHaveNoLabel(field) && field.label">
-                        <div class="case-viewer-label text-16">
-                          {{field.label | rpxTranslate}}</div>
-                      </th>
-                      <td [id]="'case-viewer-field-read--' + field.id" scope="col">
-                        <span class="text-16">
-                          <ccd-field-read [topLevelFormGroup]="formGroup?.controls['data']" [caseFields]="caseFields"
-                                          [caseField]="field" [caseReference]="caseDetails.case_id">
-                          </ccd-field-read>
-                        </span>
-                      </td>
-                    </tr>
-                    <tr *ngSwitchCase="false" class="compound-field">
-                      <td role="rowheader" [attr.aria-label]="(field.label || field.id) | rpxTranslate" [id]="'case-viewer-field-read--' + field.id">
-                        <span class="text-16">
-                          <ccd-field-read [topLevelFormGroup]="formGroup.controls['data']" [caseFields]="caseFields"
-                                          [caseField]="field" [caseReference]="caseDetails.case_id">
-                          </ccd-field-read>
-                        </span>
-                      </td>
-                    </tr>
+            <ng-container [ngSwitch]="viewerTab.contentType">
+              <exui-tasks-ce *ngSwitchCase="'tasks'"></exui-tasks-ce>
+              <exui-roles-and-access-ce *ngSwitchCase="'roles-and-access'"></exui-roles-and-access-ce>
+              <exui-case-hearings-ce *ngSwitchCase="'hearings'"></exui-case-hearings-ce>
+              <table *ngSwitchDefault class="case-viewer-fields" [class]="viewerTab.tab.id" [attr.aria-label]="'case viewer table' | rpxTranslate">
+                <tbody>
+                <ng-container *ngFor="let field of viewerTab.tab | ccdTabFields | ccdReadFieldsFilter:false :undefined :true : formGroup?.controls['data']">
+                  <ng-container ccdLabelSubstitutor [caseField]="field" [contextFields]="caseFields">
+                    <ng-container [ngSwitch]="!(field | ccdIsCompound)">
+                      <tr *ngSwitchCase="true" [hidden]="field.hidden">
+                        @let hasLabel = !isFieldToHaveNoLabel(field) && !!field.label;
+                        <th [id]="'case-viewer-field-label--' + field.id" scope="row" *ngIf="hasLabel">
+                          <div class="case-viewer-label text-16">
+                            {{field.label | rpxTranslate}}</div>
+                        </th>
+                        <td [id]="'case-viewer-field-read--' + field.id" [attr.colspan]="hasLabel ? null : 2" scope="col">
+                          <span class="text-16">
+                            <ccd-field-read [topLevelFormGroup]="formGroup?.controls['data']" [caseFields]="caseFields"
+                                            [caseField]="field" [caseReference]="caseDetails.case_id">
+                            </ccd-field-read>
+                          </span>
+                        </td>
+                      </tr>
+                      <tr *ngSwitchCase="false" class="compound-field" [hidden]="field.hidden">
+                        <td colspan="2" role="rowheader" [attr.aria-label]="(field.label || field.id) | rpxTranslate" [id]="'case-viewer-field-read--' + field.id">
+                          <span class="text-16">
+                            <ccd-field-read [topLevelFormGroup]="formGroup.controls['data']" [caseFields]="caseFields"
+                                            [caseField]="field" [caseReference]="caseDetails.case_id">
+                            </ccd-field-read>
+                          </span>
+                        </td>
+                      </tr>
+                    </ng-container>
                   </ng-container>
-                </div>
-              </ng-container>
-              </tbody>
-            </table>
-          </ng-template>
-        </mat-tab>
-        <mat-tab *ngFor="let tab of appendedTabs" [attr.data-case-tab-id]="tab.id" [label]="tab.label | rpxTranslate">
-          <ng-template matTabContent>
-            <ng-container *ngIf="tab.id === 'hearings'">
-              <exui-case-hearings-ce></exui-case-hearings-ce>
+                </ng-container>
+                </tbody>
+              </table>
             </ng-container>
           </ng-template>
         </mat-tab>
