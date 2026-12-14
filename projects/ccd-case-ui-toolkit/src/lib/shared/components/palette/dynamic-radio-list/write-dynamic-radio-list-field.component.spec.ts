@@ -99,6 +99,58 @@ describe('WriteDynamicRadioListFieldComponent', () => {
     expect(attr(options[2], 'id')).toEqual('MaritalStatus_O');
   });
 
+  it('should label the radio group with a visible legend', () => {
+    const legend = de.query(By.css('fieldset > legend')).nativeElement as HTMLElement;
+
+    expect(legend.textContent.trim()).toBe('X (Optional)');
+    expect(getComputedStyle(legend).display).not.toBe('none');
+    expect(de.query(By.css('label[for="MaritalStatus"]'))).toBeNull();
+  });
+
+  it('should include the question before the hint in the group legend', () => {
+    component.caseField = { ...CASE_FIELD, hint_text: 'Select the type of claimant you represent' } as CaseField;
+    fixture.detectChanges();
+
+    const legend = de.query(By.css('fieldset > legend')).nativeElement as HTMLElement;
+    const question = legend.querySelector('.form-label');
+    const hint = legend.querySelector('.form-hint');
+
+    expect(hint).not.toBeNull();
+    expect(hint.textContent).toBe(component.caseField.hint_text);
+    expect(legend.textContent.trim().replace(/\s+/g, ' ')).toBe('X (Optional) Select the type of claimant you represent');
+    expect(question.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const radio of de.queryAll($RADIO)) {
+      expect(attr(radio, 'aria-describedby')).toBeNull();
+    }
+  });
+
+  it('should omit the hint when none is provided or it is removed', () => {
+    expect(de.query(By.css('.form-hint'))).toBeNull();
+
+    component.caseField = { ...CASE_FIELD, hint_text: 'Select the type of claimant you represent' } as CaseField;
+    fixture.detectChanges();
+    expect(de.query(By.css('legend .form-hint'))).not.toBeNull();
+
+    component.caseField = { ...CASE_FIELD } as CaseField;
+    fixture.detectChanges();
+    expect(de.query(By.css('.form-hint'))).toBeNull();
+  });
+
+  it('should preserve the existing fallback when neither a label nor a hint is provided', () => {
+    component.caseField = { ...CASE_FIELD, label: '', hint_text: undefined } as CaseField;
+    fixture.detectChanges();
+
+    expect(de.query(By.css('legend .form-label')).nativeElement.textContent.trim()).toBe('Select an option below');
+  });
+
+  it('should not add fallback text when only a hint is provided', () => {
+    component.caseField = { ...CASE_FIELD, label: '', hint_text: 'Select the type of claimant you represent' } as CaseField;
+    fixture.detectChanges();
+
+    expect(de.query(By.css('legend .form-label'))).toBeNull();
+    expect(de.query(By.css('legend')).nativeElement.textContent.trim()).toBe(component.caseField.hint_text);
+  });
+
   // Note: Currently unknown why this is the default for a parent with relevant value
   it('test parent value sets element ID', () => {
     component.parent = {value: {id: '1', value: 'value'}} as any;
