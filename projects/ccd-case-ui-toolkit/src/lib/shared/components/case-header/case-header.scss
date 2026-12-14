@@ -1,5 +1,15 @@
+.case-reference-row {
+  display: flex;
+  align-items: baseline;
+  column-gap: 10px;
+
+  > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
 .case-title {
-  margin-top: 47px;
   margin-bottom: 10px;
 }
 .heading-h1 {

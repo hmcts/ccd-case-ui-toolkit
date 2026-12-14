@@ -156,6 +156,15 @@ describe('WriteCollectionFieldComponent', () => {
     expect(writeFields.length).toEqual(2);
   });
 
+  it('should omit a whitespace-only collection heading and keep the add button', () => {
+    expect(de.query(By.css('h2.heading-h2')).nativeElement.textContent.trim()).toBe('X (Optional)');
+    caseField.label = ' ';
+    fixture.detectChanges();
+
+    expect(de.query(By.css('h2.heading-h2'))).toBeNull();
+    expect(de.query($ADD_BUTTON_TOP)).toBeTruthy();
+  });
+
   it('should pass ID, type and value to child field', () => {
     const field1 = de.queryAll($WRITE_FIELDS)[0].componentInstance;
 

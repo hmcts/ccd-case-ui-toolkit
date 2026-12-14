@@ -11,6 +11,7 @@ import { CaseReferencePipe, CcdTabFieldsPipe, FieldsFilterPipe, ReadFieldsFilter
 import { AlertService, FieldsUtils, OrderService } from '../../services';
 import { FormatTranslatorService } from '../../services/case-fields/format-translator.service';
 import { CaseNotifier } from '../case-editor';
+import { CaseHeaderComponent } from '../case-header/case-header.component';
 import { PaletteUtilsModule } from '../palette';
 import { CaseHistoryComponent } from './case-history.component';
 import { CaseHistory } from './domain';
@@ -21,11 +22,6 @@ import { RpxTranslatePipe, RpxTranslationConfig, RpxTranslationService } from 'r
 import { HttpClient, HttpHandler } from '@angular/common/http';
 
 describe('CaseHistoryComponent', () => {
-  const caseHeaderComponent: any = MockComponent({
-    selector: 'ccd-case-header',
-    inputs: ['caseDetails']
-  });
-
   const markdownComponent: any = MockComponent({
     selector: 'ccd-markdown',
     inputs: ['content']
@@ -109,11 +105,12 @@ describe('CaseHistoryComponent', () => {
           PaletteUtilsModule,
           markdownComponent,
           fieldReadComponentMock,
-          caseHeaderComponent,
           linkComponentMock
         ],
         declarations: [
+          CaseHeaderComponent,
           CaseHistoryComponent,
+          CaseReferencePipe,
           LabelSubstitutorDirective,
 
           // Mocks
@@ -125,7 +122,6 @@ describe('CaseHistoryComponent', () => {
         providers: [
           FieldsUtils,
           PlaceholderService,
-          CaseReferencePipe,
           FormatTranslatorService,
           { provide: AlertService, useValue: alertService },
           { provide: ActivatedRoute, useValue: mockRoute },
@@ -147,10 +143,11 @@ describe('CaseHistoryComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should render a case header', () => {
-    const header = de.query(By.directive(caseHeaderComponent));
-    expect(header).toBeTruthy();
+  it('should render the Event history page heading in the case header', () => {
+    const header = de.query(By.directive(CaseHeaderComponent));
+
     expect(header.componentInstance.caseDetails).toEqual(CASE_VIEW);
+    expect(header.query(By.css('h1')).nativeElement.textContent.trim()).toBe('Event history');
   });
 
   it('should render the correct case details based on show_condition', () => {

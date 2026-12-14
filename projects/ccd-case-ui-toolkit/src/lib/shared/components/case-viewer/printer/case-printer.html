@@ -1,6 +1,5 @@
 <div *ngIf="isDataLoaded()">
-  <ccd-case-header [caseDetails]="caseDetails"></ccd-case-header>
-  <h2 class="heading-h2">{{'Print' | rpxTranslate}}</h2>
+  <ccd-case-header [caseDetails]="caseDetails" heading="Print"></ccd-case-header>
   <table [attr.aria-describedby]="'case print table' | rpxTranslate">
     <thead>
       <tr>
