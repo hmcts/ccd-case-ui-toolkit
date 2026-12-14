@@ -20,6 +20,13 @@ import { SessionStorageService } from '../../../services/session';
 @Component({
   selector: 'ccd-write-document-field',
   templateUrl: './write-document-field.html',
+  styles: [`
+    .document-upload-label-row {
+      display: flex;
+      align-items: baseline;
+      column-gap: 0.25em;
+    }
+  `],
   standalone: false
 })
 export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent implements OnInit, OnDestroy {

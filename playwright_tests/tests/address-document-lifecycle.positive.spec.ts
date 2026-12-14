@@ -52,13 +52,17 @@ test.describe('Address and document lifecycle', () => {
 
   test('shows upload progress beside the field label and clears it on cancellation', async ({ page }, testInfo) => {
     await page.goto('/');
+    // ExUI renders the field label as a block.
+    await page.addStyleTag({ content: '.form-label { display: block; }' });
     const document = page.getByTestId('document-control');
     const label = document.locator('label[for="supporting-document"]');
     const status = document.getByRole('status');
+    const upload = document.locator('#supporting-document');
     await expect(status).toBeEmpty();
 
-    await document.locator('#supporting-document').setInputFiles({ name: 'pending.pdf', mimeType: 'application/pdf', buffer: Buffer.from('pdf') });
+    await upload.setInputFiles({ name: 'pending.pdf', mimeType: 'application/pdf', buffer: Buffer.from('pdf') });
     await expect(status).toMatchAriaSnapshot('- status: Uploading...');
+    await expect(upload).toHaveAccessibleName('Supporting document (Optional)');
     await expect(document.getByRole('alert')).toHaveCount(0);
 
     const labelBox = (await label.boundingBox())!;
