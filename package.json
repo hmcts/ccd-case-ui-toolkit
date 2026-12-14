@@ -108,7 +108,7 @@
     "@compodoc/compodoc": "1.1.32",
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.0",
-    "@playwright/test": "1.63.0",
+    "@playwright/test": "1.66.0",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/jasmine": "~5.1.0",
     "@types/node": "^20.19.0",
