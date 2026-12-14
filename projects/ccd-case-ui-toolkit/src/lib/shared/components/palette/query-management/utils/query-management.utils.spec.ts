@@ -100,7 +100,7 @@ describe('QueryManagementUtils', () => {
     });
 
     it('should return case message data for respond or followup query', () => {
-      const queryItem: QueryListItem = {
+      const queryItem = Object.assign(new QueryListItem(), {
         id: '1234-1234-1234',
         subject: 'Review attached document',
         name: 'Stuart Smith',
@@ -110,15 +110,8 @@ describe('QueryManagementUtils', () => {
         hearingDate: '2023-10-23',
         createdOn: new Date(),
         createdBy: '1111-2222-3333-4444',
-        children: [],
-        lastSubmittedMessage: new QueryListItem(),
-        lastSubmittedBy: '',
-        isLastSubmittedByHmctsStaff: false,
-        lastSubmittedDate: undefined,
-        lastResponseBy: '',
-        lastResponseDate: undefined,
-        responseStatus: null
-      };
+        children: []
+      });
       const formGroup = new FormGroup({
         body: new FormControl('Please review attached document and advise if hearing should proceed?', Validators.required),
         attachments: new FormControl([]),
@@ -145,7 +138,7 @@ describe('QueryManagementUtils', () => {
     });
 
     it('should return "Yes" for isClosed when closeQuery is true', () => {
-      const queryItem: QueryListItem = {
+      const queryItem = Object.assign(new QueryListItem(), {
         id: '1234-1234-1234',
         subject: 'Follow up',
         name: 'Stuart Smith',
@@ -155,15 +148,8 @@ describe('QueryManagementUtils', () => {
         hearingDate: '2023-10-23',
         createdOn: new Date(),
         createdBy: '1111-2222-3333-4444',
-        children: [],
-        lastSubmittedMessage: new QueryListItem(),
-        lastSubmittedBy: '',
-        isLastSubmittedByHmctsStaff: false,
-        lastSubmittedDate: undefined,
-        lastResponseBy: '',
-        lastResponseDate: undefined,
-        responseStatus: null
-      };
+        children: []
+      });
 
       const formGroup = new FormGroup({
         body: new FormControl('Follow-up body'),
