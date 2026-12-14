@@ -4,4 +4,5 @@ export const DISPLAY_CONTEXT_READONLY = 'READONLY';
 export const QM_SELECT_FIRST_COLLECTION = 'selectFirstCollection';
 export const QM_COLLECTION_PROMPT = 'promptQmCollection';
 export const CIVIL_JURISDICTION = 'CIVIL';
+export const IA_JURISDICTION = 'IA';
 
