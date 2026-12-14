@@ -3,7 +3,8 @@
     <dt><span class="text-16">{{caseField.label | rpxTranslate}}</span></dt>
     <dd></dd>
   </dl>
-  <table class="complex-panel-table" aria-label="complex panel table">
+  <table class="complex-panel-table">
+    <caption class="govuk-visually-hidden">{{(caseField.label || 'Complex field table') | rpxTranslate}}</caption>
     <tbody>
     <!-- <COMPLEX table field header>-->
     <tr>

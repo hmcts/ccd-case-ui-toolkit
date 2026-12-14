@@ -1,6 +1,7 @@
 <div class="complex-panel">
   <dl class="complex-panel-title"><dt><span class="text-16">{{caseField.label | rpxTranslate}}</span></dt><dd></dd></dl>
-  <table class="complex-panel-table" aria-label="complex field table">
+  <table class="complex-panel-table">
+    <caption class="govuk-visually-hidden">{{(caseField.label || 'Complex field table') | rpxTranslate}}</caption>
     <tbody>
       <ng-container *ngFor="let field of caseField | ccdReadFieldsFilter:false :undefined :true :topLevelFormGroup :path :idPrefix">
         <ng-container ccdLabelSubstitutor [caseField]="field" [formGroup]="topLevelFormGroup" [contextFields]="caseFields">

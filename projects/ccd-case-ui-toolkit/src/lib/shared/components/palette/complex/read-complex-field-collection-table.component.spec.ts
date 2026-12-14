@@ -143,6 +143,21 @@ describe('ReadComplexFieldCollectionTableComponent', () => {
       expect(panelTitle.nativeElement.textContent).toBe(CASE_FIELD.label);
     });
 
+    it('should expose the complex field label as the table caption', () => {
+      const table = de.query(By.css('table.complex-panel-table')).nativeElement as HTMLTableElement;
+
+      expect(table.caption.textContent.trim()).toBe(CASE_FIELD.label);
+      expect(table.hasAttribute('aria-label')).toBeFalse();
+    });
+
+    it('should provide a fallback caption when the complex field has no label', () => {
+      component.caseField = Object.assign(new CaseField(), CASE_FIELD, { label: '' });
+      fixture.detectChanges();
+
+      const table = de.query(By.css('table.complex-panel-table')).nativeElement as HTMLTableElement;
+      expect(table.caption.textContent.trim()).toBe('Complex field table');
+    });
+
     it('should render a table with a row containing 2 columns for each simple type and 3 columns for each row', () => {
       const simpleRowsHeaders = de
         .query($COMPLEX_PANEL)

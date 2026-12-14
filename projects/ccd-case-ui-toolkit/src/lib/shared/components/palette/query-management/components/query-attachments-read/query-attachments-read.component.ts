@@ -15,7 +15,7 @@ export class QueryAttachmentsReadComponent implements OnChanges {
   public ngOnChanges(): void {
     this.caseFieldWithAttachments = Object.assign(new CaseField(), {
       id: '',
-      label: '',
+      label: 'Attachments',
       hint_text: '',
       field_type: Object.assign(new FieldType(), {
         id: 'QueryDocuments',
