@@ -2,7 +2,8 @@
   <ccd-datetime-picker
     [caseField]="caseField"
     [formGroup]="formGroup"
-    [parent]="parent">
+    [parent]="parent"
+    [idPrefix]="idPrefix">
   </ccd-datetime-picker>
 </ng-container>
 <ng-template #nativeDatepicker>
@@ -10,6 +11,7 @@
     [caseField]="caseField"
     [formGroup]="formGroup"
     [parent]="parent"
+    [idPrefix]="idPrefix"
   ></ccd-write-date-field>
 </ng-template>
 

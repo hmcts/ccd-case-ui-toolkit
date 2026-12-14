@@ -63,6 +63,19 @@ Repository layout
 
 The library entry point is projects/ccd-case-ui-toolkit/src/public-api.ts.
 
+Lightweight entry points
+------------------------
+
+Import lightweight utilities from their focused entry point so consumers do not
+make the complete component library reachable from application-shell code:
+
+```ts
+import { safeJsonParse } from '@hmcts/ccd-case-ui-toolkit/json-utils';
+```
+
+The root `@hmcts/ccd-case-ui-toolkit` export remains supported for backwards
+compatibility.
+
 
 Build the library
 -----------------

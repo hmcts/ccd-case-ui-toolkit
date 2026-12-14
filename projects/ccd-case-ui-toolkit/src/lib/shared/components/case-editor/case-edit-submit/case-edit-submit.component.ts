@@ -194,7 +194,7 @@ export class CaseEditSubmitComponent implements OnInit, OnDestroy {
   }
 
   public navigateToPage(pageId: string): void {
-    this.caseEdit.navigateToPage(pageId);
+    void this.caseEdit.navigateToPage(pageId);
   }
 
   public callbackErrorsNotify(errorContext: CallbackErrorsContext): void {
@@ -356,6 +356,11 @@ export class CaseEditSubmitComponent implements OnInit, OnDestroy {
   public getCaseTitle(): string {
     return (this.caseEdit.caseDetails && this.caseEdit.caseDetails.state &&
       this.caseEdit.caseDetails.state.title_display ? this.caseEdit.caseDetails.state.title_display : '');
+  }
+
+  // The event name is the page h1, so the case title (usually "# ${[CASE_REFERENCE]}") must not be a second h1.
+  public demoteCaseTitleHeadingLevel(title: string): string {
+    return title ? title.replace(/^#(?!#)(\s+)/, '##$1') : title;
   }
 
   public getCancelText(): string {
