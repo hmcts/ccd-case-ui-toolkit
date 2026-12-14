@@ -1,7 +1,7 @@
 ## RELEASE NOTES
 
-### Version 7.4.28-exui-2855
-**EXUI-2855** Search filters for closed cases
+### Version 7.4.29
+**EXUI-5613** SRT Changes
 
 ### Version 7.4.28
 **EXUI-5446** Missing Welsh Translations previously present in AAT
