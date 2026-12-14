@@ -66,7 +66,7 @@
             <td class="govuk-table__cell">{{ child.createdOn | date: 'dd MMMM yyyy HH:mm'  }}</td>
           </tr>
             <tr *ngIf="isInternalUser() || isJudiciaryUser()" class="govuk-table__row">
-              <th scope="row" class="govuk-table__header">{{ (query.isResponseToStaffQuery(child) ? 'Last submitted by. TTTTTTT' : 'Caseworker name') | rpxTranslate }}</th>
+              <th scope="row" class="govuk-table__header">{{ (query.isResponseToStaffQuery(child) ? 'Last submitted by' : 'Caseworker name') | rpxTranslate }}</th>
               <td class="govuk-table__cell">{{ child.name }} @if (!query.isResponseToStaffQuery(child)) { - {{ hmctsStaff }} }</td>
             </tr>
 
