@@ -64,7 +64,31 @@ export class QueryListItem implements CaseMessage {
     return typeof message.messageIndexInParent === 'number' && message.messageIndexInParent % 2 === 0;
   }
 
+  public get isRaisedByHmctsStaff(): boolean {
+    return this.isHmctsStaff?.trim().toLowerCase() === 'yes';
+  }
+
+  public get responseStatusLabel(): string {
+    const status = this.responseStatus;
+    return this.isRaisedByHmctsStaff && status === QueryItemResponseStatus.RESPONDED
+      ? 'Respond'
+      : status;
+  }
+
+  public isResponseToStaffQuery(child: QueryListItem): boolean {
+    return this.isRaisedByHmctsStaff &&
+      child === this.children[0] &&
+      child.isHmctsStaff?.trim().toLowerCase() !== 'yes';
+  }
+
   public get lastSubmittedDate(): Date {
+    if (this.isRaisedByHmctsStaff) {
+      const lastSubmission = [...this.children].reverse().find((child) =>
+        child.messageType === QueryCreateContext.FOLLOWUP && !this.isResponseToStaffQuery(child)
+      );
+      return new Date((lastSubmission ?? this).createdOn);
+    }
+
     const childrenCount = this.children.length;
     const lastChild = this.children[childrenCount - 1];
 
@@ -115,6 +139,13 @@ export class QueryListItem implements CaseMessage {
   }
 
   public get lastResponseDate(): Date | null {
+    if (this.isRaisedByHmctsStaff) {
+      const lastResponse = [...this.children].reverse().find((child) =>
+        child.messageType === QueryCreateContext.RESPOND || this.isResponseToStaffQuery(child)
+      );
+      return lastResponse ? new Date(lastResponse.createdOn) : null;
+    }
+
     const childrenCount = this.children.length;
     if (childrenCount === 0) {
       return null;
@@ -151,11 +182,10 @@ export class QueryListItem implements CaseMessage {
       return QueryItemResponseStatus.CLOSED;
     }
 
-    const lastMessageType = this.children?.length
-      ? this.children[this.children.length - 1]?.messageType
-      : undefined;
+    const lastChild = this.children?.[this.children.length - 1];
+    const lastMessageType = lastChild?.messageType;
 
-    if (lastMessageType && lastMessageType === QueryCreateContext.RESPOND) {
+    if (lastChild && (lastMessageType === QueryCreateContext.RESPOND || this.isResponseToStaffQuery(lastChild))) {
       return QueryItemResponseStatus.RESPONDED;
     } else if (lastMessageType && lastMessageType === QueryCreateContext.FOLLOWUP) {
       return QueryItemResponseStatus.AWAITING;

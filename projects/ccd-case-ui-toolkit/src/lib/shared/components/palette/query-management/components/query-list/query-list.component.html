@@ -25,7 +25,7 @@
       <td class="govuk-table__cell query-list__cell">{{ message.lastSubmittedBy }} @if (message.isLastSubmittedByHmctsStaff) { - {{ hmctsStaff }} }</td>
       <td class="govuk-table__cell query-list__cell">{{ message.lastSubmittedDate | date: 'dd MMM yyyy HH:mm' }} </td>
       <td class="govuk-table__cell query-list__cell">{{ message.lastResponseDate | date: 'dd MMM yyyy HH:mm' }} </td>
-      <td class="govuk-table__cell query-list__cell">{{ message.responseStatus | rpxTranslate }}</td>
+      <td class="govuk-table__cell query-list__cell">{{ message.responseStatusLabel | rpxTranslate }}</td>
     </tr>
     </tbody>
   </table>
