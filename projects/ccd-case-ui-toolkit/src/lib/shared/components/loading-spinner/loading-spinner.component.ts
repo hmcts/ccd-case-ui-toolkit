@@ -1,8 +1,6 @@
-import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { Component, DestroyRef, Input, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, DestroyRef, Input, OnInit, ViewEncapsulation, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { distinctUntilChanged } from 'rxjs';
-import { RpxTranslationService } from 'rpx-xui-translation';
+import { timer } from 'rxjs';
 
 @Component({
   selector: 'ccd-loading-spinner',
@@ -14,17 +12,14 @@ import { RpxTranslationService } from 'rpx-xui-translation';
 
 export class LoadingSpinnerComponent implements OnInit {
   @Input() public loadingText = 'Loading';
+  protected readonly showLoadingStatus = signal(false);
 
-  constructor(
-    private readonly liveAnnouncer: LiveAnnouncer,
-    private readonly translationService: RpxTranslationService,
-    private readonly destroyRef: DestroyRef
-  ) {}
+  constructor(private readonly destroyRef: DestroyRef) {}
 
   public ngOnInit(): void {
-    this.translationService.getTranslation$(this.loadingText).pipe(
-      distinctUntilChanged(),
+    // Let assistive technology register the empty live region before adding its text.
+    timer(100).pipe(
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe(message => void this.liveAnnouncer.announce(message, 'polite'));
+    ).subscribe(() => this.showLoadingStatus.set(true));
   }
 }

@@ -1,9 +1,11 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 
 import { ReadStaffUserFieldComponent } from './read-staff-user-field.component';
 import { CaseworkerService } from '../../case-editor/services/case-worker.service';
+import { Caseworker } from '../../../domain/work-allocation/case-worker.model';
 import { JurisdictionService } from '../../../services';
+import { MockRpxTranslatePipe } from '../../../test/mock-rpx-translate.pipe';
 
 describe('ReadStaffUserFieldComponent', () => {
   let fixture: ComponentFixture<ReadStaffUserFieldComponent>;
@@ -23,7 +25,7 @@ describe('ReadStaffUserFieldComponent', () => {
     );
 
     TestBed.configureTestingModule({
-      declarations: [ReadStaffUserFieldComponent],
+      declarations: [ReadStaffUserFieldComponent, MockRpxTranslatePipe],
       providers: [
         {
           provide: CaseworkerService,
@@ -67,6 +69,30 @@ describe('ReadStaffUserFieldComponent', () => {
     expect(caseworkerService.getUserByIdamId).toHaveBeenCalledWith('123');
     expect(component.displayName).toBe('Alex Staff');
     expect(fixture.nativeElement.textContent).toContain('Alex Staff');
+  });
+
+  it('should show an inline loading status until the display name resolves', () => {
+    const lookup = new Subject<Caseworker>();
+    caseworkerService.getUserByIdamId.and.returnValue(lookup.asObservable());
+    component.caseField = { value: { idamId: '123' } } as any;
+
+    fixture.detectChanges();
+
+    const status = fixture.nativeElement.querySelector('span[role="status"]');
+    expect(status.textContent.trim()).toBe('Loading');
+    expect(fixture.nativeElement.querySelector('ccd-loading-spinner')).toBeNull();
+
+    lookup.next({
+      firstName: 'Alex',
+      lastName: 'Staff',
+      idamId: '123',
+      email: 'alex.staff@example.com',
+      location: null,
+      roleCategories: []
+    });
+    fixture.detectChanges();
+
+    expect(status.textContent).toBe('Alex Staff');
   });
 
   it('should render the judicial user display name when caseworker is not found', () => {

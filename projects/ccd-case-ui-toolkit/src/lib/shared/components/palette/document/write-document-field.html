@@ -2,12 +2,12 @@
   <label [for]="id()">
     <span class="form-label" attr.aria-label="{{caseField | ccdFieldLabel}}">{{(caseField | ccdFieldLabel)}}</span>
   </label>
+  <span role="status">
+    <span *ngIf="!valid && isUploadingFile()">&ngsp;{{ fileUploadMessages | rpxTranslate }}</span>
+  </span>
   <span class="form-hint" *ngIf="caseField.hint_text">
     <markdown [data]="caseField.hint_text | rpxTranslate"></markdown>
   </span>
-  <div role="status">
-    <span *ngIf="!valid && isUploadingFile()">{{ fileUploadMessages | rpxTranslate }}</span>
-  </div>
   <span class="error-message"
         role="alert"
         tabindex="0"

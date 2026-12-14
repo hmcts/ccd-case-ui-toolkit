@@ -50,15 +50,25 @@ test.describe('Address and document lifecycle', () => {
     await expect(page.getByRole('button', { name: 'uploaded.pdf' })).toBeVisible();
   });
 
-  test('exposes upload progress as a status and clears it on cancellation', async ({ page }) => {
+  test('shows upload progress beside the field label and clears it on cancellation', async ({ page }, testInfo) => {
     await page.goto('/');
     const document = page.getByTestId('document-control');
+    const label = document.locator('label[for="supporting-document"]');
     const status = document.getByRole('status');
     await expect(status).toBeEmpty();
 
     await document.locator('#supporting-document').setInputFiles({ name: 'pending.pdf', mimeType: 'application/pdf', buffer: Buffer.from('pdf') });
     await expect(status).toMatchAriaSnapshot('- status: Uploading...');
     await expect(document.getByRole('alert')).toHaveCount(0);
+
+    const labelBox = (await label.boundingBox())!;
+    const statusBox = (await status.boundingBox())!;
+    expect(statusBox.y).toBeCloseTo(labelBox.y, 0);
+    expect(statusBox.x).toBeGreaterThanOrEqual(labelBox.x + labelBox.width);
+    await testInfo.attach('Upload status beside the field label', {
+      body: await document.screenshot(),
+      contentType: 'image/png'
+    });
 
     await document.getByRole('button', { name: 'Cancel upload' }).click();
     await expect(status).toBeEmpty();

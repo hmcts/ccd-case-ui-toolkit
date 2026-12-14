@@ -32,7 +32,10 @@ import { referenceIdentityFields } from '../mocks/reference-identity.mock';
     <div data-testid="reference-identity-controls">
       <ccd-read-organisation-field [caseField]="fields.organisation" />
       <ccd-read-judicial-user-field [caseField]="fields.judicial" />
-      <ccd-read-staff-user-field [caseField]="fields.staff" />
+      <div data-testid="staff-user-reference">
+        <span>{{ fields.staff.label }}:</span>
+        <ccd-read-staff-user-field [caseField]="fields.staff" />
+      </div>
       <ccd-read-staff-user-field [caseField]="fields.staffJudicialFallback" />
     </div>
   `

@@ -13,7 +13,7 @@ import { AbstractFieldReadComponent } from '../base-field/abstract-field-read.co
 export class ReadStaffUserFieldComponent extends AbstractFieldReadComponent implements OnInit, OnDestroy {
 
   public displayName: string;
-  public showSpinner = false;
+  public isLoading = false;
   private sub: Subscription;
 
   constructor(private readonly caseworkerService: CaseworkerService,
@@ -24,7 +24,7 @@ export class ReadStaffUserFieldComponent extends AbstractFieldReadComponent impl
   public ngOnInit(): void {
     const idamId = this.caseField?.value?.idamId;
     if (idamId) {
-      this.showSpinner = true;
+      this.isLoading = true;
       this.sub = this.caseworkerService.getUserByIdamId(idamId).pipe(
         catchError(() => of(null)),
         switchMap(caseworker => {
@@ -38,9 +38,9 @@ export class ReadStaffUserFieldComponent extends AbstractFieldReadComponent impl
       ).subscribe(
         (displayName: string) => {
           this.displayName = displayName;
-          this.showSpinner = false;
+          this.isLoading = false;
         },
-        () => this.showSpinner = false
+        () => this.isLoading = false
       );
     }
   }

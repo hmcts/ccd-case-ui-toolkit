@@ -2,11 +2,23 @@ import { expect } from '@playwright/test';
 import { test } from '../fixtures/browser';
 
 test.describe('Reference identity controls', () => {
-  test('publishes a polite loading announcement while a staff lookup is pending', async ({ page }) => {
+  test('shows loading inline and keeps nearby controls clickable during a staff lookup', async ({ page }, testInfo) => {
     await page.goto('/?staff-lookup-pending');
 
-    await expect(page.getByTestId('reference-identity-controls').getByText('Loading', { exact: true })).toBeVisible();
-    await expect(page.locator('[aria-live="polite"]').filter({ hasText: /^Loading$/ })).toHaveCount(1);
+    const staffField = page.getByTestId('staff-user-reference');
+    const status = staffField.getByRole('status');
+    await expect(status).toBeVisible();
+    await expect(status).toHaveText('Loading');
+    await expect(staffField.locator('ccd-loading-spinner')).toHaveCount(0);
+
+    await staffField.scrollIntoViewIfNeeded();
+    const screenshot = testInfo.outputPath('staff-lookup-inline.png');
+    await page.screenshot({ path: screenshot });
+    await testInfo.attach('Staff lookup loading inline', { path: screenshot, contentType: 'image/png' });
+
+    await page.getByRole('button', { name: 'Refresh standard case' }).click();
+    await expect(page.getByTestId('case-notifier-state')).toHaveText('4444-3333-2222-1111: STANDARD');
+    await expect(status).toHaveText('Loading');
   });
 
   test('renders organisation and resolved staff and judicial identities', async ({ page }) => {
