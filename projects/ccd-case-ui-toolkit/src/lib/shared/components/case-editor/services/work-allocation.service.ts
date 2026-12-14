@@ -171,47 +171,6 @@ export class WorkAllocationService {
   }
 
   /**
-   * Look for open tasks for a case and event combination. There are 5 possible scenarios:
-   *   1. No tasks found                              => Success.
-   *   2. One task found => Mark as done              => Success.
-   *   3. One task found => Mark as done throws error => Failure.
-   *   4. More than one task found                    => Failure.
-   *   5. Search call throws an error                 => Failure.
-   * @param ccdId The ID of the case to find tasks for.
-   * @param eventId The ID of the event to find tasks for.
-   */
-  public completeAppropriateTask(ccdId: string, eventId: string, jurisdiction: string, caseTypeId: string): Observable<any> {
-    if (!this.isWAEnabled(jurisdiction, caseTypeId)) {
-      return of(null);
-    }
-    const taskSearchParameter: TaskSearchParameter = {
-      ccdId,
-      eventId,
-      jurisdiction,
-      caseTypeId
-    };
-    return this.searchTasks(taskSearchParameter)
-      .pipe(
-        map((response: any) => {
-          const tasks: any[] = response.tasks;
-          if (tasks && tasks.length > 0) {
-            if (tasks.length === 1) {
-              this.completeTask(tasks[0].id, eventId).subscribe();
-            } else {
-              // This is a problem. Throw an appropriate error.
-              throw new Error(MULTIPLE_TASKS_FOUND);
-            }
-          }
-          return true; // All good. Nothing to see here.
-        }),
-        catchError(error => {
-          // Simply rethrow it.
-          return throwError(error);
-        })
-      );
-  }
-
-  /**
    * Return tasks for case and event.
    */
   public getTasksByCaseIdAndEventId(eventId: string, caseId: string, caseType: string, jurisdiction: string): Observable<TaskPayload> {
