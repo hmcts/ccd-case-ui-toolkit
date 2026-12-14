@@ -78,7 +78,7 @@ describe('ReadStaffUserFieldComponent', () => {
 
     fixture.detectChanges();
 
-    const status = fixture.nativeElement.querySelector('span[role="status"]');
+    const status = fixture.nativeElement.querySelector('output');
     expect(status.textContent.trim()).toBe('Loading');
     expect(fixture.nativeElement.querySelector('ccd-loading-spinner')).toBeNull();
 

@@ -24,7 +24,7 @@ describe('LoadingSpinnerComponent', () => {
 
   it('should display immediately and politely announce the text if the spinner is still present', fakeAsync(() => {
     fixture.detectChanges();
-    const status = fixture.nativeElement.querySelector('[role="status"]');
+    const status = fixture.nativeElement.querySelector('output');
     expect(fixture.nativeElement.querySelector('p').textContent).toBe('Loading');
     expect(status.textContent).toBe('');
 
@@ -41,14 +41,14 @@ describe('LoadingSpinnerComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('p').textContent).toBe('Loading instead of Searching');
-    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toBe('Loading instead of Searching');
+    expect(fixture.nativeElement.querySelector('output').textContent).toBe('Loading instead of Searching');
   }));
 
   it('should cancel the pending announcement if the spinner is destroyed', fakeAsync(() => {
     fixture.detectChanges();
     tick(50);
 
-    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toBe('');
+    expect(fixture.nativeElement.querySelector('output').textContent).toBe('');
     fixture.destroy();
   }, { flush: false }));
 });

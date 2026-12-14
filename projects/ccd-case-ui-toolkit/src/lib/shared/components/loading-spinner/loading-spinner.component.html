@@ -3,6 +3,6 @@
     <div class="spinner-inner-container">
         <p aria-hidden="true">{{ message }}</p>
         <div class="spinner" style="margin: auto;"></div>
-        <span class="spinner-status" role="status">{{ showLoadingStatus() ? message : '' }}</span>
+        <output class="spinner-status">{{ showLoadingStatus() ? message : '' }}</output>
     </div>
 </div>

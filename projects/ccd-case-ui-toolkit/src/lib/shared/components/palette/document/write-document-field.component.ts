@@ -215,15 +215,8 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
       this.updateDocumentForm(null, null, null);
       this.displayFileUploadMessages(WriteDocumentFieldComponent.UPLOAD_ERROR_FILE_REQUIRED);
     } else {
+      this.fileUploadMessages = undefined;
       this.valid = true;
-    }
-  }
-
-  private fileValidations(): void {
-    if (this.isAMandatoryComponent()) {
-      if (this.clickInsideTheDocument && this.validateFormUploadedDocument() && !this.isUploadingFile()) {
-        this.displayFileUploadMessages(WriteDocumentFieldComponent.UPLOAD_ERROR_FILE_REQUIRED);
-      }
     }
   }
 
@@ -404,6 +397,7 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
       );
     }
 
+    this.fileUploadMessages = undefined;
     this.valid = true;
     this.fileUploadStateService.setUploadInProgress(false);
 

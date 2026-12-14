@@ -107,7 +107,7 @@ describe('CaseBasicAccessViewComponent', () => {
     tick(100);
     pendingFixture.detectChanges();
 
-    const status = pendingFixture.nativeElement.querySelector('ccd-loading-spinner [role="status"]');
+    const status = pendingFixture.nativeElement.querySelector('ccd-loading-spinner output');
     expect(status?.textContent).toBe('Loading');
   }));
 
@@ -118,7 +118,7 @@ describe('CaseBasicAccessViewComponent', () => {
     pendingFixture.componentInstance.caseDetails = CASE_VIEW_WITH_CHALLENGED_ACCESS;
     pendingFixture.detectChanges();
 
-    expect(pendingFixture.nativeElement.querySelector('ccd-loading-spinner [role="status"]').textContent).toBe('');
+    expect(pendingFixture.nativeElement.querySelector('ccd-loading-spinner output').textContent).toBe('');
     tick(50);
     lookup.next([{ court_name: 'Example hearing centre' }]);
     pendingFixture.detectChanges();

@@ -384,7 +384,7 @@ describe('SearchResultComponent', () => {
     });
 
     it('should not display error message when results present', () => {
-      const error = de.query(By.css('div.notification'));
+      const error = de.query(By.css('output.notification'));
       expect(error).toBeFalsy();
     });
 
@@ -864,7 +864,7 @@ describe('SearchResultComponent', () => {
     }));
 
     it('should display error message when no results', () => {
-      const error = de.query(By.css('div.notification'));
+      const error = de.query(By.css('output.notification'));
       expect(error).toBeTruthy();
     });
 
