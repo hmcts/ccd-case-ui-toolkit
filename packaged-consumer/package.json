@@ -8,7 +8,7 @@
     "@angular-devkit/build-angular": "20.3.42",
     "@angular/cli": "20.3.42",
     "@angular/compiler-cli": "^20.3.35",
-    "@playwright/test": "1.63.0",
+    "@playwright/test": "1.66.0",
     "typescript": "5.9.2"
   },
   "dependencies": {
