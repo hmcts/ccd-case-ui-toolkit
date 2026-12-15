@@ -219,8 +219,7 @@ describe('QueryWriteRespondToQueryComponent', () => {
   });
 
   it('should filter parent query when responding to a child message', () => {
-    activatedRoute.snapshot.params = { dataid: 'id-007' };
-    component.queryItemId = '3';
+    activatedRoute.snapshot.params = { qid: '3', dataid: 'id-007' };
     component.caseQueriesCollections = caseQueriesCollectionsMockData;
 
     component.ngOnChanges();
@@ -274,8 +273,7 @@ describe('QueryWriteRespondToQueryComponent', () => {
 
   it('should filter query by id when matchingMessage has no parentId', () => {
   // Set dataid to match the parent message directly
-    activatedRoute.snapshot.params = { dataid: 'id-007' }; // ID of parent
-    component.queryItemId = '3';
+    activatedRoute.snapshot.params = { qid: '3', dataid: 'id-007' }; // ID of parent
 
     component.caseQueriesCollections = caseQueriesCollectionsMockData;
 
@@ -286,10 +284,9 @@ describe('QueryWriteRespondToQueryComponent', () => {
     expect(component.queryResponseStatus).toEqual('Responded');
   });
 
-  it('should filter parent query when matchingMessage has parentId', () => {
+  it('should resolve the parent thread on the first input change for a reply task', () => {
     // Set dataid to match the child message
-    activatedRoute.snapshot.params = { dataid: 'id-007-testt' }; // ID of child
-    component.queryItemId = '3';
+    activatedRoute.snapshot.params = { qid: '3', dataid: 'id-007-testt' }; // ID of child
 
     component.caseQueriesCollections = caseQueriesCollectionsMockData;
 

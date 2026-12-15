@@ -274,6 +274,7 @@ describe('QueryDetailsComponent', () => {
 
     const responseTable = fixture.debugElement.queryAll(By.css('.query-details-table'))[1];
     expect(responseTable.nativeElement.textContent).not.toContain('Caseworker name');
+    expect(responseTable.nativeElement.textContent.replace(/\s+/g, ' ')).not.toContain('Name 1 - HMCTS');
   });
 
   it('should not add the HMCTS suffix to a professional users', () => {
@@ -395,6 +396,53 @@ describe('QueryDetailsComponent', () => {
       expect(component.isInternalUser).toHaveBeenCalled();
       expect(component.hasResponded.emit).toHaveBeenCalledWith(true);
       expect(result).toBeFalsy();
+    });
+
+    it('should alternate reply access and dates for a staff-initiated query', () => {
+      const isInternal = spyOn(component, 'isInternalUser').and.returnValue(false);
+      const isJudiciary = spyOn(component, 'isJudiciaryUser').and.returnValue(false);
+      const staffSubmissionDate = new Date('2026-12-01T10:00:00Z');
+      const professionalReplyDate = new Date('2026-12-01T11:00:00Z');
+      const staffReplyDate = new Date('2026-12-01T12:00:00Z');
+      const nextProfessionalReplyDate = new Date('2026-12-01T13:00:00Z');
+      const query = Object.assign(new QueryListItem(), {
+        isHmctsStaff: 'Yes', createdOn: staffSubmissionDate, messageType: QueryCreateContext.FOLLOWUP
+      });
+      component.query = query;
+
+      expect(query.responseStatusLabel).toBe('Awaiting Response');
+      expect(query.lastSubmittedDate).toEqual(staffSubmissionDate);
+      expect(query.lastResponseDate).toBeNull();
+      expect(component.hasRespondedToQuery()).toBeFalse();
+
+      query.children.push(Object.assign(new QueryListItem(), {
+        isHmctsStaff: 'No', createdOn: professionalReplyDate, messageType: QueryCreateContext.FOLLOWUP
+      }));
+      expect(query.responseStatusLabel).toBe('Respond');
+      expect(query.lastSubmittedDate).toEqual(staffSubmissionDate);
+      expect(query.lastResponseDate).toEqual(professionalReplyDate);
+      expect(component.hasRespondedToQuery()).toBeTrue();
+      isInternal.and.returnValue(true);
+      expect(component.hasRespondedToQuery()).toBeFalse();
+
+      query.children.push(Object.assign(new QueryListItem(), {
+        isHmctsStaff: 'Yes', createdOn: staffReplyDate, messageType: QueryCreateContext.RESPOND
+      }));
+      expect(query.responseStatusLabel).toBe('Awaiting Response');
+      expect(query.lastSubmittedDate).toEqual(staffReplyDate);
+      expect(query.lastResponseDate).toEqual(professionalReplyDate);
+      expect(component.hasRespondedToQuery()).toBeTrue();
+      isInternal.and.returnValue(false);
+      expect(component.hasRespondedToQuery()).toBeFalse();
+
+      query.children.push(Object.assign(new QueryListItem(), {
+        isHmctsStaff: 'No', createdOn: nextProfessionalReplyDate, messageType: QueryCreateContext.FOLLOWUP
+      }));
+      isJudiciary.and.returnValue(true);
+      expect(query.responseStatusLabel).toBe('Respond');
+      expect(query.lastSubmittedDate).toEqual(staffReplyDate);
+      expect(query.lastResponseDate).toEqual(nextProfessionalReplyDate);
+      expect(component.hasRespondedToQuery()).toBeFalse();
     });
 
     it('should treat a judiciary user as an HMCTS user', () => {

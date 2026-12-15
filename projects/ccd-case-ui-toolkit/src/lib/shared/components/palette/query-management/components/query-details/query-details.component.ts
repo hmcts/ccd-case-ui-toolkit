@@ -92,9 +92,16 @@ export class QueryDetailsComponent implements OnChanges, OnInit, OnDestroy {
 
   public hasRespondedToQuery(): boolean {
     const isAwaiting = this.queryResponseStatus === undefined || this.queryResponseStatus === QueryItemResponseStatus.AWAITING;
+
     if (this.queryResponseStatus === QueryItemResponseStatus.CLOSED) {
       this.hasResponded.emit(true);
       return true;
+    }
+
+    if (this.query?.isRaisedByHmctsStaff) {
+      const canReply = this.query.canReplyToStaffQuery(this.isInternalUser() || this.isJudiciaryUser());
+      this.hasResponded.emit(!canReply);
+      return !canReply;
     }
 
     const lastChild = this.query?.children?.[this.query.children.length - 1];
@@ -104,11 +111,6 @@ export class QueryDetailsComponent implements OnChanges, OnInit, OnDestroy {
 
     const isFollowUp = lastMessageType === this.followUpQuery;
     const isRespond = lastChild?.messageType === this.respondToQuery;
-
-    if (this.queryResponseStatus === QueryItemResponseStatus.CLOSED) {
-      this.hasResponded.emit(true);
-      return true;
-    }
 
     if (isFollowUp && this.isMultipleFollowUpEnabled) {
       this.hasResponded.emit(false);
@@ -121,9 +123,7 @@ export class QueryDetailsComponent implements OnChanges, OnInit, OnDestroy {
     }
 
     if (this.isInternalUser() || this.isJudiciaryUser()) {
-      const isUnansweredStaffQuery = this.query?.children?.length === 0
-        && this.query?.isHmctsStaff?.trim().toLowerCase() === 'yes';
-      if (isAwaiting && !isUnansweredStaffQuery) {
+      if (isAwaiting) {
         this.hasResponded.emit(false);
         return false;
       }
@@ -133,11 +133,6 @@ export class QueryDetailsComponent implements OnChanges, OnInit, OnDestroy {
     }
 
     if (isAwaiting) {
-      // This is for new query raised by HMCTS staff - there are no children, and the user is HMCTS staff, they haven't responded yet
-      if (isFollowUp && this.query?.children?.length === 0 && this.query?.isHmctsStaff?.toLowerCase() === 'yes') {
-        this.hasResponded.emit(false);
-        return false;
-      }
       this.hasResponded.emit(true);
       return false; // Don't show message
     }

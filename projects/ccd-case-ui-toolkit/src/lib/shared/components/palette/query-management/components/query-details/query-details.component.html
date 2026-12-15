@@ -55,7 +55,7 @@
   </div>
   <ng-container *ngIf="query.children?.length > 0">
     <ng-container *ngFor="let child of query.children; let i = index;">
-      <ng-container *ngIf="(i % 2 === 0 && !child?.messageType) || child?.messageType === respondToQuery || query.isResponseToStaffQuery(child); else followUpMessage">
+      <ng-container *ngIf="query.isRaisedByHmctsStaff ? query.isResponseToStaffQuery(child) : ((i % 2 === 0 && !child?.messageType) || child?.messageType === respondToQuery); else followUpMessage">
         <table class="govuk-table query-details-table" [attr.aria-describedby]="'Response of the query' | rpxTranslate">
           <caption class="govuk-table__caption govuk-table__caption--l">
             <div>{{ 'Response' | rpxTranslate }}</div>
@@ -66,8 +66,8 @@
             <td class="govuk-table__cell">{{ child.createdOn | date: 'dd MMMM yyyy HH:mm'  }}</td>
           </tr>
             <tr *ngIf="isInternalUser() || isJudiciaryUser()" class="govuk-table__row">
-              <th scope="row" class="govuk-table__header">{{ (query.isResponseToStaffQuery(child) ? 'Last submitted by' : 'Caseworker name') | rpxTranslate }}</th>
-              <td class="govuk-table__cell">{{ child.name }} @if (!query.isResponseToStaffQuery(child)) { - {{ hmctsStaff }} }</td>
+              <th scope="row" class="govuk-table__header">{{ (query.isRaisedByHmctsStaff ? 'Last submitted by' : 'Caseworker name') | rpxTranslate }}</th>
+              <td class="govuk-table__cell">{{ child.name }} @if (!query.isRaisedByHmctsStaff) { - {{ hmctsStaff }} }</td>
             </tr>
 
             <tr class="govuk-table__row">
@@ -102,9 +102,9 @@
             <td class="govuk-table__cell">{{ child.createdOn | date: 'dd MMMM yyyy HH:mm'}}</td>
           </tr>
 
-          <tr class="govuk-table__row">
-            <th scope="row" class="govuk-table__header">{{ 'Last submitted by' | rpxTranslate }}</th>
-            <td class="govuk-table__cell">{{ child.name }}</td>
+          <tr *ngIf="!query.isRaisedByHmctsStaff || isInternalUser() || isJudiciaryUser()" class="govuk-table__row">
+            <th scope="row" class="govuk-table__header">{{ (query.isRaisedByHmctsStaff ? 'Caseworker name' : 'Last submitted by') | rpxTranslate }}</th>
+            <td class="govuk-table__cell">{{ child.name }} @if (query.isRaisedByHmctsStaff) { - {{ hmctsStaff }} }</td>
           </tr>
 
             <tr class="govuk-table__row">
