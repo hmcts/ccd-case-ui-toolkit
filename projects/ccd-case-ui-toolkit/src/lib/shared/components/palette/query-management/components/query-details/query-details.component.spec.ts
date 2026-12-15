@@ -410,7 +410,7 @@ describe('QueryDetailsComponent', () => {
       });
       component.query = query;
 
-      expect(query.responseStatusLabel).toBe('Awaiting Response');
+      expect(query.responseStatus).toBe('Awaiting Response');
       expect(query.lastSubmittedDate).toEqual(staffSubmissionDate);
       expect(query.lastResponseDate).toBeNull();
       expect(component.hasRespondedToQuery()).toBeFalse();
@@ -418,7 +418,7 @@ describe('QueryDetailsComponent', () => {
       query.children.push(Object.assign(new QueryListItem(), {
         isHmctsStaff: 'No', createdOn: professionalReplyDate, messageType: QueryCreateContext.FOLLOWUP
       }));
-      expect(query.responseStatusLabel).toBe('Respond');
+      expect(query.responseStatus).toBe('Responded');
       expect(query.lastSubmittedDate).toEqual(staffSubmissionDate);
       expect(query.lastResponseDate).toEqual(professionalReplyDate);
       expect(component.hasRespondedToQuery()).toBeTrue();
@@ -428,7 +428,7 @@ describe('QueryDetailsComponent', () => {
       query.children.push(Object.assign(new QueryListItem(), {
         isHmctsStaff: 'Yes', createdOn: staffReplyDate, messageType: QueryCreateContext.RESPOND
       }));
-      expect(query.responseStatusLabel).toBe('Awaiting Response');
+      expect(query.responseStatus).toBe('Awaiting Response');
       expect(query.lastSubmittedDate).toEqual(staffReplyDate);
       expect(query.lastResponseDate).toEqual(professionalReplyDate);
       expect(component.hasRespondedToQuery()).toBeTrue();
@@ -439,7 +439,7 @@ describe('QueryDetailsComponent', () => {
         isHmctsStaff: 'No', createdOn: nextProfessionalReplyDate, messageType: QueryCreateContext.FOLLOWUP
       }));
       isJudiciary.and.returnValue(true);
-      expect(query.responseStatusLabel).toBe('Respond');
+      expect(query.responseStatus).toBe('Responded');
       expect(query.lastSubmittedDate).toEqual(staffReplyDate);
       expect(query.lastResponseDate).toEqual(nextProfessionalReplyDate);
       expect(component.hasRespondedToQuery()).toBeFalse();

@@ -73,13 +73,6 @@ export class QueryListItem implements CaseMessage {
     return this.responseStatus === requiredStatus;
   }
 
-  public get responseStatusLabel(): string {
-    const status = this.responseStatus;
-    return this.isRaisedByHmctsStaff && status === QueryItemResponseStatus.RESPONDED
-      ? 'Respond'
-      : status;
-  }
-
   public isResponseToStaffQuery(child: QueryListItem): boolean {
     const staffFlag = child.isHmctsStaff?.trim().toLowerCase();
     if (staffFlag) {
