@@ -73,67 +73,62 @@
       <!-- Let Material generate header IDs so URL tab fragments do not trigger anchor scrolling. -->
       <mat-tab-group #tabGroup animationDuration="0ms" (selectedIndexChange)="tabChanged($event)" [disableRipple]="true" [(selectedIndex)]="selectedTabIndex"
         [selectedIndex]="selectedTabIndex">
-        @for (tab of prependedTabs; track tab) {
-          <mat-tab [attr.data-case-tab-id]="tab.id" [label]="tab.label | rpxTranslate">
+        @for (viewerTab of viewerTabs; track viewerTab.tab; let curIdx = $index) {
+          <mat-tab
+            [attr.data-case-tab-id]="viewerTab.tab.id"
+            [label]="viewerTab.tab.label | rpxTranslate"
+            [aria-label]="curIdx === 0 ? viewerTab.tab.label + ', Please use left and right arrow keys to navigate case tabs' : '' | rpxTranslate">
             <ng-template matTabContent>
-              @if (tab.id === 'tasks') {
-                <exui-tasks-ce></exui-tasks-ce>
-              }
-              @if (tab.id === 'roles-and-access') {
-                <exui-roles-and-access-ce></exui-roles-and-access-ce>
-              }
-            </ng-template>
-          </mat-tab>
-        }
-        @for (tab of sortedTabs; track tab; let curIdx = $index) {
-          <mat-tab [attr.data-case-tab-id]="tab.id" [label]="tab.label | rpxTranslate" [aria-label]="curIdx === 0 ? tab.label + ', Please use left and right arrow keys to navigate case tabs' : '' | rpxTranslate">
-            <ng-template matTabContent>
-              <table [class]="tab.id" [attr.aria-label]="'case viewer table' | rpxTranslate">
-                <tbody>
-                  @for (field of tab | ccdTabFields | ccdReadFieldsFilter:false :undefined :true : $safeNavigationMigration(formGroup?.controls['data']); track field) {
-                    <div ccdLabelSubstitutor [caseField]="field" [contextFields]="caseFields" [hidden]="field.hidden">
-                      @switch (!(field | ccdIsCompound)) {
-                        @case (true) {
-                          <tr>
-                            @if (!isFieldToHaveNoLabel(field) && field.label) {
-                              <th [id]="'case-viewer-field-label--' + field.id" scope="row">
-                                <div class="case-viewer-label text-16">
-                                {{field.label | rpxTranslate}}</div>
-                              </th>
+              @switch (viewerTab.contentType) {
+                @case ('tasks') {
+                  <exui-tasks-ce></exui-tasks-ce>
+                }
+                @case ('roles-and-access') {
+                  <exui-roles-and-access-ce></exui-roles-and-access-ce>
+                }
+                @case ('hearings') {
+                  <exui-case-hearings-ce></exui-case-hearings-ce>
+                }
+                @default {
+                  <table [class]="viewerTab.tab.id" [attr.aria-label]="'case viewer table' | rpxTranslate">
+                    <tbody>
+                      @for (field of viewerTab.tab | ccdTabFields | ccdReadFieldsFilter:false :undefined :true : $safeNavigationMigration(formGroup?.controls['data']); track field) {
+                        <div ccdLabelSubstitutor [caseField]="field" [contextFields]="caseFields" [hidden]="field.hidden">
+                          @switch (!(field | ccdIsCompound)) {
+                            @case (true) {
+                              <tr>
+                                @if (!isFieldToHaveNoLabel(field) && field.label) {
+                                  <th [id]="'case-viewer-field-label--' + field.id" scope="row">
+                                    <div class="case-viewer-label text-16">
+                                    {{field.label | rpxTranslate}}</div>
+                                  </th>
+                                }
+                                <td [id]="'case-viewer-field-read--' + field.id" scope="col">
+                                  <span class="text-16">
+                                    <ccd-field-read [topLevelFormGroup]="$safeNavigationMigration(formGroup?.controls['data'])" [caseFields]="caseFields"
+                                      [caseField]="field" [caseReference]="caseDetails.case_id">
+                                    </ccd-field-read>
+                                  </span>
+                                </td>
+                              </tr>
                             }
-                            <td [id]="'case-viewer-field-read--' + field.id" scope="col">
-                              <span class="text-16">
-                                <ccd-field-read [topLevelFormGroup]="$safeNavigationMigration(formGroup?.controls['data'])" [caseFields]="caseFields"
-                                  [caseField]="field" [caseReference]="caseDetails.case_id">
-                                </ccd-field-read>
-                              </span>
-                            </td>
-                          </tr>
-                        }
-                        @case (false) {
-                          <tr class="compound-field">
-                            <td role="rowheader" [attr.aria-label]="(field.label || field.id) | rpxTranslate" [id]="'case-viewer-field-read--' + field.id">
-                              <span class="text-16">
-                                <ccd-field-read [topLevelFormGroup]="formGroup.controls['data']" [caseFields]="caseFields"
-                                  [caseField]="field" [caseReference]="caseDetails.case_id">
-                                </ccd-field-read>
-                              </span>
-                            </td>
-                          </tr>
-                        }
+                            @case (false) {
+                              <tr class="compound-field">
+                                <td role="rowheader" [attr.aria-label]="(field.label || field.id) | rpxTranslate" [id]="'case-viewer-field-read--' + field.id">
+                                  <span class="text-16">
+                                    <ccd-field-read [topLevelFormGroup]="formGroup.controls['data']" [caseFields]="caseFields"
+                                      [caseField]="field" [caseReference]="caseDetails.case_id">
+                                    </ccd-field-read>
+                                  </span>
+                                </td>
+                              </tr>
+                            }
+                          }
+                        </div>
                       }
-                    </div>
-                  }
-                </tbody>
-              </table>
-            </ng-template>
-          </mat-tab>
-        }
-        @for (tab of appendedTabs; track tab) {
-          <mat-tab [attr.data-case-tab-id]="tab.id" [label]="tab.label | rpxTranslate">
-            <ng-template matTabContent>
-              @if (tab.id === 'hearings') {
-                <exui-case-hearings-ce></exui-case-hearings-ce>
+                    </tbody>
+                  </table>
+                }
               }
             </ng-template>
           </mat-tab>
