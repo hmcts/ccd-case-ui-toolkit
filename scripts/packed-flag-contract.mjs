@@ -1,9 +1,10 @@
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
-import { writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { realpathSync, writeFileSync } from 'node:fs';
 
 // This is a scoped contract check; unrelated strict declaration diagnostics remain visible.
-export function checkPackedFlagContract(consumer) {
+export function checkPackedFlagContract(consumerDirectory) {
+  const consumer = realpathSync(consumerDirectory);
   const ts = createRequire(join(consumer, 'package.json'))('typescript');
   const fixture = join(consumer, 'flag-pipe-contract.ts');
   writeFileSync(fixture, `import { AsyncPipe } from '@angular/common';
@@ -38,8 +39,8 @@ void submitType; void submitNotAny;
 `);
   const options = {
     strict: true, skipLibCheck: false, noEmit: true,
-    target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.NodeNext,
-    moduleResolution: ts.ModuleResolutionKind.NodeNext, types: []
+    target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler, types: []
   };
   const program = ts.createProgram([fixture], options);
   const packageSource = program.getSourceFiles().find((source) =>
@@ -72,7 +73,15 @@ void submitType; void submitNotAny;
   const format = (items) => ts.formatDiagnosticsWithColorAndContext(items, {
     getCurrentDirectory: () => consumer, getCanonicalFileName: (file) => file, getNewLine: () => '\n'
   });
-  if (unrelated.length) process.stderr.write(`Unrelated strict diagnostics (${unrelated.length}; not a full strict-build pass):\n${format(unrelated)}`);
+  if (unrelated.length) {
+    const counts = new Map();
+    for (const diagnostic of unrelated) {
+      const file = relative(consumer, diagnostic.file.fileName);
+      counts.set(file, (counts.get(file) ?? 0) + 1);
+    }
+    const summary = [...counts].map(([file, count]) => `  ${file} (${count})`).join('\n');
+    process.stderr.write(`Strict declaration diagnostics outside the packed contracts (${unrelated.length}):\n${summary}\n`);
+  }
   if (usesCompat) throw new Error('Packed case-edit submit must use the rxjs Observable type, not rxjs-compat');
   if (targeted.length) throw new Error(`Packed flag and case-edit contracts failed:\n${format(targeted)}`);
   process.stdout.write('Packed flag and case-edit contracts passed; unrelated strict diagnostics are reported separately.\n');
