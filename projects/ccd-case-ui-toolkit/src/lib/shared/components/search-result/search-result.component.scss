@@ -23,7 +23,7 @@ table {
   }
 }
 
-.notification {
+.notification:not(:empty) {
   display: block;
   text-align: center;
   padding: 30px 0px 30px 0px;

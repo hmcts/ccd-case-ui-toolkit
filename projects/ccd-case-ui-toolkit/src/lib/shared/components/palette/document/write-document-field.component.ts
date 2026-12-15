@@ -149,10 +149,8 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
   }
 
   public fileValidationsOnTab(): void {
-    if (this.isAMandatoryComponent()) {
-      if (this.validateFormUploadedDocument()) {
-        this.displayFileUploadMessages(WriteDocumentFieldComponent.UPLOAD_ERROR_FILE_REQUIRED);
-      }
+    if (!this.isUploadingFile() && this.isAMandatoryComponent() && this.validateFormUploadedDocument()) {
+      this.displayFileUploadMessages(WriteDocumentFieldComponent.UPLOAD_ERROR_FILE_REQUIRED);
     }
   }
 

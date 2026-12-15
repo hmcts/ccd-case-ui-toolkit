@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, signal, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { AbstractAppConfig } from '../../../app.config';
 import { PlaceholderService } from '../../directives';
@@ -16,12 +16,14 @@ import { ActivityService, BrowserService, SearchResultViewItemComparatorFactory,
   styleUrls: ['./search-result.component.scss'],
   standalone: false
 })
-export class SearchResultComponent implements OnChanges, OnInit {
+export class SearchResultComponent implements AfterViewInit, OnChanges, OnDestroy, OnInit {
   public static readonly PARAM_JURISDICTION = 'jurisdiction';
   public static readonly PARAM_CASE_TYPE = 'case-type';
   public static readonly PARAM_CASE_STATE = 'case-state';
 
   private readonly PAGINATION_MAX_ITEM_RESULT = 10000;
+  private statusReadyTimeout: ReturnType<typeof setTimeout>;
+  protected readonly statusReady = signal(false);
 
   public ICON = DisplayMode.ICON;
 
@@ -148,6 +150,20 @@ export class SearchResultComponent implements OnChanges, OnInit {
     if (changes.page) {
       this.selected.page = (changes.page).currentValue;
     }
+  }
+
+  public ngAfterViewInit(): void {
+    if (this.hasResults() || this.hasDrafts()) {
+      this.statusReady.set(true);
+      return;
+    }
+
+    // Give assistive technology time to register the empty live region on first render.
+    this.statusReadyTimeout = setTimeout(() => this.statusReady.set(true), 100);
+  }
+
+  public ngOnDestroy(): void {
+    clearTimeout(this.statusReadyTimeout);
   }
 
   public get resultTotal(): number {

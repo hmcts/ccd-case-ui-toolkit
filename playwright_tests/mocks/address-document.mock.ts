@@ -33,5 +33,12 @@ export const addressDocumentFields = {
       document_binary_url: 'https://document.example/documents/initial/binary',
       document_filename: 'initial.pdf'
     }
+  }),
+  mandatoryDocument: Object.assign(new CaseField(), {
+    id: 'supporting-document',
+    label: 'Supporting document',
+    display_context: 'MANDATORY',
+    field_type: { id: 'Document', type: 'Document', regular_expression: 'pdf' },
+    value: null
   })
 };

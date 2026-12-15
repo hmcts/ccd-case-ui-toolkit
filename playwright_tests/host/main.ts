@@ -235,7 +235,7 @@ const documentManagementService: Pick<DocumentManagementService, 'parseCaseInfo'
       <div data-testid="address-document-fields"><h2>Address and document lifecycle</h2>
       <section data-testid="address-uk-control"><ccd-field-write [caseField]="addressDocument.uk" [formGroup]="addressDocumentForm" /></section>
       <section data-testid="address-global-control"><ccd-field-write [caseField]="addressDocument.global" [formGroup]="addressDocumentForm" /></section>
-      <section data-testid="document-control"><ccd-field-write [caseField]="addressDocument.document" [formGroup]="addressDocumentForm" /></section>
+      <section data-testid="document-control"><ccd-field-write [caseField]="uploadDocument" [formGroup]="addressDocumentForm" /></section>
       <output data-testid="address-document-values">{{ addressDocumentForm.value | json }}</output></div>
 
       <div data-testid="structured-fields"><h2>Structured field controls</h2>
@@ -363,6 +363,9 @@ class ToolkitTestHost {
   readonly identityForm = new FormGroup({});
   caseNotifierState = 'No case selected';
   readonly addressDocument = addressDocumentFields;
+  readonly uploadDocument = new URLSearchParams(window.location.search).has('mandatory-document')
+    ? this.addressDocument.mandatoryDocument : this.addressDocument.document;
+
   readonly componentLauncher = Object.assign(new CaseField(), { id: 'launcher', label: 'Case file', display_context: 'OPTIONAL', display_context_parameter: '#ARGUMENT(CaseFileView,READONLY)', field_type: { id: 'ComponentLauncher', type: 'ComponentLauncher' }, value: null, acls: [] });
   readonly unsupported = Object.assign(new CaseField(), { id: 'unsupported', label: 'Unsupported', display_context: 'READONLY', field_type: { id: 'Unsupported', type: 'Unsupported' }, value: null });
   readonly unknownLauncher = Object.assign(new CaseField(), { id: 'unknown-launcher', label: 'Unknown launcher', display_context: 'READONLY', display_context_parameter: '#ARGUMENT(NotARegisteredLauncher,READONLY)', field_type: { id: 'ComponentLauncher', type: 'ComponentLauncher' }, value: null });

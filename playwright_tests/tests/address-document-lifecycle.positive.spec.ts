@@ -78,6 +78,26 @@ test.describe('Address and document lifecycle', () => {
     await expect(status).toBeEmpty();
   });
 
+  test('keeps upload progress visible when tabbing from a mandatory document field', async ({ page }) => {
+    await page.goto('/?mandatory-document');
+    const document = page.getByTestId('document-control');
+    const upload = document.locator('#supporting-document');
+    const status = document.getByRole('status');
+    const alert = document.getByRole('alert', { includeHidden: true });
+
+    await upload.press('Tab');
+    await expect(alert).toHaveText('File required');
+
+    await upload.setInputFiles({ name: 'pending.pdf', mimeType: 'application/pdf', buffer: Buffer.from('pdf') });
+    await expect(status).toHaveText('Uploading...');
+    await upload.press('Tab');
+
+    await expect(document.getByRole('button', { name: 'Cancel upload' })).toBeFocused();
+    await expect(status).toBeVisible();
+    await expect(status).toHaveText('Uploading...');
+    await expect(alert).toBeHidden();
+  });
+
   test('binds the secure document hash with its URLs and filename', async ({ page }) => {
     await page.goto('/?secure-document');
     await page.getByTestId('document-control').locator('#supporting-document').setInputFiles({ name: 'secure.pdf', mimeType: 'application/pdf', buffer: Buffer.from('pdf') });

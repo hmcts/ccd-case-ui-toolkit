@@ -1,5 +1,5 @@
 import { Component, DebugElement, Input, NO_ERRORS_SCHEMA, SimpleChange } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -244,6 +244,25 @@ describe('SearchResultComponent', () => {
       expect(pagination.nativeElement.textContent.trim()).toBe('Showing 1 to 4 of 4 results');
     });
 
+    it('updates the same status when a subsequent search returns zero results', () => {
+      const status = de.query(By.css('output.notification')).nativeElement;
+      expect(status.textContent).toBe('');
+
+      fixture.componentRef.setInput('resultView', { ...RESULT_VIEW, results: [] });
+      fixture.componentRef.setInput('paginationMetadata', { totalResultsCount: 0, totalPagesCount: 0 });
+      fixture.detectChanges();
+
+      expect(de.query(By.css('output.notification')).nativeElement).toBe(status);
+      expect(status.textContent).toBe('No cases found. Try using different filters.');
+
+      fixture.componentRef.setInput('resultView', RESULT_VIEW);
+      fixture.componentRef.setInput('paginationMetadata', PAGINATION_METADATA);
+      fixture.detectChanges();
+
+      expect(de.query(By.css('output.notification')).nativeElement).toBe(status);
+      expect(status.textContent).toBe('');
+    });
+
     it('should render a table <thead> and <tbody>', () => {
       const table = de.query(By.css('div>table'));
       expect(table.nativeElement.tagName).toBe('TABLE');
@@ -381,11 +400,6 @@ describe('SearchResultComponent', () => {
 
       const headRow = de.query(By.css('div>table>thead>tr th:nth-child(5)'));
       expect(headRow).toBeNull();
-    });
-
-    it('should not display error message when results present', () => {
-      const error = de.query(By.css('output.notification'));
-      expect(error).toBeFalsy();
     });
 
     it('should emit correct page if go to page triggered', () => {
@@ -872,13 +886,19 @@ describe('SearchResultComponent', () => {
       component.ngOnChanges({ resultView: new SimpleChange(null, RESULT_VIEW, true) });
 
       de = fixture.debugElement;
-      fixture.detectChanges();
     }));
 
-    it('should display error message when no results', () => {
-      const error = de.query(By.css('output.notification'));
-      expect(error).toBeTruthy();
-    });
+    it('mounts an empty status before announcing zero results on the first search', fakeAsync(() => {
+      fixture.detectChanges();
+      const status = de.query(By.css('output.notification')).nativeElement;
+      expect(status.textContent).toBe('');
+
+      flush();
+      fixture.detectChanges();
+
+      expect(de.query(By.css('output.notification')).nativeElement).toBe(status);
+      expect(status.textContent).toBe('No cases found. Try using different filters.');
+    }));
 
     it('should not display table when no results', () => {
       component.paginationMetadata = {
