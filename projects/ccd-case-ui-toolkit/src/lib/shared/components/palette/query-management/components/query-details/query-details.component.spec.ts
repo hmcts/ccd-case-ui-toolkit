@@ -267,6 +267,21 @@ describe('QueryDetailsComponent', () => {
     expect(responseTable.nativeElement.textContent.replace(/\s+/g, ' ')).toContain('Name 1 - HMCTS');
   });
 
+  it('should show the professional submitter in the response to a staff-raised query', () => {
+    spyOn(component, 'isInternalUser').and.returnValue(false);
+    spyOn(component, 'isJudiciaryUser').and.returnValue(false);
+    component.query.isHmctsStaff = 'Yes';
+    const reply = component.query.children[0];
+    reply.isHmctsStaff = 'No';
+    reply.name = 'Professional User';
+    fixture.detectChanges();
+
+    const responseTable = fixture.debugElement.query(By.css('[aria-describedby="Response of the query"]'));
+    const authorRow = responseTable.queryAll(By.css('tbody tr'))[1].nativeElement;
+    expect(authorRow.querySelector('th').textContent.trim()).toBe('Submitted by');
+    expect(authorRow.querySelector('td').textContent.trim()).toBe('Professional User');
+  });
+
   it('should hide the caseworker name from professional users', () => {
     spyOn(component, 'isInternalUser').and.returnValue(false);
     spyOn(component, 'isJudiciaryUser').and.returnValue(false);
