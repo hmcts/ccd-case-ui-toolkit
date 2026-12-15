@@ -1,5 +1,9 @@
 ## RELEASE NOTES
 
+### Version 7.4.30
+**EXUI-5512** Clicking "English" or "Cymraeg" on Upload Additional Document
+**EXUI-5537** Placeholder labels go blank after switching language mid-event 
+
 ### Version 7.4.29
 **EXUI-5613** SRT Changes
 
