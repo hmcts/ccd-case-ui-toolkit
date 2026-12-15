@@ -16,7 +16,7 @@ export class CaseEditGenericErrorsComponent {
 
   public getCharacterLimitError(message: string): RegExpMatchArray | null {
     return typeof message === 'string'
-      ? message.match(/^In ‘([^\r\n]+)’, you have entered more than the maximum number of characters \((\d+)\)$/)
+      ? /^In ‘([^\r\n]+)’, you have entered more than the maximum number of characters \((\d+)\)$/.exec(message)
       : null;
   }
 
