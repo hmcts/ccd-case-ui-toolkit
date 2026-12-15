@@ -36,10 +36,11 @@ const submitType: IsEqual<SubmitResult, Observable<object>> = true;
 const submitNotAny: IsAny<SubmitResult> = false;
 void submitType; void submitNotAny;
 `);
+  // Match the bundled Angular consumer while retaining strict declaration checks.
   const options = {
     strict: true, skipLibCheck: false, noEmit: true,
-    target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.NodeNext,
-    moduleResolution: ts.ModuleResolutionKind.NodeNext, types: []
+    target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.Preserve,
+    moduleResolution: ts.ModuleResolutionKind.Bundler, types: []
   };
   const program = ts.createProgram([fixture], options);
   const packageSource = program.getSourceFiles().find((source) =>
