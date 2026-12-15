@@ -75,6 +75,7 @@
     "@ngrx/store": "^22.0.1",
     "@ngrx/store-devtools": "^22.0.1",
     "@ngxmc/datetime-picker": "20.1.0",
+    "dompurify": "^3.4.17",
     "file-saver": "^2.0.5",
     "govuk-frontend": "5.13.0",
     "katex": "^0.18.2",
