@@ -1,6 +1,6 @@
 {
   "name": "@hmcts/ccd-case-ui-toolkit",
-  "version": "7.4.29-documents-count-accessibility-2",
+  "version": "7.4.31-documents-count-accessibility",
   "engines": {
     "node": ">=24.22.2"
   },
@@ -40,7 +40,8 @@
     "docs": "compodoc -p tsconfig.json -d docs --disableCoverage --disablePrivate --disableProtected --disableInternal --disableLifeCycleHooks",
     "explorer": "source-map-explorer ./dist/index.umd.js",
     "gh-pages": "rimraf docs && npm run docs && gh-pages -d docs",
-    "lint": "ng lint ccd-case-ui-toolkit",
+    "lint": "yarn lint:debugger && ng lint ccd-case-ui-toolkit",
+    "lint:debugger": "eslint --no-config-lookup --no-inline-config --ext .ts --parser @typescript-eslint/parser --rule 'no-debugger:error' \"src/**/*.ts\" \"projects/ccd-case-ui-toolkit/src/**/*.ts\"",
     "ngcompile": "node_modules/.bin/ngc -p tsconfig-aot.json",
     "postversion": "git push && git push --tags",
     "prebuild": "rimraf dist tmp",
@@ -110,7 +111,7 @@
     "@compodoc/compodoc": "1.1.32",
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.0",
-    "@playwright/test": "1.63.0",
+    "@playwright/test": "1.66.0",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/jasmine": "~5.1.0",
     "@types/node": "^20.19.0",
