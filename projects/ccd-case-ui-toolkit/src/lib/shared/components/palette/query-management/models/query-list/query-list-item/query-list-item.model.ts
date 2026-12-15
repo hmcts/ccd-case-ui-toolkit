@@ -182,7 +182,7 @@ export class QueryListItem implements CaseMessage {
       return QueryItemResponseStatus.CLOSED;
     }
 
-    const lastChild = this.children?.[this.children.length - 1];
+    const lastChild = this.children?.at(-1);
     const lastMessageType = lastChild?.messageType;
 
     if (lastChild && (lastMessageType === QueryCreateContext.RESPOND || this.isResponseToStaffQuery(lastChild))) {
