@@ -11,4 +11,16 @@ import { HttpError } from '../../../domain';
 })
 export class CaseEditGenericErrorsComponent {
   @Input() public error: HttpError;
+
+  public readonly characterLimitPhrase = 'In ‘%FIELD%’, you have entered more than the maximum number of characters (%LIMIT%)';
+
+  public getCharacterLimitError(message: string): RegExpMatchArray | null {
+    return typeof message === 'string'
+      ? /^In ‘([^\r\n]+)’, you have entered more than the maximum number of characters \((\d+)\)$/.exec(message)
+      : null;
+  }
+
+  public formatCharacterLimitError(phrase: string, match: RegExpMatchArray): string {
+    return phrase.replace(/%FIELD%|%LIMIT%/g, (placeholder) => placeholder === '%FIELD%' ? match[1] : match[2]);
+  }
 }
