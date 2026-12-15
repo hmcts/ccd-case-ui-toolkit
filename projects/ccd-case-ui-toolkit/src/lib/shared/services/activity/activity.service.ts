@@ -1,8 +1,6 @@
 import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-
+import { BehaviorSubject, Observable } from 'rxjs';
 import { AbstractAppConfig } from '../../../app.config';
 import { Activity } from '../../domain/activity/activity.model';
 import { HttpError } from '../../domain/http/http-error.model';
@@ -10,13 +8,11 @@ import { HttpErrorService, HttpService, OptionsType } from '../http';
 import { StructuredLoggerService } from '../logging';
 import { SessionStorageService } from '../session';
 import { CurrentUserService } from '../session/current-user.service';
+import { MODES } from './utils';
 
 // @dynamic
 @Injectable()
 export class ActivityService {
-  public static get ACTIVITY_VIEW() { return 'view'; }
-  public static get ACTIVITY_EDIT() { return 'edit'; }
-
   private readonly logger = new StructuredLoggerService();
 
   constructor(
@@ -26,11 +22,38 @@ export class ActivityService {
   ) {}
 
   public get isEnabled(): boolean {
-    return this.activityUrl() && this.userAuthorised;
+    return this.mode !== MODES.off && this.activityUrl && this.userAuthorised;
   }
+
+  public static readonly MODES = MODES;
   public static readonly DUMMY_CASE_REFERENCE = '0';
+  public static get ACTIVITY_VIEW() { return 'view'; }
+  public static get ACTIVITY_EDIT() { return 'edit'; }
+
+  public readonly modeSubject: BehaviorSubject<MODES> = new BehaviorSubject<MODES>(MODES.off);
 
   private userAuthorised: boolean = undefined;
+  private pMode: MODES = MODES.off;
+  public get mode(): MODES {
+    return this.pMode;
+  }
+  public set mode(value: MODES) {
+    if (!!value && this.pMode !== value) {
+      this.pMode = value;
+      this.modeSubject.next(value);
+      if (this.pMode !== MODES.off) {
+        this.verifyUserIsAuthorized();
+      }
+    }
+  }
+  private pActivityUrl: string;
+  private pActivityUrlSet = false;
+  private get activityUrl(): string {
+    if (!this.pActivityUrlSet) {
+      this.setupActivityUrl();
+    }
+    return this.pActivityUrl;
+  }
 
   private static handleHttpError(response: HttpErrorResponse): HttpError {
     const error: HttpError = HttpErrorService.convertToHttpError(response);
@@ -56,12 +79,8 @@ export class ActivityService {
   public getActivities(...caseId: string[]): Observable<Activity[]> {
     try {
       const options = this.getOptions();
-      const url = `${this.activityUrl()}/cases/${caseId.join(',')}/activity`;
-      return this.http
-        .get(url, options, false, ActivityService.handleHttpError)
-        .pipe(
-          map(response => response)
-        );
+      const url = `${this.activityUrl}/cases/${caseId.join(',')}/activity`;
+      return this.http.get(url, options, false, ActivityService.handleHttpError);
     } catch (error) {
       this.logUserMayNotBeAuthenticated(error);
     }
@@ -70,31 +89,32 @@ export class ActivityService {
   public postActivity(caseId: string, activity: string): Observable<Activity[]> {
     try {
       const options = this.getOptions();
-      const url = `${this.activityUrl()}/cases/${caseId}/activity`;
+      const url = `${this.activityUrl}/cases/${caseId}/activity`;
       const body = { activity };
-      return this.http
-        .post(url, body, options, false)
-        .pipe(
-          map(response => response)
-        );
+      return this.http.post(url, body, options, false);
     } catch (error) {
       this.logUserMayNotBeAuthenticated(error);
     }
   }
 
   public verifyUserIsAuthorized(): void {
-    if (CurrentUserService.readUserInfo(this.sessionStorageService) && this.activityUrl() && this.userAuthorised === undefined) {
-      this.getActivities(ActivityService.DUMMY_CASE_REFERENCE).subscribe(
-        () => this.userAuthorised = true,
-        error => {
-          this.userAuthorised = !new Set([401, 403]).has(error.status);
-        }
-      );
+    if (CurrentUserService.readUserInfo(this.sessionStorageService) && this.activityUrl && this.userAuthorised === undefined) {
+      if (this.mode === MODES.polling) {
+        this.getActivities(ActivityService.DUMMY_CASE_REFERENCE).subscribe(
+          () => this.userAuthorised = true,
+          error => {
+            this.userAuthorised = !new Set([401, 403]).has(error.status);
+          }
+        );
+      } else if (this.mode !== MODES.off) {
+        this.userAuthorised = true;
+      }
     }
   }
 
-  private activityUrl(): string {
-    return this.appConfig.getActivityUrl();
+  private setupActivityUrl(): void {
+    this.pActivityUrl = this.appConfig.getActivityUrl();
+    this.pActivityUrlSet = true;
   }
 
   private logUserMayNotBeAuthenticated(error: unknown): void {

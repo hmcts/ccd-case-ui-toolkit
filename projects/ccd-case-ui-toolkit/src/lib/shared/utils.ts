@@ -1,7 +1,9 @@
 import { SessionStorageService } from './services';
 import { CurrentUserService } from './services/session/current-user.service';
-import { RoleCategory, AMRoleSuffix, RoleKeyword } from './domain'; 
+import { RoleCategory, AMRoleSuffix, RoleKeyword, UserInfo } from './domain';
 export const PUI_CASE_MANAGER = 'pui-case-manager';
+export const JUDGE = 'judge';
+export const SOLICITOR = 'solicitor';
 
 
 export function isInternalUser(sessionStorageService: SessionStorageService): boolean {
@@ -26,7 +28,7 @@ function roleHasKeyword(keyword: string, roleWords: string[]): boolean {
 
 export function isWorkAllocationUser(sessionStorageService: SessionStorageService): boolean {
   const userDetails = CurrentUserService.readUserInfo(sessionStorageService);
-  
+
   return userDetails?.roles
       && !userDetails.roles.includes(PUI_CASE_MANAGER)
       &&
@@ -37,7 +39,7 @@ export function isWorkAllocationUser(sessionStorageService: SessionStorageServic
         || userDetails.roles.includes('caseworker-privatelaw'));
 }
 
-// fallback purely if roleCategories is not available in 
+// fallback purely if roleCategories is not available in
 export function getMappedRoleCategories(roles: string[] = []): RoleCategory[] {
 
     const roleKeywords: string[] = roles.join().split('-').join().split(',');
@@ -98,4 +100,9 @@ export function getAMRoleName(accessType: string, aMRole: RoleCategory): string 
   }
 
   return roleName;
+}
+
+export function isSolicitorUser(sessionStorageService: SessionStorageService): boolean {
+  const userDetails = CurrentUserService.readUserInfo(sessionStorageService) as UserInfo & { roleCategory?: string };
+  return userDetails?.roleCategory === SOLICITOR || !!userDetails?.roleCategories?.includes(RoleCategory.PROFESSIONAL);
 }

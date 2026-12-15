@@ -1,6 +1,6 @@
 import { RoleCategory } from './domain';
 import { safeJsonParse } from './json-utils';
-import { getAMRoleName, getMappedRoleCategories, isInternalUser, isWorkAllocationUser } from './utils';
+import { getAMRoleName, getMappedRoleCategories, isInternalUser, isSolicitorUser, isWorkAllocationUser } from './utils';
 import { SessionStorageService } from './services';
 
 describe('safeJsonParse', () => {
@@ -208,4 +208,29 @@ describe('getAMRoleName', () => {
       const response = getAMRoleName('dummy', RoleCategory.ENFORCEMENT);
       expect(response).toEqual('dummy-access-enforcement');
   });
+});
+
+describe('isSolicitorUser', () => {
+    const storage = {} as SessionStorageService;
+
+    it('recognises the legacy solicitor role category', () => {
+        storage.getItem = jasmine.createSpy('getItem').and.returnValue('{"roleCategory":"solicitor"}');
+        expect(isSolicitorUser(storage)).toBe(true);
+    });
+
+    it('recognises the professional role category in current user info', () => {
+        storage.getItem = jasmine.createSpy('getItem').and.returnValue('{"roleCategories":["PROFESSIONAL"]}');
+        expect(isSolicitorUser(storage)).toBe(true);
+    });
+
+    it('does not classify an internal user as a solicitor', () => {
+        storage.getItem = jasmine.createSpy('getItem').and.returnValue('{"roleCategories":["ADMIN"]}');
+        expect(isSolicitorUser(storage)).toBe(false);
+    });
+
+    it('handles an absent or malformed user session', () => {
+        storage.getItem = jasmine.createSpy('getItem').and.returnValues(null, '{invalid');
+        expect(isSolicitorUser(storage)).toBe(false);
+        expect(isSolicitorUser(storage)).toBe(false);
+    });
 });
