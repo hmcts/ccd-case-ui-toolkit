@@ -46,7 +46,7 @@ function smoke() {
       writeFileSync(join(consumer, '.yarnrc.yml'), 'nodeLinker: node-modules\nenableScripts: false\nenableImmutableInstalls: false\n');
       process.stdout.write(run(process.execPath, [join(root, '.yarn/releases/yarn-4.5.0.cjs'), 'install'], consumer));
     }
-    checkPackedFlagContract(consumer);
+    checkPackedFlagContract(consumer, evidence);
     process.stdout.write(run('npx', ['ng', 'build'], consumer));
     process.stdout.write(run('npx', ['playwright', 'test'], consumer));
   } finally {

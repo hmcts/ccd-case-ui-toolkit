@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { realpathSync, writeFileSync } from 'node:fs';
 
 // This is a scoped contract check; unrelated strict declaration diagnostics remain visible.
-export function checkPackedFlagContract(consumerDirectory) {
+export function checkPackedFlagContract(consumerDirectory, evidence) {
   const consumer = realpathSync(consumerDirectory);
   const ts = createRequire(join(consumer, 'package.json'))('typescript');
   const fixture = join(consumer, 'flag-pipe-contract.ts');
@@ -70,10 +70,11 @@ void submitType; void submitNotAny;
     (diagnostic.file === packageSource && [flag, ...imports].some((node) => diagnostic.start >= node.getStart() && diagnostic.start < node.getEnd()))
   ));
   const unrelated = diagnostics.filter((diagnostic) => !targeted.includes(diagnostic));
-  const format = (items) => ts.formatDiagnosticsWithColorAndContext(items, {
+  const diagnosticHost = {
     getCurrentDirectory: () => consumer, getCanonicalFileName: (file) => file, getNewLine: () => '\n'
-  });
+  };
   if (unrelated.length) {
+    writeFileSync(join(evidence, 'declaration-diagnostics.txt'), ts.formatDiagnostics(unrelated, diagnosticHost));
     const counts = new Map();
     for (const diagnostic of unrelated) {
       const file = relative(consumer, diagnostic.file.fileName);
@@ -83,6 +84,6 @@ void submitType; void submitNotAny;
     process.stderr.write(`Strict declaration diagnostics outside the packed contracts (${unrelated.length}):\n${summary}\n`);
   }
   if (usesCompat) throw new Error('Packed case-edit submit must use the rxjs Observable type, not rxjs-compat');
-  if (targeted.length) throw new Error(`Packed flag and case-edit contracts failed:\n${format(targeted)}`);
+  if (targeted.length) throw new Error(`Packed flag and case-edit contracts failed:\n${ts.formatDiagnosticsWithColorAndContext(targeted, diagnosticHost)}`);
   process.stdout.write('Packed flag and case-edit contracts passed; unrelated strict diagnostics are reported separately.\n');
 }
