@@ -43,11 +43,10 @@
               <div [ngClass]="{'govuk-!-font-weight-bold': isActivePvpFlag(flagDetail)}">
                 {{flagDetail | flagFieldDisplay:'flagComment'}}
               </div>
-              @if (!caseFlagsExternalUser &&
-                (flagDetail.status === caseFlagStatus.NOT_APPROVED || flagDetail.status === caseFlagStatus.INACTIVE) &&
+              @if ((flagDetail.status === caseFlagStatus.NOT_APPROVED || flagDetail.status === caseFlagStatus.INACTIVE) &&
                 flagDetail.flagUpdateComment) {
                 <div>
-                  <span class="govuk-!-font-weight-bold">Update Reason: {{flagDetail.flagUpdateComment}}</span>
+                  <span class="govuk-!-font-weight-bold">{{'Update Reason' | rpxTranslate}}: {{flagDetail | flagFieldDisplay:'flagUpdateComment'}}</span>
                 </div>
               }
             </td>
