@@ -13,8 +13,13 @@
     <h3 class="heading-h3 error-summary-heading" id="edit-case-event_error-summary-heading">
       {{ 'The event could not be created' | rpxTranslate }}
     </h3>
-    <p>{{ error.message | rpxTranslate }}</p>
+    <p><ng-container *ngTemplateOutlet="errorMessage; context: { $implicit: error.message }"></ng-container></p>
     <ul *ngIf="error.details?.field_errors" class="error-summary-list">
-      <li *ngFor="let fieldError of error.details.field_errors" class="ccd-error-summary-li">{{ fieldError.message | rpxTranslate }}</li>
+      <li *ngFor="let fieldError of error.details.field_errors" class="ccd-error-summary-li"><ng-container *ngTemplateOutlet="errorMessage; context: { $implicit: fieldError.message }"></ng-container></li>
     </ul>
   </div>
+
+<ng-template #errorMessage let-message>
+  <ng-container *ngIf="getCharacterLimitError(message) as match; else rawError">{{ formatCharacterLimitError((characterLimitPhrase | rpxTranslate), match) }}</ng-container>
+  <ng-template #rawError>{{ message }}</ng-template>
+</ng-template>
