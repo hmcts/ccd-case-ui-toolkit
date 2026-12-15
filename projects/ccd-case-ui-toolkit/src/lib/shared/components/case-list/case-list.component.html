@@ -6,7 +6,7 @@
         <div class="govuk-checkboxes__item">
           <input class="govuk-checkboxes__input" id="select-all" name="select-all" type="checkbox" (change)="selectAll()"
                  [checked]="allOnPageSelected()" [disabled]="!canAnyBeShared()" />
-          <!-- This label element is used to hide the standard checkbox with a govuk-styled one -->
+          <!-- The GOV.UK label pseudo-elements provide the visible checkbox; only its text is visually hidden. -->
           <label class="govuk-label govuk-checkboxes__label" for="select-all">
             <span class="govuk-visually-hidden">{{'Select all cases' | rpxTranslate}}</span>
           </label>
@@ -24,7 +24,7 @@
             @let checkboxId = caseId && caseId !== 'all' ? 'select-' + caseId : 'case-row-select-' + i;
             <input class="govuk-checkboxes__input" [id]="checkboxId" [name]="checkboxId"
                   type="checkbox" (change)="changeSelection(c)" [checked]="isSelected(c)" [disabled]="!canBeShared(c)" (keyup)="onKeyUp($event, c)" />
-            <!-- This label element is used to hide the standard checkbox with a govuk-styled one -->
+            <!-- The GOV.UK label pseudo-elements provide the visible checkbox; only its text is visually hidden. -->
             <label class="govuk-label govuk-checkboxes__label" [attr.for]="checkboxId">
               <span class="govuk-visually-hidden">{{'Select case' | rpxTranslate}} {{caseId || i + 1}}</span>
             </label>
