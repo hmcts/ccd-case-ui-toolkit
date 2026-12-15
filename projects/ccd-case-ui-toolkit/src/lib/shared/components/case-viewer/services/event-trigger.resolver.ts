@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Resolve, Router } from '@angular/router';
-import { throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { forkJoin, throwError } from 'rxjs';
+import { catchError, map, tap } from 'rxjs/operators';
 import { CaseEventTrigger } from '../../../domain/case-view/case-event-trigger.model';
-import { Profile } from '../../../domain/profile/profile.model';
 import { AlertService } from '../../../services/alert/alert.service';
 import { ProfileNotifier } from '../../../services/profile/profile.notifier';
 import { ProfileService } from '../../../services/profile/profile.service';
@@ -18,9 +17,8 @@ export class EventTriggerResolver implements Resolve<CaseEventTrigger> {
   public static readonly PARAM_CASE_ID = 'cid';
   public static readonly PARAM_EVENT_ID = 'eid';
   public static readonly IGNORE_WARNING = 'ignoreWarning';
-  private static readonly IGNORE_WARNING_VALUES = [ 'true', 'false' ];
+  private static readonly IGNORE_WARNING_VALUES = new Set([ 'true', 'false' ]);
   private cachedEventTrigger: CaseEventTrigger;
-  private cachedProfile: Profile;
   constructor(
     private readonly casesService: CasesService,
     private readonly alertService: AlertService,
@@ -93,23 +91,18 @@ export class EventTriggerResolver implements Resolve<CaseEventTrigger> {
     const caseType = route.parent.paramMap.get('caseType');
     const eventTriggerId = route.paramMap.get(EventTriggerResolver.PARAM_EVENT_ID);
     let ignoreWarning = route.queryParamMap.get(EventTriggerResolver.IGNORE_WARNING);
-    if (-1 === EventTriggerResolver.IGNORE_WARNING_VALUES.indexOf(ignoreWarning)) {
+    if (!EventTriggerResolver.IGNORE_WARNING_VALUES.has(ignoreWarning)) {
       ignoreWarning = 'false';
     }
 
-    if (this.cachedProfile) {
-      this.profileNotifier.announceProfile(this.cachedProfile);
-    } else {
-      this.profileService.get().subscribe(profile => {
-        this.cachedProfile = profile;
-        this.profileNotifier.announceProfile(profile);
-      });
-    }
+    const profile$ = this.profileService.get().pipe(
+      tap(profile => this.profileNotifier.announceProfile(profile))
+    );
+    const eventTrigger$ = this.casesService.getEventTrigger(caseTypeId, eventTriggerId, cid, ignoreWarning);
 
-    return this.casesService
-      .getEventTrigger(caseTypeId, eventTriggerId, cid, ignoreWarning)
+    return forkJoin([profile$, eventTrigger$])
       .pipe(
-        map((eventTrigger) => this.cachedEventTrigger = eventTrigger),
+        map(([, eventTrigger]) => this.cachedEventTrigger = eventTrigger),
         catchError((error) => {
           error.details = { eventId: eventTriggerId, ...error.details };
           this.alertService.setPreserveAlerts(true);

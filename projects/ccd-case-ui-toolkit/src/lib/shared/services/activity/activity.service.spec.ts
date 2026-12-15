@@ -1,7 +1,7 @@
 import { Observable, of, throwError } from 'rxjs';
 import { AbstractAppConfig } from '../../../app.config';
 import { HttpService } from '../http';
-import { SessionStorageService } from '../session';
+import { CurrentUserService, SessionStorageService } from '../session';
 import { ActivityService } from './activity.service';
 import { MODES } from './utils';
 
@@ -149,4 +149,62 @@ describe('ActivityService', () => {
     expect(activityService.isEnabled).toBeTruthy();
   });
 
+});
+
+// Cover the interaction between activity modes and the current user session.
+describe('ActivityService current user session', () => {
+  let storage: any;
+  let http: any;
+  let service: ActivityService;
+
+  beforeEach(() => {
+    CurrentUserService.resetUserDetails();
+    storage = jasmine.createSpyObj('storage', ['getItem', 'setItem']);
+    storage.getItem.and.returnValue(JSON.stringify({ id: 'user-1' }));
+    http = jasmine.createSpyObj('http', ['get', 'post']);
+    http.get.and.returnValue(of([]));
+    const config = jasmine.createSpyObj('config', ['getActivityUrl']);
+    config.getActivityUrl.and.returnValue('/activity');
+    service = new ActivityService(http, config, storage);
+  });
+
+  afterEach(() => CurrentUserService.resetUserDetails());
+
+  for (const mode of [MODES.polling, MODES.socket, MODES.socketLongPoll]) {
+    it(`does not enable ${mode} without a valid user session`, () => {
+      storage.getItem.and.returnValue(null);
+      service.mode = mode;
+      expect(service.isEnabled).toBeFalsy();
+      expect(http.get).not.toHaveBeenCalled();
+    });
+  }
+
+  for (const mode of [MODES.socket, MODES.socketLongPoll]) {
+    it(`enables ${mode} without making a polling authorization request`, () => {
+      service.mode = mode;
+      expect(service.isEnabled).toBeTruthy();
+      expect(http.get).not.toHaveBeenCalled();
+    });
+  }
+
+  it('can verify polling authorization after the user session becomes available', () => {
+    storage.getItem.and.returnValue(null);
+    service.mode = MODES.polling;
+    storage.getItem.and.returnValue(JSON.stringify({ id: 'user-1' }));
+    service.verifyUserIsAuthorized();
+    expect(service.isEnabled).toBeTruthy();
+    expect(http.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the in-memory token for the current user', () => {
+    CurrentUserService.writeUserInfo(storage, { id: 'user-1', token: 'Bearer current', forename: 'Test', surname: 'User', email: 'test@example.com', active: true, roles: [] });
+    expect(service.getOptions().headers.get('Authorization')).toBe('Bearer current');
+    expect(service.getOptions().withCredentials).toBe(true);
+  });
+
+  it('does not reuse a token stored in the legacy session record', () => {
+    storage.getItem.and.returnValue(JSON.stringify({ id: 'user-1', token: 'Bearer stale' }));
+    expect(service.getOptions().headers.has('Authorization')).toBe(false);
+    expect(service.getOptions().withCredentials).toBe(true);
+  });
 });

@@ -1,5 +1,203 @@
 ## RELEASE NOTES
 
+### Version 7.4.30
+**EXUI-5512** Clicking "English" or "Cymraeg" on Upload Additional Document
+**EXUI-5537** Placeholder labels go blank after switching language mid-event 
+
+### Version 7.4.29
+**EXUI-5613** SRT Changes
+
+### Version 7.4.28
+**EXUI-5446** Missing Welsh Translations previously present in AAT
+
+### Version 7.4.27
+**EXUI-5543** Update packages
+
+### Version 7.4.26
+**EXUI-4953** Exceljs/uuid upgrade
+
+### Version 7.4.25
+**EXUI-3767** Add defaultFocus change
+
+### Version 7.4.24
+**EXUI-5210** Query Management failing to show hmcts after a users name
+
+### Version 7.4.23
+**EXUI-5353** Continue buttons appear beside message details in “Send and reply to messages”
+
+### Version 7.4.22
+**EXUI-4316** Page focus shifts downward when moving redact box
+
+### Version 7.4.21
+Revert Broken Access Controls
+
+### Version 7.4.20
+**EXUI-4461** Broken Access Controls
+
+### Version 7.4.19
+**EXUI-4627** Dev Package Update - Ngrx-store-freeze
+**EXUI-4775** Package update - moment - minor
+**EXUI-4952** Package update - session-file-store - minor
+**EXUI-5008** Suppressions - glob - minor
+**EXUI-5045** Package update - ts-node - minor
+**EXUI-5094** Package update - joi - minor
+
+### Version 7.4.18
+**EXUI-5389** Case list filter clearing
+
+### Version 7.4.17
+**EXUI-5337** RTF doesn't support all options on one line
+
+### Version 7.4.16
+**CME-1008** Angular 20 post upgrade action - Dart Sass depricated
+
+### Version 7.4.15
+**EXUI-5455** Node vulnerability checks
+
+### Version 7.4.14
+**EXUI-5306** Package update - tar
+
+### Version 7.4.13
+**EXUI-4454** Local storage should not be used
+
+### Version 7.4.12
+**EXUI-5307** Package update - axios - eslint - minimatch
+**EXUI-5311** Package update - express
+
+### Version 7.4.11
+**EXUI-5098** Event notes are not displayed on the Check Your Answers page
+
+### Version 7.4.10
+**EXUI-5290** ccpay upgrade
+
+### Version 7.4.9
+**EXUI-4988** Suppressions - rimraf - major
+**EXUI-4064** MV - Redaction - From Search (search value) - seeing a frozen screen
+**EXUI-4077** MV - Redaction - Saved redactions are lost
+
+### Version 7.4.8
+**EXUI-3425** Redaction incomplete
+**EXUI-3426** Redaction selection breaks
+
+### Version 7.4.7
+**EXUI-5202** Manage links Reason for change not shown
+
+### Version 7.4.6
+**EXUI-5304** StaffUser type ahead event element label not being shown
+
+### Version 7.4.5
+**EXUI-5255** SRT Release - Gov.uk upgrade and hearings refactoring
+
+### Version 7.4.4
+**EXUI-5161** Library Packages Version Alignment - runtime
+
+### Version 7.4.3
+**EXUI-5233** RTF carriage returns are not being interpreted properly
+
+### Version 7.4.2
+**EXUI-5213** Package update - tar - resolution - patch
+
+### Version 7.4.1
+**EXUI-5069** Add additional guidance onto defendant LR details screens for unrepresented defendants
+
+### Version 7.3.99
+**EXUI-5185** Issue with copy and paste on Rich Text Editor
+**EXUI-5187** Undo/Deleting text in rich text field still sends data
+
+### Version 7.3.98
+**EXUI-5063** Staff type-ahead component
+
+### Version 7.3.97
+**EXUI-5153** RTF - Add in option for different heading options
+
+### Version 7.3.96
+**EXUI-4977** Package update - minimatch - major
+
+### Version 7.3.95
+**EXUI-5033** upgrade TK to node 24
+
+### Version 7.3.94
+**EXUI-4951** Package update - uuid - major
+
+### Version 7.3.93
+**EXUI-4937** Package update - minimist - minor
+
+### Version 7.3.92
+**EXUI-5101** RTF - Additional options
+
+### Version 7.3.91
+**EXUI-5056** Hardcoded Credentials v2
+
+### Version 7.3.90
+**EXUI-4950** Package update - dompurify - major
+
+### Version 7.3.89
+**EXUI-4919** Create a Rich Text Editor Component - Write
+**EXUI-4920** Create a Rich Text Editor Component - Read
+
+### Version 7.3.88
+**EXUI-5043** Package update - socket-io - minor
+
+### Version 7.3.87
+**EXUI-5014** Package update - @hmcts/properties-volume
+
+### Version 7.3.86
+**EXUI-5013** Package update - sass
+
+### Version 7.3.85
+**EXUI-4817** Package update - File-saver - minor
+
+### Version 7.3.84
+**EXUI-2506** Catch-all error message needs updating
+
+### Version 7.3.83
+**EXUI-1855** Upgrade jasmine types and fix toolkit tests
+
+### Version 7.3.82
+**EXUI-4949** Package update - Angular - major
+**EXUI-5044** Package update - Angular build tools - major
+
+### Version 7.3.81
+**EXUI-5006** Package update - ngx-markdown - major
+
+### Version 7.3.80
+**POFCC-131** Onboard PCS to Work Allocation
+
+### Version 7.3.79
+**EXUI-5054** Halo IN-0190438 - Collated comments
+
+### Version 7.3.78
+**EXUI-5016** SRT changes
+
+### Version 7.3.77
+**EXUI-4983** Package update-tar-minor
+
+### Version 7.3.76
+**EXUI-4946** Misleading error message
+
+### Version 7.3.75
+**EXUI-4838** Unable to read long string
+**EXUI-2212** Inconsistent error message display for link mark up
+**EXUI-4745** Marked library version update
+**EXUI-4284** Suppressions - @nicky-lenaers/ngx-scroll-to - deprecated
+
+### Version 7.3.74
+**EXUI-4277** Suppressions to packages to update - easier
+
+### Version 7.3.73
+**EXUI-4675** Able to bypass mandatory reasons which expand with radio buttons
+
+### Version 7.3.72
+**EXUI-4803** axios upgrade
+
+### Version 7.3.71
+**EXUI-4669** EndButtonLabel not being applied
+
+### Version 7.3.70
+**EXUI-4802** Wrapper ticket 3 for package upgrades for em-media-viewer
+**POFCC-4826** Wrapper ticket 4 for package upgrades for em-media-viewer
+**POFCC-4851** Wrapper ticket 6 for package upgrades for em-media-viewer
+
 ### Version 7.3.69
 **POFCC-75** Incorrect tab position on page load
 **POFCC-225** 'Skip to main content' link missing for case tabs
@@ -84,8 +282,8 @@
 **EXUI-4302** Datepicker days showing incorrectly
 
 ### Version 7.3.44
-**EXUI-4089** Case Flags: Show banner when PVP flag is present on 
-**EXUI-4090** Case Flags: Ordering logic changes 
+**EXUI-4089** Case Flags: Show banner when PVP flag is present on
+**EXUI-4090** Case Flags: Ordering logic changes
 
 ### Version 7.3.43
 **EXUI-4185** Secrets/tokens logged in plaintext
@@ -642,10 +840,10 @@ Taken by PR
 ### Version 7.0.58
 **EXUI-2235** add event name in task completion log
 
-### Version 7.0.57 
+### Version 7.0.57
 **EXUI-2209** MV Upgrade to v4.0.7
 
-### Version 7.0.56 
+### Version 7.0.56
 **EXUI-2224** 'Go' button doesn't re-activate
 
 ### Version 7.0.55
@@ -689,7 +887,7 @@ Taken by PR
 **EXUI-1808** Angular 17 update
 
 ### Version 7.0.24
-**EXUI-706** Clone - Insufficient Anti-Automation Mechanisms 
+**EXUI-706** Clone - Insufficient Anti-Automation Mechanisms
 **EXUI-724** Remove support for WA versions
 **EXUI-830** Screen freezes when submitting event
 **EXUI-1184** Data going missing when using the continue and previous buttons
@@ -1358,7 +1556,7 @@ Add refunds functionality
 **EUI-4562** Case details Active tasks tab on success not returning to active tasks page
 
 ### Version 4.7.6-hearings-tab
-**EUI-4441** Add hearings tab in case details 
+**EUI-4441** Add hearings tab in case details
 **EUI-4441** Add hearings tab in case details
 
 ### Version 4.7.6-hearings-tab
@@ -1400,7 +1598,7 @@ Add refunds functionality
 **EUI-4348** Filter options not retained for search
 
 ### Version 4.3.2
-**EUI-4423** Populated file filed treated as empty when secure docstore toggle is enabled 
+**EUI-4423** Populated file filed treated as empty when secure docstore toggle is enabled
 **EUI-4346** Link a case event throws error
 **EUI-4349** Reset caseDetailsPage Position to Top
 
@@ -1580,7 +1778,7 @@ Activity Tracker Performance changes
 ### Version 3.0.3
 **EUI-3505** OCMC: OCON9x paper response form button should be disabled continued...
 
-### Version 3.0.0 
+### Version 3.0.0
 **EUI-3997** Master release candidate
 **EUI-2569** ExUI - Labels not displaying in Case Heading
 **EUI-3870** ExUI - Unresponsive and 'laggy' show-hide conditions
@@ -1666,7 +1864,7 @@ Fix EUI-3403 - fixed a subsequent issue with empty documents being sent.
 Fix EUI-3403 - fix for optional top-level documents incorrectly showing.
 
 ### Version 2.71.3-conditional-show-perf
-Fix EUI-3398 - don't submit labels with empty string values 
+Fix EUI-3398 - don't submit labels with empty string values
 
 ### Version 2.71.2-conditional-show-perf
 Fix EUI-3381 - fix for missing alert banner.
@@ -1707,8 +1905,8 @@ We do need to submit labels
 **EUI-3331** Problem with event_data submission
 
 ### Version 2.68.11-prerelease-conditional-show-perf
-**EUI-3270** Improve performance of event forms. 
-Work around for case when profile data is not available. 
+**EUI-3270** Improve performance of event forms.
+Work around for case when profile data is not available.
 Merge master to simplify final branch merge
 
 ### Version 2.68.10-prerelease-conditional-show-perf
@@ -1785,7 +1983,7 @@ Merge master to simplify final branch merge
 **EUI** Undoing retain hidden fields functionality
 
 ### Version 2.65.1
-**EUI** Undoing retain hidden fields revert 
+**EUI** Undoing retain hidden fields revert
 
 ### Version 2.65
 **EUI** Catching up with releases
@@ -1938,8 +2136,8 @@ release from master branch
 ### Version 2.62.28-RDM-6061-prerelease - December 17 2019
 **RDM-6061** - JS error when a non-available case field is used in showCondition
 
-### Version 2.62.26-RDM-6716-prerelease - December 17 2019 
-**RDM-6716** default '--select a value--' bug fix for fixed list 
+### Version 2.62.26-RDM-6716-prerelease - December 17 2019
+**RDM-6716** default '--select a value--' bug fix for fixed list
 
 ### Version 2.62.27-RDM-6555-prerelease - December 12 2019
 ***RDM-6555** Address Current known security vulnerabilities in ccd-case-ui-toolkit
@@ -1992,7 +2190,7 @@ release from master branch
 Revert 5398 - Document in collections
 
 ### Version 2.59.3 - August 19 2019
-REVERT | **RDM-5310** Fix for ComplexElementsOnEvent when used with CRUD on Complex Type 
+REVERT | **RDM-5310** Fix for ComplexElementsOnEvent when used with CRUD on Complex Type
 
 ### Version 2.59.2 - August 19 2019
 **RDM-5072** remove some bad code introduced in WriteAddressFieldComponent
@@ -2034,7 +2232,7 @@ REVERT | **RDM-5310** Fix for ComplexElementsOnEvent when used with CRUD on Comp
 **RDM-5031** redirect to case-list when user do not have access to the case after an event
 
 ### Version 2.58.8 - July 12 2019
-**RDM-4673** Show/Hide condition handling on New Collection View UI change 
+**RDM-4673** Show/Hide condition handling on New Collection View UI change
 
 ### Version 2.58.7 - July 11 2019
 **RDM-4121** Console error when trying to Remove a collection item that has complex field with a collection item
@@ -2051,7 +2249,7 @@ REVERT | **RDM-5310** Fix for ComplexElementsOnEvent when used with CRUD on Comp
 
 ### Version 2.58.2 - July 01 2019
 **RDM-4266** DAC - List mark-up
-**RDM-4274** DAC - Non-Descriptive form fields 
+**RDM-4274** DAC - Non-Descriptive form fields
 **RDM-4282** DAC - no postcode link P1 - Colour contrast
 
 ### Version 2.58.1 - July 1 2019
@@ -2063,7 +2261,7 @@ REVERT | **RDM-5310** Fix for ComplexElementsOnEvent when used with CRUD on Comp
 **RDM-4906** Payment web-component v1.8.6 integration in CCD
 
 ### Version 2.57.0 - June 26 2019
-**RDM-4525** Ordering of fixed lists 
+**RDM-4525** Ordering of fixed lists
 
 ### Version 2.56.0 - June 25 2019
 **RDM-2987** Markdown supporting Iterating collection items when accessing Complex elements
@@ -2078,7 +2276,7 @@ REVERT | **RDM-5310** Fix for ComplexElementsOnEvent when used with CRUD on Comp
 **RDM-4781** RDM-4781-Data not being shown on multi-select list
 
 ### Version 2.54.0 - June 07 2019
-**RDM-4336** RDM-4336 New external V2 Create Event endpoint  
+**RDM-4336** RDM-4336 New external V2 Create Event endpoint
 
 ### Version 2.53.0 - June 07 2019
 **RDM-4537** Case List Filters extraction and new contract
@@ -2102,7 +2300,7 @@ REVERT | **RDM-5310** Fix for ComplexElementsOnEvent when used with CRUD on Comp
 **RDM-4537** Case List Filters extraction and new contract
 
 ### Version 2.49.2 - May 21 2019
-**RDM-876** Hide print button when not configured  
+**RDM-876** Hide print button when not configured
 
 ### REVRTED Version 2.49.0 - May 14 2019
 **RDM-4537** Case List Filters extraction and new contract
@@ -2111,7 +2309,7 @@ REVERT | **RDM-5310** Fix for ComplexElementsOnEvent when used with CRUD on Comp
 **RDM-4575** search filters definition service
 
 ### Version 2.47.0 - May 7 2019
-**RDM-4574** Create Case Filters componant retrieve jurisdiction internally 
+**RDM-4574** Create Case Filters componant retrieve jurisdiction internally
 
 ### Version 2.46.0 - May 1 2019
 **RDM-3496** Case View of Nested Complex Types - Collection of complex types within complex types
@@ -2121,7 +2319,7 @@ REVERT | **RDM-5310** Fix for ComplexElementsOnEvent when used with CRUD on Comp
 
 ### Version 2.43.0 - April 29 2019
 **RDM-4386** Make print, event selector and history tab optional but present by default
-**RDM-4130** Extract Results List Component to toolkit 
+**RDM-4130** Extract Results List Component to toolkit
 
 ### Version 2.42.3 - April 23 2019
 **RDM-3940** Add Hide and Show support to new ComplexTypeToEvent mapping
@@ -2198,7 +2396,7 @@ REVERT | **RDM-5310** Fix for ComplexElementsOnEvent when used with CRUD on Comp
 **RDM-3820** - New contract - extract Case Search Form component
 
 ### Version 2.24.1 - February 13 2019
-**RDM-2963** changed initialisation values to null 
+**RDM-2963** changed initialisation values to null
 
 ### Version 2.24.0 - February 12 2019
 **RDM-3821** - Extract Case Search Form to ui-toolkit as is

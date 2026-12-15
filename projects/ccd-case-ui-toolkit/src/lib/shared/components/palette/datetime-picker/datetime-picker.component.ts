@@ -1,20 +1,15 @@
-import {
-  NgxMatDateAdapter,
-  NgxMatDateFormats,
-  NgxMatDatetimepicker,
-  NGX_MAT_DATE_FORMATS
-} from '@angular-material-components/datetime-picker';
-import { NgxMatMomentAdapter, NGX_MAT_MOMENT_DATE_ADAPTER_OPTIONS } from '@angular-material-components/moment-adapter';
-import { Component, ElementRef, Inject, Input, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { NgxMatDatetimepicker } from '@ngxmc/datetime-picker';
+import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, MatDateFormats, ThemePalette } from '@angular/material/core';
+import { MAT_MOMENT_DATE_ADAPTER_OPTIONS, MomentDateAdapter } from '@angular/material-moment-adapter';
+import { Component, ElementRef, EventEmitter, Inject, Input, OnInit, Output, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
-import { MAT_LEGACY_DATE_LOCALE, LegacyThemePalette as ThemePalette } from '@angular/material/legacy-core';
 import { Moment } from 'moment/moment';
 
 import moment from 'moment';
 import { CaseField } from '../../../domain/definition/case-field.model';
 import { FormatTranslatorService } from '../../../services/case-fields/format-translator.service';
 import { AbstractFormFieldComponent } from '../base-field/abstract-form-field.component';
-import { CUSTOM_MOMENT_FORMATS } from './datetime-picker-utils';
+import { customMomentFormatsFactory } from './datetime-picker-utils';
 
 @Component({
   selector: 'ccd-datetime-picker',
@@ -22,13 +17,13 @@ import { CUSTOM_MOMENT_FORMATS } from './datetime-picker-utils';
   styleUrls: ['./datetime-picker.component.scss'],
   encapsulation: ViewEncapsulation.None,
   providers: [
-    { provide: NGX_MAT_DATE_FORMATS, useValue: CUSTOM_MOMENT_FORMATS },
+    { provide: MAT_DATE_FORMATS, useFactory: customMomentFormatsFactory },
     {
-      provide: NgxMatDateAdapter,
-      useClass: NgxMatMomentAdapter,
-      deps: [MAT_LEGACY_DATE_LOCALE, NGX_MAT_MOMENT_DATE_ADAPTER_OPTIONS]
+      provide: DateAdapter,
+      useClass: MomentDateAdapter,
+      deps: [MAT_DATE_LOCALE, MAT_MOMENT_DATE_ADAPTER_OPTIONS]
     },
-    { provide: NGX_MAT_MOMENT_DATE_ADAPTER_OPTIONS, useValue: { useUtc: true } }
+    { provide: MAT_MOMENT_DATE_ADAPTER_OPTIONS, useValue: { useUtc: true } }
   ],
   standalone: false
 })
@@ -58,19 +53,25 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   @ViewChild('input', { static: false }) public inputElement: ElementRef<HTMLInputElement>;
 
   @Input() public dateControl: FormControl = new FormControl(new Date());
+  // having a case field label means that this component is being used as a caseField
+  @Input() public caseFieldLabel = true;
+  // emit event for DatePickerRange component when the date changes - ignored as casefield
+  @Output() public dateChange: EventEmitter<string> = new EventEmitter<string>();
 
   private minimumDate = new Date('01/01/1800');
   private maximumDate = null;
   private momentFormat = 'YYYY-MM-DDTHH:mm:ss.SSS';
 
   constructor(private readonly formatTranslationService: FormatTranslatorService,
-    @Inject(NGX_MAT_DATE_FORMATS) private readonly ngxMatDateFormats: NgxMatDateFormats) {
+    @Inject(MAT_DATE_FORMATS) private readonly ngxMatDateFormats: MatDateFormats) {
     super();
   }
 
   public ngOnInit(): void {
     this.dateTimeEntryFormat = this.formatTranslationService.showOnlyDates(this.caseField.dateTimeEntryFormat);
     this.configureDatePicker(this.dateTimeEntryFormat);
+    // set date time format so that correct format is applied to the date picker input
+    this.setDateTimeFormat();
     // set date control based on mandatory field
     this.dateControl = (this.caseField.isMandatory ?
       this.registerControl(new FormControl(this.caseField.value || '', [Validators.required]))
@@ -98,6 +99,7 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   */
   public valueChanged(): void {
     this.formatValueAndSetErrors();
+    this.dateChange.emit(this.dateControl.value);
   }
 
   public focusIn(): void {
@@ -106,7 +108,7 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
 
   public focusOut(): void {
     // focus out needed to obtain errors (relevant to formatting)
-    this.formatValueAndSetErrors();
+    this.valueChanged();
   }
 
   public toggleClick(): void {
@@ -201,7 +203,7 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   private formatValueAndSetErrors(): void {
     if (this.inputElement.nativeElement.value) {
       let formValue = this.inputElement.nativeElement.value;
-      formValue = moment(formValue, this.dateTimeEntryFormat).format(this.momentFormat);
+      formValue = moment(formValue, this.dateTimeEntryFormat, true).format(this.momentFormat);
       if (formValue !== 'Invalid date') {
         // if not invalid set the value as the formatted value
         this.dateControl.setValue(formValue);

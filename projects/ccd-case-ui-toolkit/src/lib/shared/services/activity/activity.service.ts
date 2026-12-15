@@ -7,9 +7,8 @@ import { HttpError } from '../../domain/http/http-error.model';
 import { HttpErrorService, HttpService, OptionsType } from '../http';
 import { StructuredLoggerService } from '../logging';
 import { SessionStorageService } from '../session';
-import { USER_DETAILS } from '../../utils';
-import { MODES } from '../activity/utils';
-import { safeJsonParse } from '../../json-utils';
+import { CurrentUserService } from '../session/current-user.service';
+import { MODES } from './utils';
 
 // @dynamic
 @Injectable()
@@ -65,10 +64,10 @@ export class ActivityService {
   }
 
   public getOptions(): OptionsType {
-    const userDetails = safeJsonParse<{ token?: string }>(this.sessionStorageService.getItem(USER_DETAILS));
+    const token = CurrentUserService.getTransientToken(this.sessionStorageService);
     let headers = new HttpHeaders().set('Content-Type', 'application/json');
-    if (userDetails?.token) {
-      headers = headers.set('Authorization', userDetails.token);
+    if (token) {
+      headers = headers.set('Authorization', token);
     }
     return {
       headers,
@@ -99,24 +98,21 @@ export class ActivityService {
   }
 
   public verifyUserIsAuthorized(): void {
-     if (this.activityUrl && this.userAuthorised === undefined) {
+    if (CurrentUserService.readUserInfo(this.sessionStorageService) && this.activityUrl && this.userAuthorised === undefined) {
       if (this.mode === MODES.polling) {
         this.getActivities(ActivityService.DUMMY_CASE_REFERENCE).subscribe(
           () => this.userAuthorised = true,
           error => {
-            if ([401, 403].includes(error.status)) {
-              this.userAuthorised = false;
-            } else {
-              this.userAuthorised = true;
-            }
-        });
+            this.userAuthorised = !new Set([401, 403]).has(error.status);
+          }
+        );
       } else if (this.mode !== MODES.off) {
         this.userAuthorised = true;
       }
     }
   }
 
- private setupActivityUrl(): void {
+  private setupActivityUrl(): void {
     this.pActivityUrl = this.appConfig.getActivityUrl();
     this.pActivityUrlSet = true;
   }

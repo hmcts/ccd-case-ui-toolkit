@@ -1,7 +1,6 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { MatLegacyDialog as MatDialog } from '@angular/material/legacy-dialog';
-import { MatDialogConfig } from '@angular/material/dialog';
+import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
 import { Subscription, combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { AbstractAppConfig } from '../../../../app.config';
@@ -82,12 +81,10 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
         this.caseTypeId = caseInfo.caseType;
         this.jurisdictionId = caseInfo.jurisdiction;
         this.caseId = caseInfo.caseId;
-      } else {
-        if (currUrl.includes('/case-details/')) {
-          this.jurisdictionId = currUrl.split('/')[3];
-          this.caseTypeId = currUrl.split('/')[4];
-          this.caseId = currUrl.split('/')[5];
-        }
+      } else if (currUrl.includes('/case-details/')) {
+        this.jurisdictionId = currUrl.split('/')[3];
+        this.caseTypeId = currUrl.split('/')[4];
+        this.caseId = currUrl.split('/')[5];
       }
     } else {
       // the user is in the create case journey so we should get data from the url
@@ -175,7 +172,7 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
   }
 
   public fileSelectEvent(): void {
-    if ((this.caseField.value && this.caseField.value.document_filename) ||
+    if ((this.caseField.value?.document_filename) ||
       (this.selectedFile && this.selectedFile.name)) {
       this.openDialog(this.dialogConfig);
     } else {

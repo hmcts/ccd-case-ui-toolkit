@@ -5,7 +5,8 @@ import {
   CaseFlagCheckYourAnswersPageStep,
   CaseFlagDisplayContextParameter,
   CaseFlagFieldState,
-  CaseFlagSummaryListDisplayMode
+  CaseFlagSummaryListDisplayMode,
+  UpdateFlagStep
 } from '../../enums';
 
 @Component({
@@ -26,13 +27,16 @@ export class CaseFlagSummaryListComponent implements OnInit {
   public otherDescription: string;
   public otherDescriptionWelsh: string;
   public flagUpdateComments: string;
+  public flagUpdateCommentsWelsh: string;
   public summaryListDisplayMode: CaseFlagSummaryListDisplayMode;
   public addUpdateFlagHeaderText: string;
   public caseFlagFieldState = CaseFlagFieldState;
   public displayMode = CaseFlagSummaryListDisplayMode;
   public flagTypeHeaderText: string;
   public caseFlagCheckYourAnswersPageStep = CaseFlagCheckYourAnswersPageStep;
+  public updateFlagStep = UpdateFlagStep;
   public is2Point1Enabled = false;
+  public is2Point1Update = false;
   public externalUserUpdate = false;
 
   constructor(private readonly rpxTranslationService: RpxTranslationService) { }
@@ -44,14 +48,14 @@ export class CaseFlagSummaryListComponent implements OnInit {
       this.flagDescriptionWelsh = flagDetail.otherDescription_cy;
       this.flagComments = flagDetail.flagComment;
       this.flagCommentsWelsh = flagDetail.flagComment_cy;
-      // Flag update comments will be coming from the flagStatusReasonChange property instead of flagUpdateComment
-      // because these haven't been persisted yet
-      this.flagUpdateComments = flagDetail['flagStatusReasonChange'];
+      this.flagUpdateComments = flagDetail.flagUpdateComment;
+      this.flagUpdateCommentsWelsh = flagDetail.flagUpdateComment_cy;
       this.flagStatus = flagDetail.status;
       this.addUpdateFlagHeaderText = this.getAddUpdateFlagHeaderText();
       this.flagTypeHeaderText = this.getFlagTypeHeaderText();
       this.summaryListDisplayMode = this.getSummaryListDisplayMode();
       this.is2Point1Enabled = this.getDisplayContextParameter2Point1Enabled();
+      this.is2Point1Update = this.displayContextParameter === CaseFlagDisplayContextParameter.UPDATE_2_POINT_1;
       this.externalUserUpdate = this.displayContextParameter === CaseFlagDisplayContextParameter.UPDATE_EXTERNAL;
     }
   }

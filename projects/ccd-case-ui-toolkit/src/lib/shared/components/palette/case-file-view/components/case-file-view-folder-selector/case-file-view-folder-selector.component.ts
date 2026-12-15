@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, Inject, ViewEncapsulation } from '@angular/core';
-import { MatLegacyDialogRef as MatDialogRef , MAT_LEGACY_DIALOG_DATA } from '@angular/material/legacy-dialog';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { DocumentTreeNode } from '../../../../../domain/case-file-view';
 import { CaseFileViewCategory } from '../../../../../domain/case-file-view/case-file-view-category.model';
 
@@ -16,7 +16,7 @@ export class CaseFileViewFolderSelectorComponent implements AfterViewInit {
 
   constructor(
         public dialogRef: MatDialogRef<CaseFileViewFolderSelectorComponent>,
-        @Inject(MAT_LEGACY_DIALOG_DATA) public data: { categories: CaseFileViewCategory[], document: DocumentTreeNode }
+    @Inject(MAT_DIALOG_DATA) public data: { categories: CaseFileViewCategory[], document: DocumentTreeNode }
   ) {
     this.currentCategories = [...this.data.categories];
   }
@@ -30,7 +30,7 @@ export class CaseFileViewFolderSelectorComponent implements AfterViewInit {
     if (evt.target.checked) {
       this.select(evt.target.id);
       // get level of this checkbox so we can clear all lower levels
-      let level = parseInt(evt.target.name.split('-')[1], 10) + 1;
+      let level = Number.parseInt(evt.target.name.split('-')[1], 10) + 1;
       let nodes = document.getElementsByName(`level-${level}`);
       while (nodes.length > 0) {
         nodes.forEach((node: HTMLInputElement) => node.checked = false);

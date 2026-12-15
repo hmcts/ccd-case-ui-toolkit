@@ -1,6 +1,6 @@
-import { NgxMatDateFormats } from '@angular-material-components/datetime-picker';
+import { MatDateFormats } from '@angular/material/core';
 
-export const CUSTOM_MOMENT_FORMATS: NgxMatDateFormats = {
+export const CUSTOM_MOMENT_FORMATS: MatDateFormats = {
   parse: {
     dateInput: 'DD-MM-YYYY HH:mm:ss'
   },
@@ -11,3 +11,9 @@ export const CUSTOM_MOMENT_FORMATS: NgxMatDateFormats = {
     monthYearA11yLabel: 'MMMM YYYY',
   },
 };
+
+// Factory function to provide custom moment formats for Angular Material date pickers
+export const customMomentFormatsFactory = (): MatDateFormats => ({
+  parse: { ...CUSTOM_MOMENT_FORMATS.parse },
+  display: { ...CUSTOM_MOMENT_FORMATS.display }
+});

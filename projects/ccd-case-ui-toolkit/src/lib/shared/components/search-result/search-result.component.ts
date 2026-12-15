@@ -10,8 +10,9 @@ import {
   SearchResultViewItem, SearchResultViewItemComparator, SortOrder, SortParameters
 } from '../../domain';
 import { CaseReferencePipe } from '../../pipes';
-import { ActivityService,
-  ActivitySocketService,BrowserService, SearchResultViewItemComparatorFactory, SessionStorageService, FieldsUtils } from '../../services';
+import {
+  ActivityService, ActivitySocketService, BrowserService, FieldsUtils, SearchResultViewItemComparatorFactory, SessionStorageService
+} from '../../services';
 import { isSolicitorUser } from '../../utils';
 @Component({
   selector: 'ccd-search-result',
@@ -39,7 +40,7 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
   public caseType: CaseType;
 
   @Input()
-  public caseState: CaseState;
+  public caseState: CaseState | CaseState[];
 
   @Input()
   public caseFilterFG: FormGroup;
@@ -90,7 +91,7 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
     init?: boolean,
     jurisdiction?: Jurisdiction,
     caseType?: CaseType,
-    caseState?: CaseState,
+    caseState?: CaseState | CaseState[],
     formGroup?: FormGroup,
     metadataFields?: string[],
     page?: number
@@ -126,7 +127,7 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
   public ngOnInit(): void {
     if (this.preSelectedCases) {
       for (const preSelectedCase of this.preSelectedCases) {
-        if (this.selectedCases && !this.selectedCases.some(aCase => aCase.case_id === preSelectedCase.case_id)) {
+        if (this.selectedCases && !this.selectedCases.some((aCase) => aCase.case_id === preSelectedCase.case_id)) {
           this.selectedCases.push(preSelectedCase);
         }
       }
@@ -148,8 +149,7 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
   }
 
   public ngOnChanges(changes: SimpleChanges): void {
-
-    if (changes['resultView']) {
+    if (changes.resultView) {
       this.hideRows = false;
 
       this.sortParameters = undefined;
@@ -170,13 +170,9 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
         this.watchResults();
       }
     }
-    if (changes['page']) {
-      this.selected.page = (changes['page']).currentValue;
+    if (changes.page) {
+      this.selected.page = (changes.page).currentValue;
     }
-  }
-
-  public isTranslatable(col: SearchResultViewColumn): boolean {
-    return FieldsUtils.isTranslatable(col.case_field_type);
   }
 
   public get resultTotal(): number {
@@ -193,7 +189,7 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
   }
 
   public canBeShared(caseView: SearchResultViewItem): boolean {
-    return caseView.supplementary_data && caseView.supplementary_data.hasOwnProperty('orgs_assigned_users');
+    return !!caseView.supplementary_data?.hasOwnProperty('orgs_assigned_users');
   }
 
   public canAnyBeShared(): boolean {
@@ -208,7 +204,7 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
   public selectAll(): void {
     if (this.allOnPageSelected()) {
       // all cases already selected, so unselect all on this page
-      this.resultView.results.forEach(c => {
+      this.resultView.results.forEach((c) => {
         this.selectedCases.forEach((s, i) => {
           if (c.case_id === s.case_id) {
             this.selectedCases.splice(i, 1);
@@ -216,7 +212,7 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
         });
       });
     } else {
-      this.resultView.results.forEach(c => {
+      this.resultView.results.forEach((c) => {
         if (!this.isSelected(c) && this.canBeShared(c)) {
           this.selectedCases.push(c);
         }
@@ -232,10 +228,8 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
           this.selectedCases.splice(i, 1);
         }
       });
-    } else {
-      if (this.canBeShared(c)) {
-        this.selectedCases.push(c);
-      }
+    } else if (this.canBeShared(c)) {
+      this.selectedCases.push(c);
     }
     this.selection.emit(this.selectedCases);
   }
@@ -271,11 +265,10 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
    */
   // A longer term resolution is to move this piece of logic to the backend
   public hydrateResultView(): void {
-    this.resultView.results.forEach(result => {
+    this.resultView.results.forEach((result) => {
       const caseFields = [];
 
-      Object.keys(result.case_fields).forEach(fieldId => {
-
+      Object.keys(result.case_fields).forEach((fieldId) => {
         const field = result.case_fields[fieldId];
 
         caseFields.push(Object.assign(new CaseField(), {
@@ -283,18 +276,17 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
           label: null,
           field_type: {},
           value: field,
-          display_context: null,
+          display_context: null
         }));
       });
 
       result.hydrated_case_fields = caseFields;
       result.columns = {};
 
-      this.resultView.columns.forEach(col => {
+      this.resultView.columns.forEach((col) => {
         result.columns[col.case_field_id] = this.buildCaseField(col, result);
       });
     });
-
   }
 
   public goToPage(page): void {
@@ -310,7 +302,10 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
     const queryParams = {};
     queryParams[SearchResultComponent.PARAM_JURISDICTION] = this.selected.jurisdiction ? this.selected.jurisdiction.id : null;
     queryParams[SearchResultComponent.PARAM_CASE_TYPE] = this.selected.caseType ? this.selected.caseType.id : null;
-    queryParams[SearchResultComponent.PARAM_CASE_STATE] = this.selected.caseState ? this.selected.caseState.id : null;
+    const caseStates = this.getCaseStates(this.selected.caseState);
+    queryParams[SearchResultComponent.PARAM_CASE_STATE] = caseStates.length > 0
+      ? caseStates.map(state => state.id).join(',')
+      : null;
     this.changePage.emit({
       selected: this.selected,
       queryParams
@@ -325,6 +320,17 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
     }
   }
 
+  public hasSelectedCaseState(): boolean {
+    return this.getCaseStates(this.caseState).length > 0;
+  }
+
+  private getCaseStates(caseState: CaseState | CaseState[]): CaseState[] {
+    if (Array.isArray(caseState)) {
+      return caseState;
+    }
+    return caseState ? [caseState] : [];
+  }
+
   public buildCaseField(col: SearchResultViewColumn, result: SearchResultViewItem): CaseField {
     return Object.assign(new CaseField(), {
       id: col.case_field_id,
@@ -332,7 +338,7 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
       field_type: col.case_field_type,
       value: result.case_fields[col.case_field_id],
       display_context_parameter: col.display_context_parameter,
-      display_context: col.display_context,
+      display_context: col.display_context
     });
   }
 
@@ -366,14 +372,12 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
       this.consumerSortParameters.column = column.case_field_id;
       this.consumerSortParameters.type = column.case_field_type.type;
       this.sortHandler.emit(this.consumerSortParameters);
+    } else if (this.comparator(column) === undefined) {
+      return;
+    } else if (this.isSortAscending(column)) {
+      this.sortParameters = new SortParameters(this.comparator(column), SortOrder.ASCENDING);
     } else {
-      if (this.comparator(column) === undefined) {
-        return;
-      } else if (this.isSortAscending(column)) {
-        this.sortParameters = new SortParameters(this.comparator(column), SortOrder.ASCENDING);
-      } else {
-        this.sortParameters = new SortParameters(this.comparator(column), SortOrder.DESCENDING);
-      }
+      this.sortParameters = new SortParameters(this.comparator(column), SortOrder.DESCENDING);
     }
   }
 
@@ -387,7 +391,7 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
       condition = this.isSortAscending(column);
     }
 
-    return condition ? '&#9660;' : '&#9650;';
+    return String.fromCodePoint(condition ? 9660 : 9650);
   }
 
   public get activityEnabled(): boolean {
@@ -397,17 +401,14 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
   public hyphenateIfCaseReferenceOrGet(col, result): any {
     if (col.case_field_id === '[CASE_REFERENCE]') {
       return this.caseReferencePipe.transform(result.case_fields[col.case_field_id]);
-    } else {
-      if (col.id) {
-        if (col.id === '[CASE_REFERENCE]') {
-          return this.caseReferencePipe.transform(result.case_fields[col.id]);
-        } else {
-          return result.case_fields[col.id];
-        }
-      } else {
-        return result.case_fields[col.case_field_id];
-      }
     }
+    if (col.id) {
+      if (col.id === '[CASE_REFERENCE]') {
+        return this.caseReferencePipe.transform(result.case_fields[col.id]);
+      }
+      return result.case_fields[col.id];
+    }
+    return result.case_fields[col.case_field_id];
   }
 
   public draftPrefixOrGet(col, result): any {
@@ -452,7 +453,7 @@ export class SearchResultComponent implements OnChanges, OnDestroy, OnInit {
   }
 
   private numberOfDrafts(): number {
-    return this.resultView.results.filter(_ => _.case_id.startsWith(DRAFT_PREFIX)).length;
+    return this.resultView.results.filter((_) => _.case_id.startsWith(DRAFT_PREFIX)).length;
   }
 
   public goToCase(caseId: string) {

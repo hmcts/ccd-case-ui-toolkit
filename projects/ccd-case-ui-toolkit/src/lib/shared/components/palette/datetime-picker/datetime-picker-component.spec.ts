@@ -1,11 +1,11 @@
-import { NGX_MAT_DATE_FORMATS, NgxMatDateAdapter, NgxMatDatetimePickerModule, NgxMatNativeDateModule, NgxMatTimepickerModule } from '@angular-material-components/datetime-picker';
-import { NgxMatMomentAdapter } from '@angular-material-components/moment-adapter';
+import { NgxMatDatepickerActions, NgxMatDatepickerApply, NgxMatDatepickerInput, NgxMatDatetimepicker, NgxMatTimepickerComponent } from '@ngxmc/datetime-picker';
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, flush, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MAT_LEGACY_DATE_LOCALE } from '@angular/material/legacy-core';
-import { MatLegacyFormFieldModule as MatFormFieldModule } from '@angular/material/legacy-form-field';
-import { MatLegacyInputModule as MatInputModule } from '@angular/material/legacy-input';
+import { MomentDateAdapter } from '@angular/material-moment-adapter';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
@@ -47,9 +47,10 @@ describe('DatetimePickerComponent', () => {
   beforeEach(fakeAsync(() => {
     TestBed.configureTestingModule({
       imports: [
-        NgxMatDatetimePickerModule,
-        NgxMatTimepickerModule,
-        NgxMatNativeDateModule,
+        NgxMatDatepickerActions,
+        NgxMatDatepickerApply,
+        NgxMatDatepickerInput,
+        NgxMatDatetimepicker,
         NoopAnimationsModule,
         MatFormFieldModule,
         MatInputModule,
@@ -61,9 +62,9 @@ describe('DatetimePickerComponent', () => {
         DatetimePickerComponent, FieldLabelPipe, FirstErrorPipe, MockRpxTranslatePipe, MockFieldLabelPipe
       ],
       providers: [FormatTranslatorService,
-        { provide: NGX_MAT_DATE_FORMATS, useValue: CUSTOM_MOMENT_FORMATS },
-        { provide: NgxMatDateAdapter, useClass: NgxMatMomentAdapter },
-        { provide: MAT_LEGACY_DATE_LOCALE, useValue: 'en-GB' },
+        { provide: MAT_DATE_FORMATS, useValue: CUSTOM_MOMENT_FORMATS },
+        { provide: DateAdapter, useClass: MomentDateAdapter },
+        { provide: MAT_DATE_LOCALE, useValue: 'en-GB' },
         { provide: CaseFieldService, useValue: caseFieldService }
       ]
     })
@@ -95,6 +96,19 @@ describe('DatetimePickerComponent', () => {
     fixture.detectChanges();
     tick(1);
     expect(fixture.nativeElement.querySelector('input').value).not.toBe(null);
+    flush();
+  }));
+
+  it('should expose the field name as the accessible label and the entry format as its description', fakeAsync(() => {
+    fixture.detectChanges();
+    tick(1);
+
+    const input = fixture.nativeElement.querySelector('input');
+    const formatHint = fixture.nativeElement.querySelector(`#${FIELD_ID}-format-hint`);
+
+    expect(input.getAttribute('aria-label')).toBe('X');
+    expect(input.getAttribute('aria-describedby')).toBe(`${FIELD_ID}-format-hint`);
+    expect(formatHint.textContent.trim()).toBe(`Please enter a date and time in the format ${initialDateEntryParameter}`);
     flush();
   }));
 
@@ -209,40 +223,33 @@ describe('DatetimePickerComponent', () => {
     fixture.detectChanges();
     tick(1);
     const initialValue = fixture.nativeElement.querySelector('input').value;
-    const initialDate = new Date();
+    const initialDate = moment(initialValue, initialDateEntryParameter);
 
     const toggle = fixture.debugElement.query(By.css('#pickerOpener')).nativeElement;
     toggle.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
+    tick();
 
     expect(document.querySelector('.cdk-overlay-pane.mat-datepicker-popup')).not.toBeNull();
 
-    const dayCells = fixture.debugElement.queryAll(
-      By.css('.mat-calendar-body-cell')
-    );
-
-    // get the collection of day buttons in order to click them
+    const dayCells = fixture.debugElement.queryAll(By.css('.mat-calendar-body-cell'));
     dayCells[0].nativeElement.click();
     fixture.detectChanges();
+    tick();
 
     const confirm = fixture.debugElement.query(By.css('.mat-datepicker-actions button')).nativeElement;
     confirm.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
 
-    let setDay = fixture.nativeElement.querySelector('input').value.split('/');
-    const d = parseInt(setDay[0], 10);
-    const m = parseInt(setDay[1], 10);
-    const y = parseInt(setDay[2], 10);
-    setDay = new Date(y, m - 1, d);
-
-    // check the new input against the first day of the month of the year in order to verify
-    const firstDay = new Date(initialDate.getFullYear(), initialDate.getMonth(), 1);
-    if (initialDate.getDate() !== 1) {
-      expect(fixture.nativeElement.querySelector('input').value).not.toBe(initialValue);
+    const changedValue = fixture.nativeElement.querySelector('input').value;
+    const changedDate = moment(changedValue, initialDateEntryParameter);
+    if (initialDate.date() !== 1) {
+      expect(changedValue).not.toBe(initialValue);
     }
-    expect(setDay.getFullYear()).toBe(firstDay.getFullYear());
-    expect(setDay.getMonth()).toBe(firstDay.getMonth());
-    expect(setDay.getDay()).toBe(firstDay.getDay());
+    expect(changedDate.isValid()).toBeTrue();
+    expect(changedDate.year()).toBe(initialDate.year());
+    expect(changedDate.month()).toBe(initialDate.month());
+    expect(changedDate.date()).toBe(1);
     flush();
     discardPeriodicTasks();
   }));
@@ -382,7 +389,7 @@ describe('DatetimePickerComponent', () => {
     discardPeriodicTasks();
   }));
 
-  
+
   xit('should be able to change the selected time (hours and minutes)', fakeAsync(() => {
     fixture.detectChanges();
     tick(1);
@@ -422,34 +429,33 @@ describe('DatetimePickerComponent', () => {
     discardPeriodicTasks();
   }));
 
-  it('should be able to change the selected time (seconds)', fakeAsync(() => {
+  it('should update the selected seconds', fakeAsync(() => {
     component.showSeconds = true;
     fixture.detectChanges();
     tick(1);
-
-    const initialValue = fixture.nativeElement.querySelector('input').value;
 
     const toggle = fixture.debugElement.query(By.css('#pickerOpener')).nativeElement;
     toggle.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
 
     expect(document.querySelector('.cdk-overlay-pane.mat-datepicker-popup')).not.toBeNull();
+    const timepickerDebugElement = fixture.debugElement.query(By.directive(NgxMatTimepickerComponent));
+    const timepicker: NgxMatTimepickerComponent<any> = timepickerDebugElement.componentInstance;
+    timepicker.value.set(moment.utc('2026-12-01T15:30:10.000Z'));
+    timepicker.form.setValue({ hour: '15', minute: '30', second: '10' }, { emitEvent: false });
+    const timeChangeSpy = jasmine.createSpy('timeChange');
+    timepicker.registerOnChange(timeChangeSpy);
 
-    const timeChanges = fixture.debugElement.queryAll(
-      By.css('.mat-mdc-icon-button')
-    );
+    const increaseSecondButton = timepickerDebugElement.queryAll(
+      By.css('button[aria-label="expand_less icon"]')
+    )[2].nativeElement;
+    increaseSecondButton.click();
+    expect(timepicker.form.controls.second.value).toBe('11');
+    tick(301);
 
-    for (let i = 0; i < 3; i++) {
-      timeChanges[5].nativeElement.click();
-    }
-    fixture.detectChanges();
-
-    const confirm = fixture.debugElement.query(By.css('.mat-datepicker-actions button')).nativeElement;
-    confirm.dispatchEvent(new MouseEvent('click'));
-    fixture.detectChanges();
-
-    // check that the the amount of seconds has been changed (avoids intermittent test failure issue)
-    expect(fixture.nativeElement.querySelector('input').value).not.toBe(initialValue);
+    expect(timepicker.value().second()).toBe(11);
+    expect(timeChangeSpy).toHaveBeenCalled();
+    expect(timeChangeSpy.calls.mostRecent().args[0].second()).toBe(11);
 
     flush();
     discardPeriodicTasks();
@@ -503,61 +509,58 @@ describe('DatetimePickerComponent', () => {
     tick(1);
 
     const initialValue = fixture.nativeElement.querySelector('.govuk-input').value;
-    const initialDate = new Date(initialValue);
+    const initialDate = moment(initialValue, initialDateEntryParameter);
 
     const toggle = fixture.debugElement.query(By.css('#pickerOpener')).nativeElement;
     toggle.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
+    tick();
 
     expect(document.querySelector('.cdk-overlay-pane.mat-datepicker-popup')).not.toBeNull();
 
     const periodSelector = fixture.debugElement.query(By.css('.mat-calendar-period-button')).nativeElement;
-
     periodSelector.click();
     fixture.detectChanges();
+    tick();
 
     const yearCells = fixture.debugElement.queryAll(
       By.css('ngx-mat-multi-year-view .mat-calendar-body-cell')
     );
 
-    // double check that the first year shown will not be the current year
-    if (yearCells[0].nativeElement.innerText !== initialDate.getFullYear().toString()) {
-      yearCells[0].nativeElement.click();
-      fixture.detectChanges();
-    } else {
-      yearCells[1].nativeElement.click();
-      fixture.detectChanges();
-    }
+    const yearCell = yearCells[0].nativeElement.innerText !== initialDate.year().toString()
+      ? yearCells[0]
+      : yearCells[1];
+    const selectedYear = Number(yearCell.nativeElement.innerText);
+    yearCell.nativeElement.click();
+    fixture.detectChanges();
+    tick();
 
     const monthCells = fixture.debugElement.queryAll(
       By.css('ngx-mat-year-view .mat-calendar-body-cell')
     );
-
     monthCells[1].nativeElement.click();
     fixture.detectChanges();
+    tick();
 
     const dayCells = fixture.debugElement.queryAll(
       By.css('ngx-mat-month-view .mat-calendar-body-cell')
     );
-
     dayCells[0].nativeElement.click();
     fixture.detectChanges();
+    tick();
 
     const confirm = fixture.debugElement.query(By.css('.mat-datepicker-actions button')).nativeElement;
     confirm.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
 
-    let setDate = fixture.nativeElement.querySelector('input').value.split('/');
-    const d = parseInt(setDate[0], 10);
-    const m = parseInt(setDate[1], 10);
-    const y = parseInt(setDate[2], 10);
-    setDate = new Date(y, m - 1, d);
-
-    // check all are first values (apart from year which can check is not initial selected year)
-    expect(fixture.nativeElement.querySelector('input').value).not.toBe(initialValue);
-    expect(setDate.getFullYear()).not.toBe(initialDate.getFullYear());
-    expect(setDate.getMonth()).toBe(1);
-    expect(setDate.getDay()).toBe(1);
+    const changedValue = fixture.nativeElement.querySelector('input').value;
+    const changedDate = moment(changedValue, initialDateEntryParameter);
+    expect(changedValue).not.toBe(initialValue);
+    expect(changedDate.isValid()).toBeTrue();
+    expect(changedDate.year()).not.toBe(initialDate.year());
+    expect(changedDate.year()).toBe(selectedYear);
+    expect(changedDate.month()).toBe(1);
+    expect(changedDate.date()).toBe(1);
 
     flush();
     discardPeriodicTasks();
@@ -615,11 +618,13 @@ describe('DatetimePickerComponent', () => {
   it('should set the correct formatted value in dateControl on focusOut', () => {
     fixture.detectChanges();
     const inputValue = '2022-11-23T12:34:56.789';
+    const dateChangeSpy = spyOn(component.dateChange, 'emit');
     component.inputElement.nativeElement.value = inputValue;
     component.focusOut();
 
     const expectedFormattedValue = moment(inputValue).format('YYYY-MM-DDTHH:mm:ss.SSS');
     expect(component.dateControl.value).toEqual(expectedFormattedValue);
+    expect(dateChangeSpy).toHaveBeenCalledWith(expectedFormattedValue);
   });
 
   it('should set the correct formatted value in dateControl on focusOut', () => {
