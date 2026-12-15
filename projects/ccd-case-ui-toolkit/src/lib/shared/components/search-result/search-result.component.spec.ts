@@ -280,8 +280,26 @@ describe('SearchResultComponent', () => {
       // added +1 for case activity column
       expect(headRow.children.length).toBe(RESULT_VIEW.columns.length + 1);
       RESULT_VIEW.columns.forEach(col => {
-        expect(headRow.children.find(c => c.nativeElement.textContent.trim().startsWith(col.label)))
+        expect(headRow.children.some(c => c.nativeElement.textContent.trim().startsWith(col.label)))
           .toBeTruthy(`Could not find header ${col.label}`);
+      });
+    });
+
+    (['Text', 'Number', 'Date', 'DateTime', 'Complex', 'Label', 'FixedList'] as const).forEach((fieldType) => {
+      it(`should translate the heading for a ${fieldType} column without changing case values`, () => {
+        spyOn(MockRpxTranslatePipe.prototype, 'transform').and.callFake((value) =>
+          value === 'First name' ? 'Enw cyntaf' : value);
+        component.resultView.columns = component.resultView.columns.map((col) => ({
+          ...col,
+          case_field_type: col.case_field_id === 'PersonFirstName' ? { id: fieldType, type: fieldType } : col.case_field_type
+        }));
+
+        fixture.detectChanges();
+
+        const headings = de.queryAll(By.css('.search-result-column-label')).map((header) => header.nativeElement.textContent.trim());
+        expect(headings).toContain('Enw cyntaf');
+        expect(headings).toContain('Last name');
+        expect(de.query(By.css('tbody')).nativeElement.textContent).toContain('Jason');
       });
     });
 
@@ -389,6 +407,18 @@ describe('SearchResultComponent', () => {
         selected,
         queryParams: { jurisdiction: selected.jurisdiction.id, 'case-type': selected.caseType.id, 'case-state': selected.caseState.id }
       });
+    });
+
+    it('should preserve all selected case states when changing page', () => {
+      const secondState = { id: 'Submitted', name: 'Submitted', description: '' } as CaseState;
+      component.caseState = [CASE_STATE, secondState];
+
+      component.goToPage(3);
+
+      expect(searchHandler.applyFilters).toHaveBeenCalledWith(jasmine.objectContaining({
+        selected: jasmine.objectContaining({ caseState: [CASE_STATE, secondState] }),
+        queryParams: jasmine.objectContaining({ 'case-state': `${CASE_STATE.id},${secondState.id}` }),
+      }));
     });
 
     it('should replace the caseLink url placeholders with a valid data', () => {

@@ -23,11 +23,13 @@
 
       <ul>
         @for (item of menuItems; track item) {
-          <li class="overlay-menu__item" tabindex="0" (click)="item.actionFn(); closeOverlay();" (keydown.enter)="item.actionFn(); closeOverlay();">
-            @if (item.iconSrc) {
+          <li>
+            <button type="button" class="overlay-menu__item" (click)="item.actionFn(); closeOverlay();">
+              @if (item.iconSrc) {
               <img [src]="item.iconSrc" class="overlay-menu__itemIcon" alt="{{item.actionText}} icon" aria-hidden="true" />
             }
-            <span class="overlay-menu__actionText">{{item.actionText}}</span>
+              <span class="overlay-menu__actionText">{{item.actionText}}</span>
+            </button>
           </li>
         }
       </ul>

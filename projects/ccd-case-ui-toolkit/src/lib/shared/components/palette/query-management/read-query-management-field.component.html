@@ -15,7 +15,7 @@
   @if (!isInternalUser() && !isQueryClosed && !isJudiciaryUser()) {
     @if ((messageType && messageType === followUpQuery  && isMultipleFollowUpEnabled) ||
       (messageType && messageType === respondToQuery) || (messageType && messageType === followUpQuery && query?.isHmctsStaff?.toLowerCase() === 'yes')) {
-      <button id="ask-follow-up-question" class="govuk-button" data-module="govuk-button"
+      <button id="ask-follow-up-question-external" class="govuk-button" data-module="govuk-button"
         [routerLink]="['/query-management', 'query', caseId, '4', query.id]">
         {{ 'Ask a follow-up question' | rpxTranslate }}
       </button>

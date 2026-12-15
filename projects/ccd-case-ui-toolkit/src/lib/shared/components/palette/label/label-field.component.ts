@@ -1,4 +1,5 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 import { CaseField } from '../../../domain/definition/case-field.model';
 
 @Component({
@@ -13,6 +14,9 @@ export class LabelFieldComponent {
 
   @Input()
   public caseFields: CaseField[] = [];
+
+  @Input()
+  public formGroup: FormGroup = new FormGroup({});
 
   @Input()
   public labelCanBeTranslated = false;

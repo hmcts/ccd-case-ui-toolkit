@@ -1,8 +1,7 @@
 <div class="form-group bottom-30"
   [ngClass]="{'form-group-error': !dynamicRadioListControl.valid && dynamicRadioListControl.dirty}" [id]="id()">
   <fieldset>
-    <legend style="display: none;"></legend>
-    <label [for]="id()">
+    <legend>
       @if (caseField.label) {
         <span class="form-label">{{(caseField | ccdFieldLabel)}}</span>
       }
@@ -17,7 +16,7 @@
           >{{(dynamicRadioListControl.errors |
         ccdFirstError)}}</span>
       }
-    </label>
+    </legend>
 
     <ng-container>
       @for (radioButton of caseField.list_items; track radioButton) {

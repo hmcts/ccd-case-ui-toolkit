@@ -1,4 +1,4 @@
-@if (caseField.value && caseField.value.length ) {
+@if (caseField.value?.length) {
   <table class="collection-field-table" aria-label="collection table">
     @switch (isDisplayContextParameterAvailable) {
       @case (true) {
