@@ -58,6 +58,16 @@ describe('QualifyingQuestionOptionsComponent', () => {
         markdown: '',
         name: 'Response to directions',
         url: '/response-to-directions'
+      },
+      {
+        markdown: '',
+        name: 'Follow-up on an existing query',
+        url: '/follow-up'
+      },
+      {
+        markdown: '',
+        name: 'Raise a new query',
+        url: '/raise-query'
       }
     ]);
     fixture.detectChanges();
@@ -74,6 +84,23 @@ describe('QualifyingQuestionOptionsComponent', () => {
   it('should have the link to case details queries tab', () => {
     component.click();
     expect(router.navigate).toHaveBeenCalledWith(['cases', 'case-details', 'TestJurisdiction', 'TestCaseType', '12345'], { fragment: 'Queries' });
+  });
+
+  it('should show the qualifying-question heading and all supplied options by default', () => {
+    expect(fixture.debugElement.query(By.css('.govuk-heading-m'))).toBeTruthy();
+    expect(fixture.debugElement.queryAll(By.css('.govuk-radios__item')).length).toBe(3);
+  });
+
+  it('should hide only the qualifying-question heading when configured by the consumer', () => {
+    component.showQualifyingQuestionsHeading = false;
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.css('.govuk-fieldset__heading')).nativeElement.textContent.trim()).toBe('Raise a new query');
+    expect(fixture.debugElement.query(By.css('.govuk-heading-m'))).toBeFalsy();
+    expect(fixture.debugElement.queryAll(By.css('.govuk-radios__label')).map((label) => label.nativeElement.textContent.trim()))
+      .toEqual(['Response to directions', 'Follow-up on an existing query', 'Raise a new query']);
+    expect(fixture.debugElement.query(By.css('.qm-qualifying-question__divider')).nativeElement.textContent.trim())
+      .toBe('If your issue is not covered by the options above, raise a query:');
   });
 
   describe('displayError', () => {

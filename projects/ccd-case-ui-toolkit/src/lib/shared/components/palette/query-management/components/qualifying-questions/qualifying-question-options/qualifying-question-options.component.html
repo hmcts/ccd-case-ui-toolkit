@@ -6,7 +6,7 @@
           {{ 'Raise a new query' | rpxTranslate }}
         </h1>
       </legend>
-      <h2 class="govuk-heading-m govuk-!-margin-top-10">
+      <h2 class="govuk-heading-m govuk-!-margin-top-10" *ngIf="showQualifyingQuestionsHeading">
         {{ 'What do you need help to do?' | rpxTranslate }}
       </h2>
 
@@ -23,8 +23,8 @@
             <div class="qm-qualifying-question__divider">{{ 'If your issue is not covered by the options above, raise a query:' | rpxTranslate }}</div>
           </ng-container>
           <div class="govuk-radios__item">
-            <input class="govuk-radios__input" 
-              id="{{qualifyingQuestion.name}}" 
+            <input class="govuk-radios__input"
+              id="{{qualifyingQuestion.name}}"
               name="qualifyingQuestionOption"
               type="radio" [formControl]="qualifyingQuestionsControl"
               [value]="qualifyingQuestion"

@@ -14,6 +14,7 @@ import { QualifyingQuestionService } from '../../../services';
 export class QualifyingQuestionOptionsComponent implements OnInit {
   @Input() public qualifyingQuestionsControl: FormControl;
   @Input() public qualifyingQuestions$: Observable<QualifyingQuestion[]>;
+  @Input() public showQualifyingQuestionsHeading = true;
   @Output() questionSelected = new EventEmitter<QualifyingQuestion>();
 
   public qualifyingQuestionsErrorMessage = QualifyingQuestionsErrorMessage;
