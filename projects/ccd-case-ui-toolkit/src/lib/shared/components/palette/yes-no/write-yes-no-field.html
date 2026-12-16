@@ -1,5 +1,5 @@
 <div [id]="id()" class="govuk-form-group bottom-30" [ngClass]="{'govuk-form-group--error': !yesNoControl.valid && (yesNoControl.dirty || yesNoControl.touched)}">
-	<fieldset class="govuk-fieldset">
+  <fieldset class="govuk-fieldset">
     <legend class="govuk-fieldset__legend">
       <ng-container *ngIf="caseField.label">{{caseField | ccdFieldLabel}}</ng-container>
     </legend>
@@ -9,10 +9,10 @@
     </span>
 
     <div [id]="createElementId('radio')" class="govuk-radios govuk-radios--inline">
-  	  <div class="govuk-radios__item" *ngFor="let value of yesNoValues">
-  	    <input class="govuk-radios__input" [id]="createElementId(value)" [attr.name]="id()" [name]="id()" type="radio" [formControl]="yesNoControl" [value]="value">
+      <div class="govuk-radios__item" *ngFor="let value of yesNoValues">
+        <input class="govuk-radios__input" [id]="createElementId(value)" [attr.name]="id()" [name]="id()" type="radio" [formControl]="yesNoControl" [value]="value">
         <label class="govuk-label govuk-radios__label" [for]="createElementId(value)">{{caseField.label ? ((caseField.originalLabel || caseField.label) | rpxTranslate:null:value) : value}}</label>
-  	  </div>
+      </div>
     </div>
-	</fieldset>
+  </fieldset>
 </div>
