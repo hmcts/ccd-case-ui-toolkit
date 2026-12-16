@@ -1,11 +1,12 @@
 <div class="govuk-form-group bottom-30"
     [ngClass]="{'govuk-form-group--error': !dynamicRadioListControl.valid && dynamicRadioListControl.dirty}" [id]="id()">
-  <fieldset class="govuk-fieldset">
+  @let hintId = 'dynamic-radio-hint-' + id();
+  <fieldset class="govuk-fieldset" [attr.aria-describedby]="caseField.label && caseField.hint_text ? hintId : null">
     <legend class="govuk-fieldset__legend">
-        <ng-container *ngIf="caseField.label">{{(caseField | ccdFieldLabel)}}</ng-container>
-        <ng-container *ngIf="!caseField.label && !caseField.hint_text">{{'Select an option below' | rpxTranslate}}</ng-container>
+      <ng-container *ngIf="caseField.label">{{(caseField | ccdFieldLabel)}}</ng-container>
+      <ng-container *ngIf="!caseField.label">{{(caseField.hint_text || 'Select an option below') | rpxTranslate}}</ng-container>
     </legend>
-    <div class="govuk-hint" *ngIf="caseField.hint_text">{{caseField.hint_text | rpxTranslate}}</div>
+    <div class="govuk-hint" *ngIf="caseField.label && caseField.hint_text" [id]="hintId">{{caseField.hint_text | rpxTranslate}}</div>
     <span class="govuk-error-message"
         *ngIf="dynamicRadioListControl.errors && dynamicRadioListControl.dirty"><span class="govuk-visually-hidden">{{'Error:' | rpxTranslate}}</span> {{(dynamicRadioListControl.errors |
         ccdFirstError)}}</span>

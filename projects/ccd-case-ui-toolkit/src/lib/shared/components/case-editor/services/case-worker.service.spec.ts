@@ -3,7 +3,7 @@ import { of, throwError } from 'rxjs';
 import { AbstractAppConfig } from '../../../../app.config';
 import { HttpError } from '../../../domain';
 import { Caseworker } from '../../../domain/work-allocation/case-worker.model';
-import { StaffUser } from '../../../domain/work-allocation/staff-user.model';
+import { StaffCacheRoleCategory, StaffUser } from '../../../domain/work-allocation/staff-user.model';
 import { HttpErrorService, HttpService } from '../../../services';
 import { CaseworkerService } from './case-worker.service';
 import createSpyObj = jasmine.createSpyObj;
