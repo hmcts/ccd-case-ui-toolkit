@@ -22,10 +22,10 @@ test.describe('Identity writers', () => {
     const host = page.getByTestId('identity-writer-controls');
     await host.locator('#search-org-text').pressSequentially('missing organisation');
     await expect(host.getByText('No results found.', { exact: true })).toBeVisible();
-    await expect(host.getByRole('link', { name: 'Select', exact: true })).toHaveCount(0);
+    await expect(host.getByRole('button', { name: 'Select', exact: true })).toHaveCount(0);
     await expect(page.getByTestId('identity-org-payload')).toHaveText(JSON.stringify({ 'writer-org': { OrganisationID: null, OrganisationName: null } }, null, 2));
     await host.locator('#search-org-text').fill('Alpha');
-    await host.getByRole('link', { name: 'Select', exact: true }).click();
+    await host.getByRole('button', { name: 'Select', exact: true }).click();
     await expect(page.getByTestId('identity-org-payload')).toContainText('ORG-A');
   });
 
@@ -34,7 +34,7 @@ test.describe('Identity writers', () => {
     const host = page.getByTestId('identity-writer-controls');
     await expect(host.getByText('Organisation search is currently unavailable.', { exact: true })).toBeVisible();
     await expect(host.locator('#search-org-text')).toHaveCount(0);
-    await expect(host.getByRole('link', { name: 'Select', exact: true })).toHaveCount(0);
+    await expect(host.getByRole('button', { name: 'Select', exact: true })).toHaveCount(0);
     await expect(page.getByTestId('identity-org-payload')).toHaveText(JSON.stringify({ 'writer-org': { OrganisationID: null, OrganisationName: null } }, null, 2));
   });
 

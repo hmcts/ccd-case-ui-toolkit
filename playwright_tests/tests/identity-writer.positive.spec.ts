@@ -18,14 +18,14 @@ test.describe('Identity writers', () => {
     const host = page.getByTestId('identity-writer-controls');
     const search = host.locator('#search-org-text');
     await search.fill('sw1a1aa');
-    await host.getByRole('link', { name: 'Select', exact: true }).click();
+    await host.getByRole('button', { name: 'Select', exact: true }).click();
     await expect(search).toBeDisabled();
     await expect(page.getByTestId('identity-org-payload')).toHaveText(JSON.stringify({ 'writer-org': { OrganisationID: 'ORG-A', OrganisationName: 'Alpha Legal' } }, null, 2));
-    await host.getByRole('link', { name: 'Clear', exact: true }).click();
+    await host.getByRole('button', { name: 'Clear', exact: true }).click();
     await expect(search).toBeEnabled();
     await expect(page.getByTestId('identity-org-payload')).toHaveText(JSON.stringify({ 'writer-org': { OrganisationID: null, OrganisationName: null } }, null, 2));
     await search.fill('Beta');
-    await host.getByRole('link', { name: 'Select', exact: true }).click();
+    await host.getByRole('button', { name: 'Select', exact: true }).click();
     await expect(page.getByTestId('identity-org-payload')).toHaveText(JSON.stringify({ 'writer-org': { OrganisationID: 'ORG-B', OrganisationName: 'Beta Legal' } }, null, 2));
   });
 
