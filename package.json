@@ -1,6 +1,6 @@
 {
   "name": "@hmcts/ccd-case-ui-toolkit",
-  "version": "7.4.31-documents-count-accessibility-2",
+  "version": "7.4.31-documents-count-accessibility-3",
   "engines": {
     "node": ">=24.22.2"
   },
