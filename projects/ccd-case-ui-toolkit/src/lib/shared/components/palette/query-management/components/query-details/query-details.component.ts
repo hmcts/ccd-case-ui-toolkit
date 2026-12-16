@@ -92,9 +92,16 @@ export class QueryDetailsComponent implements OnChanges, OnInit, OnDestroy {
 
   public hasRespondedToQuery(): boolean {
     const isAwaiting = this.queryResponseStatus === undefined || this.queryResponseStatus === QueryItemResponseStatus.AWAITING;
+
     if (this.queryResponseStatus === QueryItemResponseStatus.CLOSED) {
       this.hasResponded.emit(true);
       return true;
+    }
+
+    if (this.query?.isRaisedByHmctsStaff) {
+      const canReply = this.query.canReplyToStaffQuery(this.isInternalUser() || this.isJudiciaryUser());
+      this.hasResponded.emit(!canReply);
+      return !canReply;
     }
 
     const lastChild = this.query?.children?.[this.query.children.length - 1];
@@ -104,11 +111,6 @@ export class QueryDetailsComponent implements OnChanges, OnInit, OnDestroy {
 
     const isFollowUp = lastMessageType === this.followUpQuery;
     const isRespond = lastChild?.messageType === this.respondToQuery;
-
-    if (this.queryResponseStatus === QueryItemResponseStatus.CLOSED) {
-      this.hasResponded.emit(true);
-      return true;
-    }
 
     if (isFollowUp && this.isMultipleFollowUpEnabled) {
       this.hasResponded.emit(false);

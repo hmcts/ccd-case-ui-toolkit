@@ -64,7 +64,34 @@ export class QueryListItem implements CaseMessage {
     return typeof message.messageIndexInParent === 'number' && message.messageIndexInParent % 2 === 0;
   }
 
+  public get isRaisedByHmctsStaff(): boolean {
+    return this.isHmctsStaff?.trim().toLowerCase() === 'yes';
+  }
+
+  public canReplyToStaffQuery(isStaff: boolean): boolean {
+    const requiredStatus = isStaff ? QueryItemResponseStatus.RESPONDED : QueryItemResponseStatus.AWAITING;
+    return this.responseStatus === requiredStatus;
+  }
+
+  public isResponseToStaffQuery(child: QueryListItem): boolean {
+    const staffFlag = child.isHmctsStaff?.trim().toLowerCase();
+    if (staffFlag) {
+      return staffFlag === 'no';
+    }
+
+    // Older replies may lack the author flag. The professional takes the first turn.
+    const index = this.children.indexOf(child);
+    return index >= 0 && index % 2 === 0;
+  }
+
   public get lastSubmittedDate(): Date {
+    if (this.isRaisedByHmctsStaff) {
+      const lastSubmission = [...this.children].reverse().find((child) =>
+        !this.isResponseToStaffQuery(child)
+      );
+      return new Date((lastSubmission ?? this).createdOn);
+    }
+
     const childrenCount = this.children.length;
     const lastChild = this.children[childrenCount - 1];
 
@@ -115,6 +142,13 @@ export class QueryListItem implements CaseMessage {
   }
 
   public get lastResponseDate(): Date | null {
+    if (this.isRaisedByHmctsStaff) {
+      const lastResponse = [...this.children].reverse().find((child) =>
+        this.isResponseToStaffQuery(child)
+      );
+      return lastResponse ? new Date(lastResponse.createdOn) : null;
+    }
+
     const childrenCount = this.children.length;
     if (childrenCount === 0) {
       return null;
@@ -151,11 +185,15 @@ export class QueryListItem implements CaseMessage {
       return QueryItemResponseStatus.CLOSED;
     }
 
-    const lastMessageType = this.children?.length
-      ? this.children[this.children.length - 1]?.messageType
-      : undefined;
+    const lastChild = this.children?.at(-1);
+    if (this.isRaisedByHmctsStaff) {
+      return lastChild && this.isResponseToStaffQuery(lastChild)
+        ? QueryItemResponseStatus.RESPONDED
+        : QueryItemResponseStatus.AWAITING;
+    }
 
-    if (lastMessageType && lastMessageType === QueryCreateContext.RESPOND) {
+    const lastMessageType = lastChild?.messageType;
+    if (lastMessageType === QueryCreateContext.RESPOND) {
       return QueryItemResponseStatus.RESPONDED;
     } else if (lastMessageType && lastMessageType === QueryCreateContext.FOLLOWUP) {
       return QueryItemResponseStatus.AWAITING;

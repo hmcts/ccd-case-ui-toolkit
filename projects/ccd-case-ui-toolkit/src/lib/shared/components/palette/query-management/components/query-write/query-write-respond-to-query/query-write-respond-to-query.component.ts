@@ -51,7 +51,6 @@ export class QueryWriteRespondToQueryComponent implements OnInit, OnChanges {
     private queryManagementService: QueryManagementService) {}
 
   public ngOnInit(): void {
-    this.queryItemId = this.route.snapshot.params.qid;
     this.caseId = this.route.snapshot.params.cid;
     this.caseNotifier.fetchAndRefresh(this.caseId).pipe(take(1)).subscribe({
       next: (caseDetails) => {
@@ -64,6 +63,7 @@ export class QueryWriteRespondToQueryComponent implements OnInit, OnChanges {
   }
 
   public ngOnChanges(): void {
+    this.queryItemId = this.route.snapshot.params.qid;
     if (!this.caseQueriesCollections || this.caseQueriesCollections.length === 0) {
     // Silent return – this is not an error.
       return;

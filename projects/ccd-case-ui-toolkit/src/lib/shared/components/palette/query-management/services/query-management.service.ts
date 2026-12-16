@@ -13,7 +13,8 @@ import {
   DISPLAY_CONTEXT_READONLY,
   QM_SELECT_FIRST_COLLECTION,
   QM_COLLECTION_PROMPT,
-  CIVIL_JURISDICTION
+  CIVIL_JURISDICTION,
+  IA_JURISDICTION
 } from '../constants/query-management.constants';
 import { FormGroup } from '@angular/forms';
 
@@ -232,6 +233,8 @@ export class QueryManagementService {
   }
 
   private getCollectionSelectionMethod(jurisdiction: string): string {
-    return jurisdiction.toUpperCase() === CIVIL_JURISDICTION ? QM_SELECT_FIRST_COLLECTION : QM_COLLECTION_PROMPT;
+    return [CIVIL_JURISDICTION, IA_JURISDICTION].includes(jurisdiction.toUpperCase())
+      ? QM_SELECT_FIRST_COLLECTION
+      : QM_COLLECTION_PROMPT;
   }
 }
