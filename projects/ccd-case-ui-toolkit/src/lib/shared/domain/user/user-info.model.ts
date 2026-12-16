@@ -13,4 +13,5 @@ export interface UserInfo {
   ssoProvider?: string;
   token?: string;
   name?: string;
+  roleCategory?: string;
 }
