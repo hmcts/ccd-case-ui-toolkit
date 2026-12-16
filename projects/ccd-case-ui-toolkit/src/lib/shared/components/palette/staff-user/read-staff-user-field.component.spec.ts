@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
 
 import { ReadStaffUserFieldComponent } from './read-staff-user-field.component';
@@ -71,7 +71,7 @@ describe('ReadStaffUserFieldComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Alex Staff');
   });
 
-  it('should show an inline loading status until the display name resolves', () => {
+  it('publishes a delayed loading message and the display name in the same status region', fakeAsync(() => {
     const lookup = new Subject<Caseworker>();
     caseworkerService.getUserByIdamId.and.returnValue(lookup.asObservable());
     component.caseField = { value: { idamId: '123' } } as any;
@@ -79,8 +79,17 @@ describe('ReadStaffUserFieldComponent', () => {
     fixture.detectChanges();
 
     const status = fixture.nativeElement.querySelector('output');
-    expect(status.textContent.trim()).toBe('Loading');
+    expect(status.textContent).toBe('');
     expect(fixture.nativeElement.querySelector('ccd-loading-spinner')).toBeNull();
+
+    tick(99);
+    fixture.detectChanges();
+    expect(status.textContent).toBe('');
+
+    tick(1);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('output')).toBe(status);
+    expect(status.textContent).toBe(' Loading');
 
     lookup.next({
       firstName: 'Alex',
@@ -90,10 +99,12 @@ describe('ReadStaffUserFieldComponent', () => {
       location: null,
       roleCategories: []
     });
+    lookup.complete();
     fixture.detectChanges();
 
+    expect(fixture.nativeElement.querySelector('output')).toBe(status);
     expect(status.textContent).toBe('Alex Staff');
-  });
+  }));
 
   it('should render the judicial user display name when caseworker is not found', () => {
     caseworkerService.getUserByIdamId.and.returnValue(of(null));

@@ -1,1 +1,1 @@
-<output [textContent]="isLoading ? ' ' + ('Loading' | rpxTranslate) : displayName"></output>
+<output [textContent]="isLoading && showLoadingStatus() ? ' ' + ('Loading' | rpxTranslate) : displayName"></output>
