@@ -40,3 +40,16 @@ test.describe('Field read boundaries', () => {
     await expect(lines).toHaveCSS('white-space', 'pre-wrap');
   });
 });
+
+test('EXUI-5220 keeps applicant and respondent dates independent in case details', async ({ page }) => {
+  await page.goto('/?host=field-boundaries&unavailable-dates');
+  const applicant = page.getByTestId('applicant1DQSmallClaimHearing');
+  const respondent = page.getByTestId('respondent1DQHearingSmallClaim');
+
+  await expect(applicant.getByText('7 Feb 2026', { exact: true })).toBeVisible();
+  await expect(applicant.getByText('3 Feb 2026', { exact: true })).toBeHidden();
+  await expect(applicant.getByText('4 Feb 2026', { exact: true })).toBeHidden();
+  await expect(respondent.getByText('3 Mar 2026', { exact: true })).toBeVisible();
+  await expect(respondent.getByText('4 Mar 2026', { exact: true })).toBeVisible();
+  await expect(respondent.getByText('7 Mar 2026', { exact: true })).toBeHidden();
+});
