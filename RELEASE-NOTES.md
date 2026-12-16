@@ -1,5 +1,24 @@
 ## RELEASE NOTES
 
+### Version 7.4.34
+EXUI-4646: Give case-list selection checkboxes accessible names
+
+### Version 7.4.33
+**EXUI-4468** Internal Resource Disclosure
+
+### Version 7.4.32
+**EXUI-4468** Internal Resource Disclosure
+
+### Version 7.4.31
+**EXUI-4457** Debugger Statements Found to Be In Use
+
+### Version 7.4.30
+**EXUI-5512** Clicking "English" or "Cymraeg" on Upload Additional Document
+**EXUI-5537** Placeholder labels go blank after switching language mid-event 
+
+### Version 7.4.29
+**EXUI-5613** SRT Changes
+
 ### Version 7.4.28
 **EXUI-5446** Missing Welsh Translations previously present in AAT
 
