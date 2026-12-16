@@ -39,9 +39,9 @@
       </select>
     </div>
 
-    <a class="manual-link bottom-30" *ngIf="!shouldShowDetailFields()" (click)="blankAddress(); $event.preventDefault()" href="#">
+    <button type="button" class="manual-link bottom-30" *ngIf="!shouldShowDetailFields()" (click)="blankAddress()">
       {{"I can't enter a UK postcode" | rpxTranslate}}
-    </a>
+    </button>
   </div>
 
   <ccd-write-complex-type-field

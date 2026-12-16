@@ -9,12 +9,11 @@
     <tr>
       <th *ngFor="let heading of columns" scope="col">
         <span class="text-16">{{columnsAllLabels[heading].label | rpxTranslate}}</span>
-        <a href="#"
-           (click)="sortRowsByColumns(heading); $event.preventDefault()"
-           (keyup.enter)="sortRowsByColumns(heading)"
+        <button type="button"
+           (click)="sortRowsByColumns(heading)"
            class="sort-widget"
            [attr.aria-label]="'Sort ' + columnsAllLabels[heading].label | rpxTranslate"
-           [innerHTML]="sortWidget(columnsAllLabels[heading])"></a>
+           [innerHTML]="sortWidget(columnsAllLabels[heading])"></button>
       </th>
       <th><span class="govuk-visually-hidden">Expand row</span></th>
     </tr>

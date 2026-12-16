@@ -236,7 +236,7 @@ describe('PaginationComponent:', () => {
     expect(controlsDirectives[0].getCurrent()).toBe(1);
     expect(controlsDirectives[1].getCurrent()).toBe(1);
 
-    controls[0].nativeElement.querySelector('.govuk-pagination__next a').click();
+    controls[0].nativeElement.querySelector('.govuk-pagination__next button').click();
     tick();
     fixture.detectChanges();
 
@@ -332,7 +332,7 @@ describe('PaginationComponent:', () => {
       instance.config.currentPage = 2;
       fixture.detectChanges();
 
-      const prevA = fixture.debugElement.query(By.css('.govuk-pagination__prev > a')).nativeElement;
+      const prevA = fixture.debugElement.query(By.css('.govuk-pagination__prev > button')).nativeElement;
       expect(prevA.innerText.replace(/\n/, ' ')).toContain(expected);
       expect(prevA.getAttribute('aria-label')).toBe('Previous page');
     }));
@@ -348,7 +348,7 @@ describe('PaginationComponent:', () => {
       const expected = `${TEST_LABEL} page`;
       fixture.detectChanges();
 
-      const nextA = fixture.debugElement.query(By.css('.govuk-pagination__next > a')).nativeElement;
+      const nextA = fixture.debugElement.query(By.css('.govuk-pagination__next > button')).nativeElement;
       expect(nextA.innerText.replace(/\n/, '')).toContain(expected);
       expect(nextA.getAttribute('aria-label')).toBe('Next page');
 
@@ -383,15 +383,15 @@ describe('PaginationComponent:', () => {
 
       fixture.detectChanges();
 
-      const prevA = fixture.debugElement.query(By.css('.govuk-pagination__prev > a')).nativeElement;
+      const prevA = fixture.debugElement.query(By.css('.govuk-pagination__prev > button')).nativeElement;
       expect(prevA.innerText.replace(/\n/, ' ')).toContain(`Previous ${TEST_LABEL}`);
       expect(prevA.getAttribute('aria-label')).toBe(`Previous page`);
 
-      const nextA = fixture.debugElement.query(By.css('.govuk-pagination__next > a')).nativeElement;
+      const nextA = fixture.debugElement.query(By.css('.govuk-pagination__next > button')).nativeElement;
       expect(nextA.innerText.replace(/\n/, '')).toContain(`Next ${TEST_LABEL}`);
       expect(nextA.getAttribute('aria-label')).toBe(`Next page`);
 
-      const pageA = fixture.debugElement.queryAll(By.css('.govuk-pagination__list li > a'))[0].nativeElement;
+      const pageA = fixture.debugElement.queryAll(By.css('.govuk-pagination__list li > button'))[0].nativeElement;
       expect(pageA.innerText.replace(/\n/, ' ')).toContain(`${TEST_LABEL} 1`);
     }));
 
