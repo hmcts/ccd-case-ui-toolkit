@@ -90,7 +90,7 @@ describe('CaseTimelineComponent', () => {
   ]});
 
   describe('CaseTimelineComponent successfully resolves case view', () => {
-    const $BACK_TO_TIMELINE_LINK = By.css('div>div>ol>li>a');
+    const $BACK_TO_TIMELINE_LINK = By.css('div>div>ol>li>button');
 
     beforeEach(async() => {
       casesService = createSpyObj('casesService', ['getCaseViewV2']);

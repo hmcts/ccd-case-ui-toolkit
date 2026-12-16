@@ -8,7 +8,7 @@
 </div>
 <div class="govuk-button-group">
     <button class="govuk-button" type="button" (click)="save()">Save</button>
-    <a (click)="cancel(); $event.preventDefault()" class="cancel" href="#">Cancel</a>
+    <button type="button" (click)="cancel()" class="cancel">Cancel</button>
 </div>
 
 <ng-template #folder let-cat="cat" let-level="level">

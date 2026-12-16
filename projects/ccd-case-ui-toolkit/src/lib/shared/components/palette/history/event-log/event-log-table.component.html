@@ -12,8 +12,8 @@
     <td>
       <ng-container [ngSwitch]="isPartOfCaseTimeline">
         <div id="case-timeline" *ngSwitchCase="true">
-          <a (click)="caseHistoryClicked(event.id)"
-            *ngIf="event.state_id !== 'Draft' && !isUserExternal" class="text-16 event-link" attr.aria-label="{{getAriaLabelforLink(event, isUserExternal)}}">{{event.event_name | rpxTranslate}}</a>
+          <button type="button" (click)="caseHistoryClicked(event.id)"
+            *ngIf="event.state_id !== 'Draft' && !isUserExternal" class="text-16 event-link" attr.aria-label="{{getAriaLabelforLink(event, isUserExternal)}}">{{event.event_name | rpxTranslate}}</button>
             <span *ngIf=" event.state_id !== 'Draft' && isUserExternal" class="text-16 event-link" attr.aria-label="{{getAriaLabelforLink(event, isUserExternal)}}">{{event.event_name | rpxTranslate}}</span>
           </div>
         <div *ngSwitchCase="false">

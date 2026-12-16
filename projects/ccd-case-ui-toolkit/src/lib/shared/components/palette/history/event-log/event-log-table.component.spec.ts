@@ -56,7 +56,7 @@ describe('EventLogTableComponent', () => {
 
   const $TABLE_HEADERS = By.css('table>thead>tr>th');
   const $TABLE_ROWS = By.css('table>tbody>tr');
-  const $TABLE_ROW_LINKS_TIMELINE = By.css('table>tbody>tr>td>div#case-timeline>a');
+  const $TABLE_ROW_LINKS_TIMELINE = By.css('table>tbody>tr>td>div#case-timeline>button');
   const $TABLE_ROW_LINKS_STANDALONE = By.css('table>tbody>tr>td>div:not(.tooltip)>a');
   const $TABLE_COLUMNS = By.css('table>tbody>tr>td');
   const $TABLE_ROW_LINKS_TIMELINE_EXTERNAL = By.css('table>tbody>tr>td>div>span.event-link');
