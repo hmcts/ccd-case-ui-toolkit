@@ -1,5 +1,8 @@
 ## RELEASE NOTES
 
+### Version 7.4.33
+**EXUI-4468** Internal Resource Disclosure
+
 ### Version 7.4.32
 **EXUI-4468** Internal Resource Disclosure
 
