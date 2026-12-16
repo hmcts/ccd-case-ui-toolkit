@@ -157,7 +157,8 @@ export class WriteCollectionFieldComponent extends AbstractFieldWriteComponent i
 
   public buildIdPrefix(index: number): string {
     const prefix = `${this.idPrefix}${this.caseField.id}_`;
-    if (this.caseField.field_type.collection_field_type?.type === 'Complex') {
+    const collectionFieldType = this.caseField.field_type.collection_field_type?.type;
+    if (collectionFieldType === 'Complex' || collectionFieldType === 'FixedRadioList' || collectionFieldType === 'DynamicRadioList') {
       return `${prefix}${index}_`;
     }
 

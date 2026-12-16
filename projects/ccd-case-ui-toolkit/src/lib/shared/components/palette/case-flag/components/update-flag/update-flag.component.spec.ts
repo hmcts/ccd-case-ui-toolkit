@@ -178,6 +178,18 @@ describe('UpdateFlagComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should render the flag status radios as one named group', () => {
+    component.displayContextParameter = CaseFlagDisplayContextParameter.UPDATE_2_POINT_1;
+    // A flag with status "Requested" shows every status radio button
+    component.formGroup = new FormGroup({
+      selectedManageCaseLocation: new FormControl(selectedFlag3)
+    });
+    fixture.detectChanges();
+    const radioButtons = Array.from(fixture.debugElement.nativeElement.querySelectorAll('input[type="radio"]')) as HTMLInputElement[];
+    expect(radioButtons.length).toBeGreaterThan(1);
+    radioButtons.forEach((radio) => expect(radio.getAttribute('name')).toBe('status'));
+  });
+
   it('should populate the flag comments textarea from English comments field when selected language is English (default)', () => {
     component.selectedFlag = selectedFlag1;
     fixture.detectChanges();

@@ -35,6 +35,14 @@ describe('ConfirmFlagStatusComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should render the flag status radios as one named group', () => {
+    component.defaultStatus = 'Requested';
+    fixture.detectChanges();
+    const radioButtons = Array.from(fixture.debugElement.nativeElement.querySelectorAll('input[type="radio"]')) as HTMLInputElement[];
+    expect(radioButtons.length).toBeGreaterThan(1);
+    radioButtons.forEach((radio) => expect(radio.getAttribute('name')).toBe('selectedStatus'));
+  });
+
   it('should pre-select the flag status according to the default status of "Requested"', () => {
     component.defaultStatus = 'Requested';
     fixture.detectChanges();

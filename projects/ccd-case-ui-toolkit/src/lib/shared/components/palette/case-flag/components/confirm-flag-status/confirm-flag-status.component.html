@@ -9,7 +9,7 @@
         </legend>
         <div class="govuk-radios govuk-radios--conditional govuk-!-margin-bottom-4" data-module="govuk-radios" id="conditional-radios-list">
           <div class="govuk-radios__item" *ngFor="let status of flagCreationStatuses; index as i">
-            <input class="govuk-radios__input" id="flag-status-{{i}}" [name]="selectedStatusControlName"
+            <input class="govuk-radios__input" id="flag-status-{{i}}" [name]="selectedStatusControlName" [attr.name]="selectedStatusControlName"
               type="radio" [value]="status" [formControlName]="selectedStatusControlName"/>
             <label class="govuk-label govuk-radios__label" for="flag-status-{{i}}">
               {{caseFlagStatusEnum[status] | rpxTranslate}}
