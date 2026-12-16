@@ -129,6 +129,26 @@ describe('ActivityService', () => {
     expect(activityService.isEnabled).toBeTruthy();
   });
 
+  for (const mode of [MODES.socket, MODES.socketLongPoll]) {
+    it(`should enable ${mode} without calling the polling endpoint`, () => {
+      activityService.mode = mode;
+
+      expect(activityService.isEnabled).toBeTruthy();
+      expect(httpService.get).not.toHaveBeenCalled();
+    });
+  }
+
+  for (const mode of [MODES.polling, MODES.socket, MODES.socketLongPoll]) {
+    it(`should leave ${mode} disabled when there is no current user`, () => {
+      sessionStorageService.getItem.and.returnValue(null);
+
+      activityService.mode = mode;
+
+      expect(activityService.isEnabled).toBeFalsy();
+      expect(httpService.get).not.toHaveBeenCalled();
+    });
+  }
+
   it('should negotiate a Web PubSub connection with the current authentication options', () => {
     const negotiation = { url: 'wss://example.webpubsub.azure.com/client/hubs/hub' };
     httpService.get.and.returnValue(of(negotiation));

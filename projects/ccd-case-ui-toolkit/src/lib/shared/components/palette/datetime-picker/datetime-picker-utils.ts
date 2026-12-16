@@ -11,3 +11,9 @@ export const CUSTOM_MOMENT_FORMATS: MatDateFormats = {
     monthYearA11yLabel: 'MMMM YYYY',
   },
 };
+
+// Factory function to provide custom moment formats for Angular Material date pickers
+export const customMomentFormatsFactory = (): MatDateFormats => ({
+  parse: { ...CUSTOM_MOMENT_FORMATS.parse },
+  display: { ...CUSTOM_MOMENT_FORMATS.display }
+});
