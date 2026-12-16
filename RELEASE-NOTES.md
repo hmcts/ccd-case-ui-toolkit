@@ -1,5 +1,8 @@
 ## RELEASE NOTES
 
+### Version 7.4.34
+EXUI-4646: Give case-list selection checkboxes accessible names
+
 ### Version 7.4.33
 **EXUI-4468** Internal Resource Disclosure
 
