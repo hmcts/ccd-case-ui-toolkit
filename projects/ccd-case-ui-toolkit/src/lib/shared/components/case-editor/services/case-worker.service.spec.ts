@@ -7,7 +7,6 @@ import { StaffCacheRoleCategory, StaffUser } from '../../../domain/work-allocati
 import { HttpErrorService, HttpService } from '../../../services';
 import { CaseworkerService } from './case-worker.service';
 import createSpyObj = jasmine.createSpyObj;
-import { StaffCacheRoleCategory } from 'ccd-case-ui-toolkit';
 
 describe('CaseworkerService', () => {
   const API_URL = 'http://aggregated.ccd.reform';
