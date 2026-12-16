@@ -13,6 +13,7 @@ import { CaseFlagDisplayContextParameter, CaseFlagFieldState, CaseFlagStatus } f
 import { ReadCaseFlagFieldComponent } from './read-case-flag-field.component';
 import { WriteCaseFlagFieldComponent } from './write-case-flag-field.component';
 import { JurisdictionService, MultipageComponentStateService, SearchService } from '../../../services';
+import { CurrentUserService } from '../../../services/session/current-user.service';
 import { LinkedCasesService } from '../linked-cases/services';
 import createSpyObj = jasmine.createSpyObj;
 import { of } from 'rxjs';
@@ -22,6 +23,7 @@ describe('ReadCaseFlagFieldComponent', () => {
   let fixture: ComponentFixture<ReadCaseFlagFieldComponent>;
   let router: Router;
   let route: ActivatedRoute;
+  const currentUserService = createSpyObj<CurrentUserService>('CurrentUserService', ['getUserInfo']);
   const CASE_TYPES_2 = [
     {
       id: 'Benefit_Xui',
@@ -555,7 +557,8 @@ describe('ReadCaseFlagFieldComponent', () => {
       declarations: [ReadCaseFlagFieldComponent, MockRpxTranslatePipe],
       providers: [
         { provide: ActivatedRoute, useValue: mockRoute },
-        { provide: CaseFlagStateService, useValue: caseFlagStateServiceSpy }
+        { provide: CaseFlagStateService, useValue: caseFlagStateServiceSpy },
+        { provide: CurrentUserService, useValue: currentUserService }
       ]
     })
       .compileComponents();
@@ -589,6 +592,26 @@ describe('ReadCaseFlagFieldComponent', () => {
     expect(component.displayContextParameter).toBe(CaseFlagDisplayContextParameter.READ_EXTERNAL);
     expect(component.caseFlagsExternalUser).toBe(true);
   });
+
+  for (const [context, role, expected] of [
+    [CaseFlagDisplayContextParameter.READ_2_POINT_1, 'caseworker-civil-admin', true],
+    [CaseFlagDisplayContextParameter.READ_2_POINT_1, 'caseworker-civil-judge', true],
+    [CaseFlagDisplayContextParameter.READ_2_POINT_1, 'caseworker-civil-solicitor', false],
+    [CaseFlagDisplayContextParameter.READ_EXTERNAL, 'caseworker-civil-solicitor', false],
+    ['#ARGUMENT(READ)', 'caseworker-civil-admin', false]
+  ] as const) {
+    it(`should set support reason visibility to ${expected} for ${role} in ${context}`, () => {
+      currentUserService.getUserInfo.and.returnValue({ roles: [role] } as ReturnType<CurrentUserService['getUserInfo']>);
+      formGroup.get(flagLauncher1CaseField.id)['component'].caseField = { display_context_parameter: context };
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      const tables: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('ccd-case-flag-table'));
+      expect(tables.length).toBeGreaterThan(1);
+      expect(tables.map(table => table['showAllSupportFlagReasons'] ?? false)).toEqual(tables.map(() => expected));
+    });
+  }
 
   it('should extract all flags-related data from the CaseView object in the snapshot data, grouping flags by groupId', () => {
     // Flags data is grouped by groupId where present, if the user is not external (the default)

@@ -33,6 +33,7 @@
                               [tableCaption]="flagData.flags.partyName"
                               [flagData]="flagData"
                               [firstColumnHeader]="'Party level flags' | rpxTranslate"
+                              [showAllSupportFlagReasons]="showAllSupportFlagReasons"
         ></ccd-case-flag-table>
       </div>
       <div *ngIf="caseLevelCaseFlagData">
@@ -40,6 +41,7 @@
           [tableCaption]="'Case level flags' | rpxTranslate"
           [flagData]="caseLevelCaseFlagData"
           [firstColumnHeader]="'Case flags' | rpxTranslate"
+          [showAllSupportFlagReasons]="showAllSupportFlagReasons"
         ></ccd-case-flag-table>
       </div>
     </ng-container>
