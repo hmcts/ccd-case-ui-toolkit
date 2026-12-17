@@ -3009,7 +3009,7 @@ __metadata:
     "@eslint/eslintrc": "npm:^3.3.7"
     "@eslint/js": "npm:^10.0.0"
     "@hmcts/ccpay-web-component": "npm:6.5.28"
-    "@hmcts/media-viewer": "npm:4.2.50"
+    "@hmcts/media-viewer": "npm:4.2.50-exui-5515-rc1"
     "@ngrx/effects": "npm:^20.1.0"
     "@ngrx/store": "npm:^20.1.0"
     "@ngxmc/datetime-picker": "npm:20.1.0"
@@ -3133,9 +3133,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hmcts/media-viewer@npm:4.2.50":
-  version: 4.2.50
-  resolution: "@hmcts/media-viewer@npm:4.2.50"
+"@hmcts/media-viewer@npm:4.2.50-exui-5515-rc1":
+  version: 4.2.50-exui-5515-rc1
+  resolution: "@hmcts/media-viewer@npm:4.2.50-exui-5515-rc1"
   dependencies:
     "@swimlane/ngx-datatable": "npm:23.0.1"
     moment-timezone: "npm:^0.6.2"
@@ -3157,7 +3157,7 @@ __metadata:
     ngx-chips: 3.0.0
     rpx-xui-translation: 1.2.18
     rxjs: ^7.8.2
-  checksum: 10/642baa810376bca319e325759ed6fb7cbb63f4f70d24afc0b2cf4175acc5623e65c5fba4b50dd72ce1eea00ede6dd65416367286016668c05de2c9a30c9e34c0
+  checksum: 10/5aa0b84e38271261c175f92879fb10160fd9ae611b62d87de5ba9e9b51ec658a26fd2030f7136c7eaf7a270c1e1d0e8e7a15f6d916cd11be1a8f28d600fa1f83
   languageName: node
   linkType: hard
 
