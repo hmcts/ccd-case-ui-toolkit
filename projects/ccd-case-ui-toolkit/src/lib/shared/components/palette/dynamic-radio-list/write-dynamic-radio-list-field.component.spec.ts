@@ -49,7 +49,7 @@ const FORM_GROUP: FormGroup = new FormGroup({});
 
 describe('WriteDynamicRadioListFieldComponent', () => {
 
-  const $RADIO = By.css('.form-group input[type="radio"]');
+  const $RADIO = By.css('.govuk-form-group input[type="radio"]');
 
   let fixture: ComponentFixture<WriteDynamicRadioListFieldComponent>;
   let component: WriteDynamicRadioListFieldComponent;
@@ -97,6 +97,27 @@ describe('WriteDynamicRadioListFieldComponent', () => {
     expect(attr(options[0], 'id')).toEqual('MaritalStatus_M');
     expect(attr(options[1], 'id')).toEqual('MaritalStatus_F');
     expect(attr(options[2], 'id')).toEqual('MaritalStatus_O');
+  });
+
+  it('should use the hint as the radio group legend when the field has no label', () => {
+    component.caseField = { ...CASE_FIELD, label: '', hint_text: 'Which status applies?' } as CaseField;
+    fixture.detectChanges();
+
+    const fieldset = (fixture.nativeElement as HTMLElement).querySelector('fieldset');
+    expect(fieldset.querySelector('legend').textContent.trim()).toBe('Which status applies?');
+    expect(fieldset.hasAttribute('aria-describedby')).toBeFalse();
+    expect(fieldset.querySelector('.govuk-hint')).toBeNull();
+  });
+
+  it('should associate the hint with a labelled radio group', () => {
+    component.caseField = { ...CASE_FIELD, hint_text: 'Choose one option' } as CaseField;
+    fixture.detectChanges();
+
+    const fieldset = (fixture.nativeElement as HTMLElement).querySelector('fieldset');
+    const hint = fieldset.querySelector('.govuk-hint');
+    expect(fieldset.querySelector('legend').textContent.trim()).toBe('X (Optional)');
+    expect(hint.textContent.trim()).toBe('Choose one option');
+    expect(fieldset.getAttribute('aria-describedby')).toBe(hint.id);
   });
 
   // Note: Currently unknown why this is the default for a parent with relevant value

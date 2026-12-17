@@ -16,18 +16,34 @@
 .notification-banner-information {
   background-color: #d4351c;
   border: 5px solid #d4351c;
+
+  .govuk-notification-banner__header {
+    background-color: inherit;
+  }
 }
 .notification-banner-error {
   background-color: #d4351c;
   border: 5px solid #d4351c;
+
+  .govuk-notification-banner__header {
+    background-color: inherit;
+  }
 }
 
 .notification-banner-warning {
   background-color: #912b88;
   border: 5px solid #912b88;
+
+  .govuk-notification-banner__header {
+    background-color: inherit;
+  }
 }
 
 .notification-banner-success {
   background-color: #006435;
   border: 5px solid #006435;
+
+  .govuk-notification-banner__header {
+    background-color: inherit;
+  }
 }
