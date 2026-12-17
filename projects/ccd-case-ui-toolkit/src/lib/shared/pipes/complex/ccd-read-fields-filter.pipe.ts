@@ -12,14 +12,14 @@ import { FieldsUtils } from '../../services/fields/fields.utils';
 })
 export class ReadFieldsFilterPipe implements PipeTransform {
 
-  private static readonly EMPTY_VALUES = [
+  private static readonly EMPTY_VALUES = new Set([
     undefined,
     null,
     '',
     {}
-  ];
+  ]);
 
-  private static readonly ALWAYS_NULL_FIELDS = ['CasePaymentHistoryViewer', 'WaysToPay', 'FlagLauncher', 'ComponentLauncher'];
+  private static readonly ALWAYS_NULL_FIELDS = new Set(['CasePaymentHistoryViewer', 'WaysToPay', 'FlagLauncher', 'ComponentLauncher']);
 
   private static readonly NESTED_TYPES = {
     Complex: ReadFieldsFilterPipe?.isValidComplex,
@@ -34,12 +34,12 @@ export class ReadFieldsFilterPipe implements PipeTransform {
     const type = field.field_type;
     const value = ReadFieldsFilterPipe.getValue(field, values);
 
-    const hasChildrenWithValue = type.complex_fields.find(f => {
+    const hasChildrenWithValue = type.complex_fields.some(f => {
       const willKeep = ReadFieldsFilterPipe.keepField(f, value, true, checkConditionalShowAgainst);
       return willKeep && ReadFieldsFilterPipe.evaluateConditionalShow(f, checkConditionalShowAgainst).hidden !== true;
     });
 
-    return !!hasChildrenWithValue;
+    return hasChildrenWithValue;
   }
 
   private static isValidCollection(field: CaseField, values?: object, checkConditionalShowAgainst?: object): boolean {
@@ -49,7 +49,7 @@ export class ReadFieldsFilterPipe implements PipeTransform {
     }
     const isNotEmpty = Array.isArray(field.value) && field.value.length > 0;
     if (isNotEmpty && field.field_type.collection_field_type.type === 'Complex') {
-      return !!field.value.find(item => {
+      return field.value.some(item => {
         const complexField = plainToClassFromExist(new CaseField(), {
           id: field.field_type.collection_field_type.id,
           field_type: field.field_type.collection_field_type,
@@ -64,7 +64,7 @@ export class ReadFieldsFilterPipe implements PipeTransform {
 
   private static isEmpty(value: any): boolean {
     const fieldValue = value?.hasOwnProperty('list_items')  && value?.hasOwnProperty('value') ? value.value : value;
-    return  ReadFieldsFilterPipe.EMPTY_VALUES.indexOf(fieldValue) !== -1
+    return  ReadFieldsFilterPipe.EMPTY_VALUES.has(fieldValue)
       || fieldValue.length === 0;
   }
 
@@ -136,13 +136,13 @@ export class ReadFieldsFilterPipe implements PipeTransform {
     const collectionItemValue = ReadFieldsFilterPipe.getCollectionItemValue(complexField);
     if (Object.keys(collectionItemValue).length > 0) {
       return {
-        checkConditionalShowAgainst: Object.assign(collectionItemValue, currentValues),
+        checkConditionalShowAgainst: { ...collectionItemValue, ...currentValues },
         formGroupAvailable: false
       };
     }
 
     return {
-      checkConditionalShowAgainst: Object.assign(checkConditionalShowAgainst, currentValues),
+      checkConditionalShowAgainst: { ...checkConditionalShowAgainst, ...currentValues },
       formGroupAvailable: false
     };
   }
@@ -152,7 +152,8 @@ export class ReadFieldsFilterPipe implements PipeTransform {
     currentValues: object
   ): { checkConditionalShowAgainst: any; formGroupAvailable: boolean } {
     return {
-      checkConditionalShowAgainst: Object.assign(checkConditionalShowAgainst, currentValues),
+      // Contexts are local to this render; never copy sibling values into shared form data.
+      checkConditionalShowAgainst: { ...checkConditionalShowAgainst, ...currentValues },
       formGroupAvailable: false
     };
   }
@@ -174,6 +175,11 @@ export class ReadFieldsFilterPipe implements PipeTransform {
     }
 
     if (idPrefix !== '') {
+      // A collection item already supplies its own condition values. Do not rely on
+      // its collection's name having been flattened into the root by another render.
+      if (complexField.parent?.field_type?.type === 'Collection') {
+        return { checkConditionalShowAgainst: currentValues, formGroupAvailable: false };
+      }
       return ReadFieldsFilterPipe.resolvePrefixedConditionalShowContext(checkConditionalShowAgainst, currentValues, idPrefix);
     }
 
@@ -225,7 +231,7 @@ export class ReadFieldsFilterPipe implements PipeTransform {
       return true;
     }
     // We also shouldn't ditch fields that will always come back with a null value.
-    if (this.ALWAYS_NULL_FIELDS.indexOf(field.field_type.type) !== -1) {
+      if (this.ALWAYS_NULL_FIELDS.has(field.field_type.type)) {
       return true;
     }
 
@@ -259,7 +265,7 @@ export class ReadFieldsFilterPipe implements PipeTransform {
       field.hidden = true;
     } else if (field.show_condition) {
       let cond: ShowCondition;
-      if (fieldId && field.show_condition.indexOf(`${fieldId}.`) > -1 && !formGroupAvailable && !!Object.keys(formValue).length) {
+      if (fieldId && field.show_condition.includes(`${fieldId}.`) && !formGroupAvailable && !!Object.keys(formValue).length) {
         const search = `/.*${fieldId}./`;
         const searchRegExp = new RegExp(search, 'g');
         const replaceWith = '';

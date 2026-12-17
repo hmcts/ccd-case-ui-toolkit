@@ -22,6 +22,7 @@ module.exports = {
     '@typescript-eslint/no-inferrable-types': 'off',
     '@typescript-eslint/no-var-requires': 'off',
     '@typescript-eslint/no-require-imports': 'off',
+    'no-debugger': 'error',
     'array-bracket-spacing': 'error',
     'arrow-parens': ['error', 'always'],
     'arrow-spacing': 'error',
@@ -64,6 +65,18 @@ module.exports = {
       'maxEOF': 1
     }],
     'no-prototype-builtins': 'off',
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector:
+          'CallExpression[callee.property.name=/^bypassSecurityTrust/], CallExpression[callee.name=/^bypassSecurityTrust/]',
+        message: 'Avoid bypassSecurityTrust* calls. Use DomSanitizer.sanitize(), DOMPurify, or another approved sanitizer before rendering untrusted HTML.'
+      },
+      {
+        selector: 'AssignmentExpression[left.property.name="innerHTML"]',
+        message: 'Avoid direct innerHTML usage. Prefer Angular interpolation or sanitized rendering.'
+      }
+    ],
     'no-tabs': 'error',
     'no-trailing-spaces': 'error',
     'no-whitespace-before-property': 'error',
