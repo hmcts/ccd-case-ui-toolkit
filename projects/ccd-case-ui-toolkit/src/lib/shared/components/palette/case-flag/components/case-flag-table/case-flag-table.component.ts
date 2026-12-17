@@ -3,6 +3,11 @@ import { PVP_DISPLAY_TEXT, isPvpFlag } from '../../utils/case-flag-priority.util
 import { FlagDetail, FlagsWithFormGroupPath } from '../../domain';
 import { CaseFlagStatus } from '../../enums';
 
+// Support flag codes and their descriptions
+// Reasonable Adjustments	- RA
+// Special Measures	- SM
+// Welsh Translation - CF0014
+// Language Interpretation - PF0015
 const SUPPORT_FLAG_CODE = /^(?:(?:RA|SM)\d{4}|CF0014|PF0015)$/;
 const SUPPORT_FLAG_CATEGORIES = new Set(['Reasonable adjustment', 'Special measure']);
 
@@ -42,6 +47,7 @@ export class CaseFlagTableComponent {
     return this.showAllSupportFlagReasons && !this.caseFlagsExternalUser &&
       (showsExistingReason || status === CaseFlagStatus.ACTIVE || status === CaseFlagStatus.REQUESTED) &&
       !!(flagUpdateComment || flagUpdateComment_cy) &&
-      (SUPPORT_FLAG_CODE.test(flagCode) || (flagCode === 'OT0001' && SUPPORT_FLAG_CATEGORIES.has(path?.[1]?.value)));
+      (SUPPORT_FLAG_CODE.test(flagCode) || (flagCode === 'OT0001' &&
+        (SUPPORT_FLAG_CATEGORIES.has(path?.[0]?.value) || SUPPORT_FLAG_CATEGORIES.has(path?.[1]?.value))));
   }
 }

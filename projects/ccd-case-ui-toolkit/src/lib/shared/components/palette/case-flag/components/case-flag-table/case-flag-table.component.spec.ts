@@ -198,21 +198,17 @@ describe('CaseFlagTableComponent', () => {
     expect(rows[1].textContent).not.toContain('Update Reason');
   });
 
-  it('should display the reason for Other only when it belongs to a support category', () => {
-    const flag = {
-      ...flagData.flags.details[0],
-      flagCode: 'OT0001',
-      status: CaseFlagStatus.REQUESTED,
-      path: [{ value: 'Party' }]
-    };
-    const supportFlag = { ...flag, path: [...flag.path, { value: 'Reasonable adjustment' }] };
-    component.showAllSupportFlagReasons = true;
-
-    expect(component.showStatusReason(supportFlag)).toBe(true);
-    expect(component.showStatusReason(flag)).toBe(false);
-  });
-
   for (const status of [CaseFlagStatus.ACTIVE, CaseFlagStatus.REQUESTED]) {
+    it(`should display the ${status} reason for Other with either support path shape`, () => {
+      const flag = { ...flagData.flags.details[0], flagCode: 'OT0001', status, path: [{ value: 'Party' }] };
+      const category = { value: 'Reasonable adjustment' };
+      component.showAllSupportFlagReasons = true;
+
+      expect(component.showStatusReason({ ...flag, path: [category] })).toBe(true);
+      expect(component.showStatusReason({ ...flag, path: [...flag.path, category] })).toBe(true);
+      expect(component.showStatusReason(flag)).toBe(false);
+    });
+
     it(`should preserve the hidden ${status} reason for external users, earlier versions, and non-support flags`, () => {
       const flag = { ...flagData.flags.details[0], status };
       const supportFlag = { ...flag, flagCode: 'RA0042' };

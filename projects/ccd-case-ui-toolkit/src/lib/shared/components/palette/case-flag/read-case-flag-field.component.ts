@@ -54,11 +54,14 @@ export class ReadCaseFlagFieldComponent extends AbstractFieldReadComponent imple
     // in the FormGroup - only the FlagLauncher field is present)
     if (this.context === PaletteContext.DEFAULT) {
       const userInfo = this.currentUserService.getUserInfo();
-      const roleCategories = userInfo?.roleCategories?.length
+      const hasRoleCategories = !!userInfo?.roleCategories?.length;
+      const roleCategories = hasRoleCategories
         ? userInfo.roleCategories
         : getMappedRoleCategories(userInfo?.roles);
       this.showAllSupportFlagReasons = roleCategories.includes(RoleCategory.ADMIN) ||
-        roleCategories.includes(RoleCategory.JUDICIAL);
+        roleCategories.includes(RoleCategory.JUDICIAL) ||
+        // backup judge check included
+        (!hasRoleCategories && (userInfo?.roles?.includes('caseworker-ia-iacjudge') ?? false));
 
       // Determine the tab this CaseField belongs to (should be only one), from the CaseView object in the snapshot
       // data, and extract all flags-related data from its Flags fields

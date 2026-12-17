@@ -593,13 +593,17 @@ describe('ReadCaseFlagFieldComponent', () => {
     expect(component.caseFlagsExternalUser).toBe(true);
   });
 
-  for (const [role, expected] of [
+  for (const [role, expected, roleCategory] of [
     ['caseworker-civil-admin', true],
     ['caseworker-civil-judge', true],
+    ['caseworker-ia-iacjudge', true],
+    ['caseworker-ia-iacjudge', false, 'LEGAL_OPERATIONS'],
     ['caseworker-civil-solicitor', false]
   ] as const) {
-    it(`should set support reason visibility to ${expected} for ${role}`, () => {
-      currentUserService.getUserInfo.and.returnValue({ roles: [role] } as ReturnType<CurrentUserService['getUserInfo']>);
+    it(`should set support reason visibility to ${expected} for ${role} with ${roleCategory ?? 'no role category'}`, () => {
+      currentUserService.getUserInfo.and.returnValue({
+        roles: [role], roleCategories: roleCategory ? [roleCategory] : undefined
+      } as ReturnType<CurrentUserService['getUserInfo']>);
       formGroup.get(flagLauncher1CaseField.id)['component'].caseField = { display_context_parameter: null };
 
       component.ngOnInit();
