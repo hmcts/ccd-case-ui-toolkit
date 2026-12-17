@@ -593,16 +593,14 @@ describe('ReadCaseFlagFieldComponent', () => {
     expect(component.caseFlagsExternalUser).toBe(true);
   });
 
-  for (const [context, role, expected] of [
-    [CaseFlagDisplayContextParameter.READ_2_POINT_1, 'caseworker-civil-admin', true],
-    [CaseFlagDisplayContextParameter.READ_2_POINT_1, 'caseworker-civil-judge', true],
-    [CaseFlagDisplayContextParameter.READ_2_POINT_1, 'caseworker-civil-solicitor', false],
-    [CaseFlagDisplayContextParameter.READ_EXTERNAL, 'caseworker-civil-solicitor', false],
-    ['#ARGUMENT(READ)', 'caseworker-civil-admin', false]
+  for (const [role, expected] of [
+    ['caseworker-civil-admin', true],
+    ['caseworker-civil-judge', true],
+    ['caseworker-civil-solicitor', false]
   ] as const) {
-    it(`should set support reason visibility to ${expected} for ${role} in ${context}`, () => {
+    it(`should set support reason visibility to ${expected} for ${role}`, () => {
       currentUserService.getUserInfo.and.returnValue({ roles: [role] } as ReturnType<CurrentUserService['getUserInfo']>);
-      formGroup.get(flagLauncher1CaseField.id)['component'].caseField = { display_context_parameter: context };
+      formGroup.get(flagLauncher1CaseField.id)['component'].caseField = { display_context_parameter: null };
 
       component.ngOnInit();
       fixture.detectChanges();

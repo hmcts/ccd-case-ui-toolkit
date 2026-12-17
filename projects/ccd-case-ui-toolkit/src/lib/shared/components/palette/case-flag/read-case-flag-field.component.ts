@@ -53,14 +53,12 @@ export class ReadCaseFlagFieldComponent extends AbstractFieldReadComponent imple
     // If the context is PaletteContext.DEFAULT, the Flags fields need to be located by CaseTab (they won't be present
     // in the FormGroup - only the FlagLauncher field is present)
     if (this.context === PaletteContext.DEFAULT) {
-      if (this.displayContextParameter === CaseFlagDisplayContextParameter.READ_2_POINT_1) {
-        const userInfo = this.currentUserService.getUserInfo();
-        const roleCategories = userInfo?.roleCategories?.length
-          ? userInfo.roleCategories
-          : getMappedRoleCategories(userInfo?.roles);
-        this.showAllSupportFlagReasons = roleCategories.includes(RoleCategory.ADMIN) ||
-          roleCategories.includes(RoleCategory.JUDICIAL);
-      }
+      const userInfo = this.currentUserService.getUserInfo();
+      const roleCategories = userInfo?.roleCategories?.length
+        ? userInfo.roleCategories
+        : getMappedRoleCategories(userInfo?.roles);
+      this.showAllSupportFlagReasons = roleCategories.includes(RoleCategory.ADMIN) ||
+        roleCategories.includes(RoleCategory.JUDICIAL);
 
       // Determine the tab this CaseField belongs to (should be only one), from the CaseView object in the snapshot
       // data, and extract all flags-related data from its Flags fields
@@ -70,8 +68,8 @@ export class ReadCaseFlagFieldComponent extends AbstractFieldReadComponent imple
             // There could be more than one FlagLauncher field instance so an additional check of caseField ID is
             // required to ensure the correct instance is obtained
             (caseField) => caseField.field_type.type === 'FlagLauncher' && caseField.id === this.caseField.id))
-          [0].fields?.reduce((flags, caseField) => FieldsUtils.extractFlagsDataFromCaseField(
-            flags, caseField, caseField.id, caseField), []);
+        [0].fields?.reduce((flags, caseField) => FieldsUtils.extractFlagsDataFromCaseField(
+          flags, caseField, caseField.id, caseField), []);
       }
 
       // Separate the party-level and case-level flags
@@ -94,7 +92,7 @@ export class ReadCaseFlagFieldComponent extends AbstractFieldReadComponent imple
           .filter((f) => f.flags.groupId)
           .reduce((flagsUniqueByGroupId, f) => {
             if (flagsUniqueByGroupId.findIndex(flag => flag.flags.groupId === f.flags.groupId) === -1) {
-            // Set the corresponding grouped flags data
+              // Set the corresponding grouped flags data
               f.flags.details = groupedFlagsData[f.flags.groupId];
               flagsUniqueByGroupId.push(f);
             }
@@ -128,8 +126,8 @@ export class ReadCaseFlagFieldComponent extends AbstractFieldReadComponent imple
           this.pathToFlagsFormGroup = flagLauncherComponent.selectedFlagsLocation.pathToFlagsFormGroup;
           this.flagForSummaryDisplay = this.extractNewFlagToFlagDetailDisplayObject(
             flagLauncherComponent.selectedFlagsLocation);
-        // The FlagLauncher component holds a reference (selectedFlag), which gets set after the selection step of the
-        // Manage Case Flags journey
+          // The FlagLauncher component holds a reference (selectedFlag), which gets set after the selection step of the
+          // Manage Case Flags journey
         } else if ((flagLauncherComponent.caseField.display_context_parameter === CaseFlagDisplayContextParameter.UPDATE ||
           flagLauncherComponent.caseField.display_context_parameter === CaseFlagDisplayContextParameter.UPDATE_2_POINT_1 ||
           flagLauncherComponent.caseField.display_context_parameter === CaseFlagDisplayContextParameter.UPDATE_EXTERNAL) &&
@@ -157,7 +155,7 @@ export class ReadCaseFlagFieldComponent extends AbstractFieldReadComponent imple
     }
   }
 
-  private cleanupNavigationFormAdditions(selectedFlagsLocation: FlagsWithFormGroupPath): void{
+  private cleanupNavigationFormAdditions(selectedFlagsLocation: FlagsWithFormGroupPath): void {
     const path = selectedFlagsLocation.pathToFlagsFormGroup;
     Object.keys(this.formGroup.controls).forEach((controlName) => {
       const control = this.formGroup.get(controlName);
