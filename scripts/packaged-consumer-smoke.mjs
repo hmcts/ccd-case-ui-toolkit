@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { checkPackedFlagContract } from './packed-flag-contract.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist/ccd-case-ui-toolkit');
@@ -22,7 +23,13 @@ function smoke() {
       throw new Error(`Unexpected packed package: ${packageJson.name}`);
     }
 
-    const tarball = JSON.parse(run('npm', ['pack', '--json'], dist))[0].filename;
+    const packResult = JSON.parse(run('npm', ['pack', '--json'], dist));
+    // npm 12 keys pack results by package name. Earlier versions return an array.
+    const packed = Array.isArray(packResult) ? packResult[0] : packResult?.[packageJson.name];
+    const tarball = packed?.filename;
+    if (typeof tarball !== 'string' || tarball.length === 0) {
+      throw new Error(`npm pack did not report a tarball filename for ${packageJson.name}`);
+    }
     cpSync(join(root, 'packaged-consumer'), consumer, { recursive: true });
     const consumerPackage = JSON.parse(readFileSync(join(consumer, 'package.json'), 'utf8'));
     consumerPackage.dependencies = {
@@ -39,6 +46,7 @@ function smoke() {
       writeFileSync(join(consumer, '.yarnrc.yml'), 'nodeLinker: node-modules\nenableScripts: false\nenableImmutableInstalls: false\n');
       process.stdout.write(run(process.execPath, [join(root, '.yarn/releases/yarn-4.5.0.cjs'), 'install'], consumer));
     }
+    checkPackedFlagContract(consumer, evidence);
     process.stdout.write(run('npx', ['ng', 'build'], consumer));
     process.stdout.write(run('npx', ['playwright', 'test'], consumer));
   } finally {

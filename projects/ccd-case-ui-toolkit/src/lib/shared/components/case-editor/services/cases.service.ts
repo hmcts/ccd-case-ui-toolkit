@@ -22,7 +22,8 @@ import { WizardPage } from '../domain';
 import { WizardPageFieldToCaseFieldMapper } from './wizard-page-field-to-case-field.mapper';
 import { CaseEditUtils } from '../case-edit-utils/case-edit.utils';
 import { CaseEditComponent } from '../case-edit';
-import { getUserDetails } from '../../../utils';
+import { CurrentUserService } from '../../../services/session/current-user.service';
+import { getAMRoleName, getMappedRoleCategories } from '../../../utils';
 
 @Injectable()
 export class CasesService {
@@ -109,7 +110,7 @@ export class CasesService {
 
     const artificialDelay: number = this.appConfig.getTimeoutsCaseRetrievalArtificialDelay();
     const timeoutPeriods = this.appConfig.getTimeoutsForCaseRetrieval();
-    if (timeoutPeriods && timeoutPeriods.length > 0 && timeoutPeriods[0] > 0) {
+    if (timeoutPeriods?.length > 0 && timeoutPeriods[0] > 0) {
       http$ = this.retryUtil.pipeTimeoutMechanismOn(http$, artificialDelay, timeoutPeriods);
     } else {
       this.logger.warn('Skipping retry mechanism for case view retrieval.');
@@ -312,16 +313,16 @@ export class CasesService {
   public createChallengedAccessRequest(caseId: string, request: ChallengedAccessRequest): Observable<RoleAssignmentResponse> {
     // Assignment API endpoint
     const camUtils = new CaseAccessUtils();
-    let userInfo = getUserDetails(this.sessionStorageService);
+    let userInfo = CurrentUserService.readUserInfo(this.sessionStorageService);
     if (!userInfo) {
       return throwError(() => new Error('User info not found in session storage'));
     }
 
     // EXUI-4758 - getMappedRoleCategories no longer returns a single string, checks all roles to get the most likely roleCategory
     // Unsure whether we should be using mapped role categories any more - should trust the roleCategories from userInfo if they exist
-    const roleCategories: RoleCategory[] = userInfo.roleCategories || camUtils.getMappedRoleCategories(userInfo.roles);
+    const roleCategories: RoleCategory[] = (userInfo.roleCategories as RoleCategory[]) || getMappedRoleCategories(userInfo.roles);
     // If user has no role categories, default to LEGAL_OPERATIONS
-    const roleName = camUtils.getAMRoleName('challenged', roleCategories?.length > 0 ? roleCategories[0] as RoleCategory : "LEGAL_OPERATIONS");
+    const roleName = getAMRoleName('challenged', roleCategories?.length > 0 ? roleCategories[0] as RoleCategory : RoleCategory.LEGAL_OPERATIONS);
     const beginTime = new Date();
     const endTime = new Date(new Date().setUTCHours(23, 59, 59, 999));
     const id = userInfo.id ? userInfo.id : userInfo.uid;
@@ -345,16 +346,16 @@ export class CasesService {
 
   public createSpecificAccessRequest(caseId: string, sar: SpecificAccessRequest): Observable<RoleAssignmentResponse> {
     const camUtils = new CaseAccessUtils();
-    let userInfo = getUserDetails(this.sessionStorageService);
+    let userInfo = CurrentUserService.readUserInfo(this.sessionStorageService);
     if (!userInfo) {
       return throwError(() => new Error('User info not found in session storage'));
     }
 
     // EXUI-4758 - See above comment
-    const roleCategories: RoleCategory[] = userInfo.roleCategories || camUtils.getMappedRoleCategories(userInfo.roles);
+    const roleCategories: RoleCategory[] = (userInfo.roleCategories as RoleCategory[]) || getMappedRoleCategories(userInfo.roles);
     // EXUI-4758 - Return first roleCategory as the roleCategory for now, unless not present, in which case default to LEGAL_OPERATIONS
-    const roleCategory = roleCategories?.length > 0 ? roleCategories[0] as RoleCategory : "LEGAL_OPERATIONS";
-    const roleName = camUtils.getAMRoleName('specific', roleCategory);
+    const roleCategory = roleCategories?.length > 0 ? roleCategories[0] as RoleCategory : RoleCategory.LEGAL_OPERATIONS;
+    const roleName = getAMRoleName('specific', roleCategory);
     const id = userInfo.id ? userInfo.id : userInfo.uid;
     const payload: RoleRequestPayload = camUtils.getAMPayload(null, id,
       roleName, roleCategory, 'SPECIFIC', caseId, sar, null, null, true);
