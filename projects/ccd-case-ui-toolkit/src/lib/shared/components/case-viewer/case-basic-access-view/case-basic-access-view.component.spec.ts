@@ -3,11 +3,12 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, DebugElement } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { of } from 'rxjs';
+import { NEVER, Subject, of } from 'rxjs';
 import { CaseField, CaseView } from '../../../domain';
 import { CaseReferencePipe } from '../../../pipes/case-reference';
 import { MockRpxTranslatePipe } from '../../../test/mock-rpx-translate.pipe';
 import { CasesService } from '../../case-editor/services';
+import { LoadingSpinnerComponent } from '../../loading-spinner/loading-spinner.component';
 import { CaseBasicAccessViewComponent } from './case-basic-access-view.component';
 import createSpyObj = jasmine.createSpyObj;
 
@@ -71,6 +72,7 @@ describe('CaseBasicAccessViewComponent', () => {
             declarations: [
                 CaseBasicAccessViewComponent,
                 CaseReferencePipe,
+                LoadingSpinnerComponent,
                 MockRpxTranslatePipe,
                 StubComponent
             ],
@@ -95,6 +97,36 @@ describe('CaseBasicAccessViewComponent', () => {
     it('should assign court or hearing centre name', () => {
         expect(component.courtOrHearingCentre).toEqual('dummy-location');
     });
+
+  it('should expose a loading status while the hearing centre lookup is pending', fakeAsync(() => {
+    mockCasesService.getCourtOrHearingCentreName.and.returnValue(NEVER);
+    const pendingFixture = TestBed.createComponent(CaseBasicAccessViewComponent);
+    pendingFixture.componentInstance.caseDetails = CASE_VIEW_WITH_CHALLENGED_ACCESS;
+    pendingFixture.detectChanges();
+
+    tick(100);
+    pendingFixture.detectChanges();
+
+    const status = pendingFixture.nativeElement.querySelector('ccd-loading-spinner output');
+    expect(status?.textContent).toBe('Loading');
+  }));
+
+  it('should remove the loading status when the hearing centre resolves before the announcement', fakeAsync(() => {
+    const lookup = new Subject<{ court_name: string }[]>();
+    mockCasesService.getCourtOrHearingCentreName.and.returnValue(lookup.asObservable());
+    const pendingFixture = TestBed.createComponent(CaseBasicAccessViewComponent);
+    pendingFixture.componentInstance.caseDetails = CASE_VIEW_WITH_CHALLENGED_ACCESS;
+    pendingFixture.detectChanges();
+
+    expect(pendingFixture.nativeElement.querySelector('ccd-loading-spinner output').textContent).toBe('');
+    tick(50);
+    lookup.next([{ court_name: 'Example hearing centre' }]);
+    pendingFixture.detectChanges();
+    tick(100);
+
+    expect(pendingFixture.nativeElement.querySelector('ccd-loading-spinner')).toBeNull();
+    expect(pendingFixture.nativeElement.textContent).toContain('Example Hearing Centre');
+  }));
 
   it('should go to "CANCEL_LINK_DESTINATION" onCancel', fakeAsync(() => {
     component.onCancel();

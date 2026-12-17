@@ -1,10 +1,11 @@
 import { Component, DebugElement, Input, NO_ERRORS_SCHEMA, SimpleChange } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng2-mock-component';
 import { PaginatePipe, PaginationService } from 'ngx-pagination';
+import { Subject } from 'rxjs';
 import { AbstractAppConfig as AppConfig } from '../../../app.config';
 import { PlaceholderService } from '../../directives';
 import {
@@ -19,7 +20,10 @@ import {
   SortOrder
 } from '../../domain';
 import { CaseReferencePipe, SortSearchResultPipe } from '../../pipes';
-import { ActivityService, BrowserService, FieldsUtils, SearchResultViewItemComparatorFactory, SessionStorageService } from '../../services';
+import {
+  ActivityService, BrowserService, FieldsUtils, HttpService, LoadingService, RequestOptionsBuilder,
+  SearchResultViewItemComparatorFactory, SearchService, SessionStorageService
+} from '../../services';
 import { MockRpxTranslatePipe } from '../../test/mock-rpx-translate.pipe';
 import { SearchResultComponent } from './search-result.component';
 import createSpyObj = jasmine.createSpyObj;
@@ -169,6 +173,7 @@ describe('SearchResultComponent', () => {
     let activityService: any;
     let searchHandler;
     let appConfig: any;
+    let httpService: jasmine.SpyObj<HttpService>;
     const caseReferencePipe = new CaseReferencePipe();
     const caseActivityComponent: any = MockComponent({
       selector: 'ccd-activity',
@@ -182,8 +187,10 @@ describe('SearchResultComponent', () => {
 
       searchHandler = createSpyObj('searchHandler', ['applyFilters', 'navigateToCase']);
 
-      appConfig = createSpyObj('appConfig', ['getPaginationPageSize']);
+      appConfig = createSpyObj('appConfig', ['getPaginationPageSize', 'getCaseDataUrl']);
       appConfig.getPaginationPageSize.and.returnValue(25);
+      appConfig.getCaseDataUrl.and.returnValue('/ccd');
+      httpService = createSpyObj<HttpService>('httpService', ['post']);
 
       TestBed
         .configureTestingModule({
@@ -211,6 +218,10 @@ describe('SearchResultComponent', () => {
             { provide: AppConfig, useValue: appConfig },
             { provide: CaseReferencePipe, useValue: caseReferencePipe },
             BrowserService,
+            { provide: HttpService, useValue: httpService },
+            LoadingService,
+            RequestOptionsBuilder,
+            SearchService,
             SessionStorageService
           ]
         })
@@ -243,6 +254,62 @@ describe('SearchResultComponent', () => {
       expect(pagination).toBeTruthy();
       expect(pagination.nativeElement.textContent.trim()).toBe('Showing 1 to 4 of 4 results');
     });
+
+    it('updates the same status when a subsequent search returns zero results', fakeAsync(() => {
+      const status = de.query(By.css('output.notification')).nativeElement;
+      expect(status.textContent).toBe('');
+
+      fixture.componentRef.setInput('resultView', { ...RESULT_VIEW, results: [] });
+      fixture.componentRef.setInput('paginationMetadata', { totalResultsCount: 0, totalPagesCount: 0 });
+      fixture.detectChanges();
+      flush();
+      fixture.detectChanges();
+
+      expect(de.query(By.css('output.notification')).nativeElement).toBe(status);
+      expect(status.textContent).toBe('No cases found. Try using different filters.');
+
+      fixture.componentRef.setInput('resultView', RESULT_VIEW);
+      fixture.componentRef.setInput('paginationMetadata', PAGINATION_METADATA);
+      fixture.detectChanges();
+
+      expect(de.query(By.css('output.notification')).nativeElement).toBe(status);
+      expect(status.textContent).toBe('');
+    }));
+
+    it('clears the mounted status between two empty case searches and announces both responses', fakeAsync(() => {
+      const searchService = TestBed.inject(SearchService);
+      const firstResponse = new Subject<SearchResultView>();
+      const secondResponse = new Subject<SearchResultView>();
+      httpService.post.and.returnValues(firstResponse, secondResponse);
+      const status = de.query(By.css('output.notification')).nativeElement;
+      const message = 'No cases found. Try using different filters.';
+      const emptyResult = { columns: RESULT_VIEW.columns, results: [], hasDrafts: () => false };
+      const showResults = (result: SearchResultView) => {
+        fixture.componentRef.setInput('resultView', result);
+        fixture.componentRef.setInput('paginationMetadata', { totalResultsCount: 0, totalPagesCount: 0 });
+        fixture.detectChanges();
+      };
+
+      searchService.searchCases(CASE_TYPE.id, {}, { PersonFirstName: 'First' }, 'SEARCH').subscribe(showResults);
+      firstResponse.next({ ...emptyResult });
+      firstResponse.complete();
+      flush();
+      fixture.detectChanges();
+      expect(status.textContent).toBe(message);
+
+      searchService.searchCases(CASE_TYPE.id, {}, { PersonFirstName: 'Second' }, 'SEARCH').subscribe(showResults);
+      fixture.detectChanges();
+      expect(de.query(By.css('output.notification')).nativeElement).toBe(status);
+      expect(status.textContent).toBe('');
+
+      secondResponse.next({ ...emptyResult });
+      secondResponse.complete();
+      expect(status.textContent).toBe('');
+      flush();
+      fixture.detectChanges();
+      expect(de.query(By.css('output.notification')).nativeElement).toBe(status);
+      expect(status.textContent).toBe(message);
+    }));
 
     it('should render a table <thead> and <tbody>', () => {
       const table = de.query(By.css('div>table'));
@@ -381,11 +448,6 @@ describe('SearchResultComponent', () => {
 
       const headRow = de.query(By.css('div>table>thead>tr th:nth-child(5)'));
       expect(headRow).toBeNull();
-    });
-
-    it('should not display error message when results present', () => {
-      const error = de.query(By.css('div.notification'));
-      expect(error).toBeFalsy();
     });
 
     it('should emit correct page if go to page triggered', () => {
@@ -872,13 +934,19 @@ describe('SearchResultComponent', () => {
       component.ngOnChanges({ resultView: new SimpleChange(null, RESULT_VIEW, true) });
 
       de = fixture.debugElement;
-      fixture.detectChanges();
     }));
 
-    it('should display error message when no results', () => {
-      const error = de.query(By.css('div.notification'));
-      expect(error).toBeTruthy();
-    });
+    it('mounts an empty status before announcing zero results on the first search', fakeAsync(() => {
+      fixture.detectChanges();
+      const status = de.query(By.css('output.notification')).nativeElement;
+      expect(status.textContent).toBe('');
+
+      flush();
+      fixture.detectChanges();
+
+      expect(de.query(By.css('output.notification')).nativeElement).toBe(status);
+      expect(status.textContent).toBe('No cases found. Try using different filters.');
+    }));
 
     it('should not display table when no results', () => {
       component.paginationMetadata = {

@@ -20,6 +20,13 @@ import { SessionStorageService } from '../../../services/session';
 @Component({
   selector: 'ccd-write-document-field',
   templateUrl: './write-document-field.html',
+  styles: [`
+    .document-upload-label-row {
+      display: flex;
+      align-items: baseline;
+      column-gap: 0.25em;
+    }
+  `],
   standalone: false
 })
 export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent implements OnInit, OnDestroy {
@@ -127,6 +134,10 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
     return this.fileUploadStateService.isUploadInProgress();
   }
 
+  public isUploadingFile(): boolean {
+    return this.fileUploadMessages === WriteDocumentFieldComponent.UPLOAD_WAITING_FILE_STATUS;
+  }
+
   public cancelUpload(): void {
     if (this.fileUploadSubscription) {
       this.fileUploadSubscription.unsubscribe();
@@ -138,10 +149,8 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
   }
 
   public fileValidationsOnTab(): void {
-    if (this.isAMandatoryComponent()) {
-      if (this.validateFormUploadedDocument()) {
-        this.displayFileUploadMessages(WriteDocumentFieldComponent.UPLOAD_ERROR_FILE_REQUIRED);
-      }
+    if (!this.isUploadingFile() && this.isAMandatoryComponent() && this.validateFormUploadedDocument()) {
+      this.displayFileUploadMessages(WriteDocumentFieldComponent.UPLOAD_ERROR_FILE_REQUIRED);
     }
   }
 
@@ -209,15 +218,8 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
       this.updateDocumentForm(null, null, null);
       this.displayFileUploadMessages(WriteDocumentFieldComponent.UPLOAD_ERROR_FILE_REQUIRED);
     } else {
+      this.fileUploadMessages = undefined;
       this.valid = true;
-    }
-  }
-
-  private fileValidations(): void {
-    if (this.isAMandatoryComponent()) {
-      if (this.clickInsideTheDocument && this.validateFormUploadedDocument() && !this.isUpLoadingAFile()) {
-        this.displayFileUploadMessages(WriteDocumentFieldComponent.UPLOAD_ERROR_FILE_REQUIRED);
-      }
     }
   }
 
@@ -236,10 +238,6 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
   private displayFileUploadMessages(fileUploadMessage: string): void {
     this.valid = false;
     this.fileUploadMessages = fileUploadMessage;
-  }
-
-  private isUpLoadingAFile(): boolean {
-    return this.fileUploadMessages === WriteDocumentFieldComponent.UPLOAD_WAITING_FILE_STATUS;
   }
 
   private validateFormUploadedDocument(): boolean {
@@ -402,6 +400,7 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
       );
     }
 
+    this.fileUploadMessages = undefined;
     this.valid = true;
     this.fileUploadStateService.setUploadInProgress(false);
 

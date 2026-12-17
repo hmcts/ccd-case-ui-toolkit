@@ -10,7 +10,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { RpxTranslationConfig, RpxTranslationModule } from 'rpx-xui-translation';
 import { AlertMessageType, AlertService, CaseEditorModule, CaseNotifier, PaletteModule, CaseField } from '../../projects/ccd-case-ui-toolkit/src/public-api';
 import { BannersModule } from '../../projects/ccd-case-ui-toolkit/src/lib/components/banners/banners.module';
@@ -136,13 +136,20 @@ const documentManagementService: Pick<DocumentManagementService, 'parseCaseInfo'
     ? { caseType: 'TestCase', jurisdiction: 'TEST', caseId: launcherCaseReference }
     : null,
   isDocumentSecureModeEnabled: () => new URLSearchParams(window.location.search).has('secure-document-error') || new URLSearchParams(window.location.search).has('secure-document'),
-  uploadFile: (data: FormData) => new URLSearchParams(window.location.search).has('secure-document-error')
-    ? throwError(() => ({ status: 500, error: 'secure service: {"error":"Secure upload rejected"}<EOL>.' }))
-    : (data.get('files') as File | null)?.name === 'fail.pdf'
-      ? throwError(() => ({ status: 502 }))
-      : new URLSearchParams(window.location.search).has('secure-document')
-        ? of({ documents: [{ _links: { self: { href: 'https://document.example/documents/secure' }, binary: { href: 'https://document.example/documents/secure/binary' } }, originalDocumentName: 'secure.pdf', hashToken: 'secure-hash' }] } as any)
-        : of({ _embedded: { documents: [{ _links: { self: { href: 'https://document.example/documents/uploaded' }, binary: { href: 'https://document.example/documents/uploaded/binary' } }, originalDocumentName: 'uploaded.pdf' }] } } as any),
+  uploadFile: (data: FormData) => {
+    const fileName = (data.get('files') as File | null)?.name;
+    if (fileName === 'pending.pdf') {
+      return NEVER;
+    }
+    const params = new URLSearchParams(window.location.search);
+    return params.has('secure-document-error')
+      ? throwError(() => ({ status: 500, error: 'secure service: {"error":"Secure upload rejected"}<EOL>.' }))
+      : fileName === 'fail.pdf'
+        ? throwError(() => ({ status: 502 }))
+        : params.has('secure-document')
+          ? of({ documents: [{ _links: { self: { href: 'https://document.example/documents/secure' }, binary: { href: 'https://document.example/documents/secure/binary' } }, originalDocumentName: 'secure.pdf', hashToken: 'secure-hash' }] } as any)
+          : of({ _embedded: { documents: [{ _links: { self: { href: 'https://document.example/documents/uploaded' }, binary: { href: 'https://document.example/documents/uploaded/binary' } }, originalDocumentName: 'uploaded.pdf' }] } } as any);
+  },
   getDocumentBinaryUrl: (value: any) => value.document_binary_url,
   isHtmlDocument: (value: any) => new URLSearchParams(window.location.search).has('case-file-html') || value?.content_type === 'text/html',
   getMediaViewerInfo: () => JSON.stringify({
@@ -228,7 +235,7 @@ const documentManagementService: Pick<DocumentManagementService, 'parseCaseInfo'
       <div data-testid="address-document-fields"><h2>Address and document lifecycle</h2>
       <section data-testid="address-uk-control"><ccd-field-write [caseField]="addressDocument.uk" [formGroup]="addressDocumentForm" /></section>
       <section data-testid="address-global-control"><ccd-field-write [caseField]="addressDocument.global" [formGroup]="addressDocumentForm" /></section>
-      <section data-testid="document-control"><ccd-field-write [caseField]="addressDocument.document" [formGroup]="addressDocumentForm" /></section>
+      <section data-testid="document-control"><ccd-field-write [caseField]="uploadDocument" [formGroup]="addressDocumentForm" /></section>
       <output data-testid="address-document-values">{{ addressDocumentForm.value | json }}</output></div>
 
       <div data-testid="structured-fields"><h2>Structured field controls</h2>
@@ -356,6 +363,9 @@ class ToolkitTestHost {
   readonly identityForm = new FormGroup({});
   caseNotifierState = 'No case selected';
   readonly addressDocument = addressDocumentFields;
+  readonly uploadDocument = new URLSearchParams(window.location.search).has('mandatory-document')
+    ? this.addressDocument.mandatoryDocument : this.addressDocument.document;
+
   readonly componentLauncher = Object.assign(new CaseField(), { id: 'launcher', label: 'Case file', display_context: 'OPTIONAL', display_context_parameter: '#ARGUMENT(CaseFileView,READONLY)', field_type: { id: 'ComponentLauncher', type: 'ComponentLauncher' }, value: null, acls: [] });
   readonly unsupported = Object.assign(new CaseField(), { id: 'unsupported', label: 'Unsupported', display_context: 'READONLY', field_type: { id: 'Unsupported', type: 'Unsupported' }, value: null });
   readonly unknownLauncher = Object.assign(new CaseField(), { id: 'unknown-launcher', label: 'Unknown launcher', display_context: 'READONLY', display_context_parameter: '#ARGUMENT(NotARegisteredLauncher,READONLY)', field_type: { id: 'ComponentLauncher', type: 'ComponentLauncher' }, value: null });

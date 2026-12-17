@@ -50,6 +50,54 @@ test.describe('Address and document lifecycle', () => {
     await expect(page.getByRole('button', { name: 'uploaded.pdf' })).toBeVisible();
   });
 
+  test('shows upload progress beside the field label and clears it on cancellation', async ({ page }, testInfo) => {
+    await page.goto('/');
+    // ExUI renders the field label as a block.
+    await page.addStyleTag({ content: '.form-label { display: block; }' });
+    const document = page.getByTestId('document-control');
+    const label = document.locator('label[for="supporting-document"]');
+    const status = document.getByRole('status');
+    const upload = document.locator('#supporting-document');
+    await expect(status).toBeEmpty();
+
+    await upload.setInputFiles({ name: 'pending.pdf', mimeType: 'application/pdf', buffer: Buffer.from('pdf') });
+    await expect(status).toMatchAriaSnapshot('- status: Uploading...');
+    await expect(upload).toHaveAccessibleName('Supporting document (Optional)');
+    await expect(document.getByRole('alert')).toHaveCount(0);
+
+    const labelBox = (await label.boundingBox())!;
+    const statusBox = (await status.boundingBox())!;
+    expect(statusBox.y).toBeCloseTo(labelBox.y, 0);
+    expect(statusBox.x).toBeGreaterThanOrEqual(labelBox.x + labelBox.width);
+    await testInfo.attach('Upload status beside the field label', {
+      body: await document.screenshot(),
+      contentType: 'image/png'
+    });
+
+    await document.getByRole('button', { name: 'Cancel upload' }).click();
+    await expect(status).toBeEmpty();
+  });
+
+  test('keeps upload progress visible when tabbing from a mandatory document field', async ({ page }) => {
+    await page.goto('/?mandatory-document');
+    const document = page.getByTestId('document-control');
+    const upload = document.locator('#supporting-document');
+    const status = document.getByRole('status');
+    const alert = document.getByRole('alert', { includeHidden: true });
+
+    await upload.press('Tab');
+    await expect(alert).toHaveText('File required');
+
+    await upload.setInputFiles({ name: 'pending.pdf', mimeType: 'application/pdf', buffer: Buffer.from('pdf') });
+    await expect(status).toHaveText('Uploading...');
+    await upload.press('Tab');
+
+    await expect(document.getByRole('button', { name: 'Cancel upload' })).toBeFocused();
+    await expect(status).toBeVisible();
+    await expect(status).toHaveText('Uploading...');
+    await expect(alert).toBeHidden();
+  });
+
   test('binds the secure document hash with its URLs and filename', async ({ page }) => {
     await page.goto('/?secure-document');
     await page.getByTestId('document-control').locator('#supporting-document').setInputFiles({ name: 'secure.pdf', mimeType: 'application/pdf', buffer: Buffer.from('pdf') });

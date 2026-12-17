@@ -52,11 +52,10 @@
             </tr>
           </tbody>
         </table>
-        <div *ngIf="(simpleOrganisations$ | async)?.length === 0 && (searchOrgValue$ | async)?.length > 2">
-          <div class="no-result-message">
-            {{'No results found.' | rpxTranslate}}
-          </div>
-        </div>
+        @let noResults = (simpleOrganisations$ | async)?.length === 0 && (searchOrgValue$ | async)?.length > 2;
+        <output class="organisation-search-status"
+                [class.no-result-message]="noResults"
+                [textContent]="noResults ? ('No results found.' | rpxTranslate) : ''"></output>
       </div>
       <ng-template #selectedOrganisation>
         <table id="organisation-selected-table" *ngIf="(selectedOrg$ | async) as selectedOrg">
