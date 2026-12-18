@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { CaseTab } from '../../../domain';
+import { CaseTab, RoleCategory } from '../../../domain';
 import { FieldsUtils } from '../../../services/fields';
+import { CurrentUserService } from '../../../services/session/current-user.service';
+import { getMappedRoleCategories } from '../../../utils';
 import { CaseFlagStateService } from '../../case-editor/services/case-flag-state.service';
 import { AbstractFieldReadComponent } from '../base-field/abstract-field-read.component';
 import { PaletteContext } from '../base-field/palette-context.enum';
@@ -23,6 +25,7 @@ export class ReadCaseFlagFieldComponent extends AbstractFieldReadComponent imple
   public flagForSummaryDisplay: FlagDetailDisplay;
   public displayContextParameter: CaseFlagDisplayContextParameter;
   public caseFlagsExternalUser = false;
+  public showAllSupportFlagReasons = false;
   public pathToFlagsFormGroup: string;
   private readonly caseLevelCaseFlagsFieldId = 'caseFlags';
 
@@ -33,7 +36,8 @@ export class ReadCaseFlagFieldComponent extends AbstractFieldReadComponent imple
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private readonly caseFlagStateService: CaseFlagStateService
+    private readonly caseFlagStateService: CaseFlagStateService,
+    private readonly currentUserService: CurrentUserService
   ) {
     super();
   }
@@ -44,10 +48,23 @@ export class ReadCaseFlagFieldComponent extends AbstractFieldReadComponent imple
     const flagLauncherComponent = this.formGroup.get(flagLauncherControlName)?.['component'];
     this.displayContextParameter = flagLauncherComponent?.caseField?.display_context_parameter;
     this.caseFlagsExternalUser = this.displayContextParameter === CaseFlagDisplayContextParameter.READ_EXTERNAL;
+    this.showAllSupportFlagReasons = false;
 
     // If the context is PaletteContext.DEFAULT, the Flags fields need to be located by CaseTab (they won't be present
     // in the FormGroup - only the FlagLauncher field is present)
     if (this.context === PaletteContext.DEFAULT) {
+      // Note - Can comment this out for testing
+      if (this.displayContextParameter === CaseFlagDisplayContextParameter.READ_2_POINT_1) {
+        const userInfo = this.currentUserService.getUserInfo();
+        const hasRoleCategories = !!userInfo?.roleCategories?.length;
+        const roleCategories = hasRoleCategories
+          ? userInfo.roleCategories
+          : getMappedRoleCategories(userInfo?.roles);
+        this.showAllSupportFlagReasons = roleCategories.includes(RoleCategory.ADMIN) ||
+          roleCategories.includes(RoleCategory.JUDICIAL) ||
+          // backup judge check included
+          (!hasRoleCategories && (userInfo?.roles?.includes('caseworker-ia-iacjudge') ?? false));
+      }
       // Determine the tab this CaseField belongs to (should be only one), from the CaseView object in the snapshot
       // data, and extract all flags-related data from its Flags fields
       if (this.route.snapshot.data.case?.tabs) {
@@ -56,8 +73,8 @@ export class ReadCaseFlagFieldComponent extends AbstractFieldReadComponent imple
             // There could be more than one FlagLauncher field instance so an additional check of caseField ID is
             // required to ensure the correct instance is obtained
             (caseField) => caseField.field_type.type === 'FlagLauncher' && caseField.id === this.caseField.id))
-          [0].fields?.reduce((flags, caseField) => FieldsUtils.extractFlagsDataFromCaseField(
-            flags, caseField, caseField.id, caseField), []);
+        [0].fields?.reduce((flags, caseField) => FieldsUtils.extractFlagsDataFromCaseField(
+          flags, caseField, caseField.id, caseField), []);
       }
 
       // Separate the party-level and case-level flags
@@ -80,7 +97,7 @@ export class ReadCaseFlagFieldComponent extends AbstractFieldReadComponent imple
           .filter((f) => f.flags.groupId)
           .reduce((flagsUniqueByGroupId, f) => {
             if (flagsUniqueByGroupId.findIndex(flag => flag.flags.groupId === f.flags.groupId) === -1) {
-            // Set the corresponding grouped flags data
+              // Set the corresponding grouped flags data
               f.flags.details = groupedFlagsData[f.flags.groupId];
               flagsUniqueByGroupId.push(f);
             }
@@ -114,8 +131,8 @@ export class ReadCaseFlagFieldComponent extends AbstractFieldReadComponent imple
           this.pathToFlagsFormGroup = flagLauncherComponent.selectedFlagsLocation.pathToFlagsFormGroup;
           this.flagForSummaryDisplay = this.extractNewFlagToFlagDetailDisplayObject(
             flagLauncherComponent.selectedFlagsLocation);
-        // The FlagLauncher component holds a reference (selectedFlag), which gets set after the selection step of the
-        // Manage Case Flags journey
+          // The FlagLauncher component holds a reference (selectedFlag), which gets set after the selection step of the
+          // Manage Case Flags journey
         } else if ((flagLauncherComponent.caseField.display_context_parameter === CaseFlagDisplayContextParameter.UPDATE ||
           flagLauncherComponent.caseField.display_context_parameter === CaseFlagDisplayContextParameter.UPDATE_2_POINT_1 ||
           flagLauncherComponent.caseField.display_context_parameter === CaseFlagDisplayContextParameter.UPDATE_EXTERNAL) &&
@@ -143,7 +160,7 @@ export class ReadCaseFlagFieldComponent extends AbstractFieldReadComponent imple
     }
   }
 
-  private cleanupNavigationFormAdditions(selectedFlagsLocation: FlagsWithFormGroupPath): void{
+  private cleanupNavigationFormAdditions(selectedFlagsLocation: FlagsWithFormGroupPath): void {
     const path = selectedFlagsLocation.pathToFlagsFormGroup;
     Object.keys(this.formGroup.controls).forEach((controlName) => {
       const control = this.formGroup.get(controlName);

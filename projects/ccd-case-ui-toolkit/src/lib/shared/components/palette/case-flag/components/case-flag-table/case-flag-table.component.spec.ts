@@ -165,6 +165,69 @@ describe('CaseFlagTableComponent', () => {
     expect(tableCellElements[6].textContent).toContain(`Update Reason: ${flagData.flags.details[1].flagUpdateComment}`);
   });
 
+  it('should display recorded reasons for all four statuses in each support flag category', () => {
+    const reason = 'Recorded status reason';
+    const flagCodes = ['RA0042', 'SM0003', 'CF0014', 'PF0015'];
+    const details = flagCodes.flatMap(flagCode => Object.values(CaseFlagStatus).map(status => ({
+      ...flagData.flags.details[1], flagCode, status, flagUpdateComment: reason
+    })));
+    component.showAllSupportFlagReasons = true;
+    component.flagData = { ...flagData, flags: { ...flagData.flags, details } };
+
+    fixture.detectChanges();
+
+    const rows: HTMLTableRowElement[] = Array.from(fixture.nativeElement.querySelectorAll('tbody tr'));
+    expect(rows.map(row => row.cells[1].textContent)).toEqual(details.map(() => jasmine.stringContaining(reason)));
+  });
+
+  it('should display a Welsh-only reason for a support flag and omit the reason label when no reason exists', () => {
+    const welshReason = 'Rheswm wedi ei gofnodi';
+    const flag = {
+      ...flagData.flags.details[1], flagCode: 'CF0014', status: CaseFlagStatus.ACTIVE, flagUpdateComment: null
+    };
+    component.showAllSupportFlagReasons = true;
+    component.flagData = {
+      ...flagData,
+      flags: { ...flagData.flags, details: [{ ...flag, flagUpdateComment_cy: welshReason }, flag] }
+    };
+
+    fixture.detectChanges();
+
+    const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+    expect(rows[0].textContent).toContain(welshReason);
+    expect(rows[1].textContent).not.toContain('Update Reason');
+  });
+
+  for (const status of [CaseFlagStatus.ACTIVE, CaseFlagStatus.REQUESTED]) {
+    it(`should display the ${status} reason for Other with either support path shape`, () => {
+      const flag = { ...flagData.flags.details[0], flagCode: 'OT0001', status, path: [{ value: 'Party' }] };
+      const category = { value: 'Reasonable adjustment' };
+      component.showAllSupportFlagReasons = true;
+
+      expect(component.showStatusReason({ ...flag, path: [category] })).toBe(true);
+      expect(component.showStatusReason({ ...flag, path: [...flag.path, category] })).toBe(true);
+      expect(component.showStatusReason(flag)).toBe(false);
+    });
+
+    it(`should preserve the hidden ${status} reason for external users, earlier versions, and non-support flags`, () => {
+      const flag = { ...flagData.flags.details[0], status };
+      const supportFlag = { ...flag, flagCode: 'RA0042' };
+      component.flagData = { ...flagData, flags: { ...flagData.flags, details: [supportFlag] } };
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).not.toContain(supportFlag.flagUpdateComment);
+
+      component.showAllSupportFlagReasons = true;
+      component.caseFlagsExternalUser = true;
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).not.toContain(supportFlag.flagUpdateComment);
+
+      component.caseFlagsExternalUser = false;
+      component.flagData = { ...flagData, flags: { ...flagData.flags, details: [flag] } };
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).not.toContain(flag.flagUpdateComment);
+    });
+  }
+
   it('should not display "Update Reason: " for internal users if no flag update comment for "Not approved" or "Inactive" flag', () => {
     flagData.flags.details[1].status = CaseFlagStatus.NOT_APPROVED;
     flagData.flags.details[1].flagUpdateComment = null;

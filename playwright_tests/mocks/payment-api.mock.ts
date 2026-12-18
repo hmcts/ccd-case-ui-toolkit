@@ -1,3 +1,5 @@
+import type { UserInfo } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/domain/user/user-info.model';
+
 export const paymentApiResponses: Record<string, unknown> = {
   '/cases/1111222233334444/paymentgroups': { payment_groups: [] },
   '/case-payment-orders?case_ids=1111222233334444': { content: [] },
@@ -5,7 +7,10 @@ export const paymentApiResponses: Record<string, unknown> = {
   '/?ccdCaseNumber=1111222233334444': { refund_list: [] }
 };
 
-export const paymentUser = { roles: 'caseworker', sub: 'caseworker@example.invalid' };
+export const paymentUser: Pick<UserInfo, 'roles' | 'sub'> = {
+  roles: ['caseworker'],
+  sub: 'caseworker@example.invalid'
+};
 
 export const populatedPaymentGroups = {
   payment_groups: [{ payment_group_reference: 'PG-001', fees: [], remissions: [], payments: [{
