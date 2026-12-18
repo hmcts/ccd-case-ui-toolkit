@@ -233,10 +233,11 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
     }
   }
 
-  private setTabNavigationDescription(selectedTabIndex: number = this.selectedTabIndex): void {
+  private setTabNavigationDescription(selectedTabIndex?: number): void {
+    const resolvedSelectedTabIndex = selectedTabIndex ?? this.tabGroup?.selectedIndex ?? this.selectedTabIndex;
     const tabItems = this.tabGroup?._tabHeader?._items?.toArray() ?? [];
     tabItems.forEach((tabItem) => this.renderer.removeAttribute(tabItem.elementRef.nativeElement, 'aria-describedby'));
-    const selectedTab = tabItems[selectedTabIndex]?.elementRef.nativeElement;
+    const selectedTab = tabItems[resolvedSelectedTabIndex]?.elementRef.nativeElement;
     if (selectedTab) {
       this.renderer.setAttribute(selectedTab, 'aria-describedby', this.tabNavigationHelpId);
     }

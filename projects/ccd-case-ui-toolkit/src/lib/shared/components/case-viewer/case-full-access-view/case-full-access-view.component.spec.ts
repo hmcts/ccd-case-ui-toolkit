@@ -2267,6 +2267,18 @@ describe('CaseFullAccessViewComponent - Overview with prepended Tabs', () => {
     expect(selectedTab.getAttribute('aria-describedby')).toBe(caseViewerComponent.tabNavigationHelpId);
   });
 
+  it('uses Material selection when the tab list becomes shorter than the previous selection', () => {
+    caseViewerComponent.onLinkClicked('Hearings');
+    componentFixture.detectChanges();
+    caseViewerComponent.viewerTabs = caseViewerComponent.viewerTabs.slice(0, 2);
+    componentFixture.detectChanges();
+
+    const selectedTab = debugElement.query(By.css('[role="tab"][aria-selected="true"]')).nativeElement as HTMLElement;
+    expect(caseViewerComponent.tabGroup.selectedIndex).toBe(1);
+    expect(selectedTab.textContent.trim()).toBe('Roles and access');
+    expect(selectedTab.getAttribute('aria-describedby')).toBe(caseViewerComponent.tabNavigationHelpId);
+  });
+
   it('selects Summary without giving router anchor scrolling a matching target', () => {
     caseViewerComponent.caseDetails = {
       ...caseViewerComponent.caseDetails,
