@@ -7,6 +7,9 @@ import { createFieldType, newCaseField } from '../../../fixture';
 import { text } from '../../../test/helpers';
 import { MockRpxTranslatePipe } from '../../../test/mock-rpx-translate.pipe';
 import { FieldReadLabelComponent } from './field-read-label.component';
+import { CcdInterpolatePipe } from '../../../pipes/interpolation/ccd-interpolate.pipe';
+import { PlaceholderService } from '../../../directives/substitutor/services/placeholder.service';
+import { FieldsUtils } from '../../../services';
 
 const CASE_FIELD: CaseField = newCaseField('PersonFirstName', 'First name', null, null, 'OPTIONAL')
   .withValue('Johnny').build();
@@ -36,9 +39,13 @@ describe('FieldReadLabelComponent', () => {
         ],
         declarations: [
           FieldReadLabelComponent,
-          MockRpxTranslatePipe
+          MockRpxTranslatePipe,
+          CcdInterpolatePipe
         ],
-        providers: []
+        providers: [
+          { provide: FieldsUtils, useValue: new FieldsUtils() },
+          PlaceholderService
+        ]
       })
       .compileComponents();
 
