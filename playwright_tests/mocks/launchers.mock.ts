@@ -30,13 +30,17 @@ export const caseFlagsLauncher = Object.assign(new CaseField(), {
   id: 'case-flags-launcher', label: 'Case flags', display_context: 'READONLY',
   display_context_parameter: '#ARGUMENT(READ)', field_type: { id: 'FlagLauncher', type: 'FlagLauncher' }, value: null
 });
-export const caseFlagsWorkflowInternalLauncher = Object.assign(new CaseField(), {
+const caseFlagsWorkflowInternalLauncher = Object.assign(new CaseField(), {
   id: 'case-flags-workflow', label: 'Case flags workflow', display_context: 'READONLY',
   display_context_parameter: '#ARGUMENT(READ)', field_type: { id: 'FlagLauncher', type: 'FlagLauncher' }, value: null
 });
-export const caseFlagsWorkflowExternalLauncher = Object.assign(new CaseField(), {
+const caseFlagsWorkflowExternalLauncher = Object.assign(new CaseField(), {
   ...caseFlagsWorkflowInternalLauncher,
   display_context_parameter: '#ARGUMENT(READ,EXTERNAL)'
+});
+const caseFlagsWorkflowVersionedLauncher = Object.assign(new CaseField(), {
+  ...caseFlagsWorkflowInternalLauncher,
+  display_context_parameter: '#ARGUMENT(READ,VERSION2.1)'
 });
 
 export const queryManagementLauncher = launcher('query-management-launcher', 'QueryManagement');
@@ -87,11 +91,12 @@ export const linkedCasesRouteCase = {
   }))
 };
 
-const flagDetail = (id: string, name: string, flagComment: string, status: string, created: string) => ({
+const flagDetail = (id: string, name: string, flagComment: string, status: string, created: string, flagUpdateComment?: string) => ({
   id,
   value: {
     name,
     flagComment,
+    flagUpdateComment,
     flagCode: id,
     hearingRelevant: 'No',
     status,
@@ -108,46 +113,33 @@ const flagsField = (id: string, value: any) => Object.assign(new CaseField(), {
   value
 });
 
-const caseFlagsWorkflowInternalFields = [
-  caseFlagsWorkflowInternalLauncher,
-  flagsField('witnessInternalFlags', {
-    partyName: 'Witness One',
-    roleOnCase: 'Witness',
-    groupId: 'witness-one',
-    details: [flagDetail('PF0021', 'Potentially violent person', 'Use secure waiting room', 'Active', '2025-01-03T10:00:00.000')]
-  }),
-  flagsField('witnessExternalFlags', {
-    partyName: 'Witness One',
-    roleOnCase: 'Witness',
-    groupId: 'witness-one',
-    details: [flagDetail('RA0001', 'Reasonable adjustment', 'Needs step-free access', 'Requested', '2025-01-02T10:00:00.000')]
-  }),
-  flagsField('caseFlags', {
-    details: [flagDetail('CASE001', 'Case-level flag', 'Judge review required', 'Inactive', '2025-01-01T10:00:00.000')]
-  })
-];
+const witnessInternalFlags = flagsField('witnessInternalFlags', {
+  partyName: 'Witness One',
+  roleOnCase: 'Witness',
+  groupId: 'witness-one',
+  details: [flagDetail('PF0021', 'Potentially violent person', 'Use secure waiting room', 'Active', '2025-01-03T10:00:00.000')]
+});
+const witnessExternalFlags = flagsField('witnessExternalFlags', {
+  partyName: 'Witness One',
+  roleOnCase: 'Witness',
+  groupId: 'witness-one',
+  details: [flagDetail('RA0001', 'Reasonable adjustment', 'Needs step-free access', 'Requested', '2025-01-02T10:00:00.000', 'Access request recorded')]
+});
+const caseLevelFlags = flagsField('caseFlags', {
+  details: [flagDetail('CASE001', 'Case-level flag', 'Judge review required', 'Inactive', '2025-01-01T10:00:00.000')]
+});
 
-export const caseFlagsWorkflowInternalRouteCase = {
-  ...launcherRouteCase,
-  tabs: [...launcherRouteCase.tabs, { id: 'case-flags', label: 'Case flags', fields: caseFlagsWorkflowInternalFields }]
-};
+const caseFlagsWorkflow = (flagLauncher: CaseField, fields: CaseField[]) => ({
+  launcher: flagLauncher,
+  routeCase: {
+    ...launcherRouteCase,
+    tabs: [...launcherRouteCase.tabs, { id: 'case-flags', label: 'Case flags', fields: [flagLauncher, ...fields] }]
+  }
+});
 
-export const caseFlagsWorkflowExternalRouteCase = {
-  ...launcherRouteCase,
-  tabs: [...launcherRouteCase.tabs, {
-    id: 'case-flags',
-    label: 'Case flags',
-    fields: [
-      caseFlagsWorkflowExternalLauncher,
-      flagsField('witnessExternalFlags', {
-        partyName: 'Witness One',
-        roleOnCase: 'Witness',
-        groupId: 'witness-one',
-        details: [flagDetail('RA0001', 'Reasonable adjustment', 'Needs step-free access', 'Requested', '2025-01-02T10:00:00.000')]
-      }),
-      flagsField('caseFlags', {
-        details: [flagDetail('CASE001', 'Case-level flag', 'Judge review required', 'Inactive', '2025-01-01T10:00:00.000')]
-      })
-    ]
-  }]
-};
+const internalFields = [witnessInternalFlags, witnessExternalFlags, caseLevelFlags];
+export const caseFlagsWorkflows: ReadonlyMap<string, ReturnType<typeof caseFlagsWorkflow>> = new Map([
+  ['internal', caseFlagsWorkflow(caseFlagsWorkflowInternalLauncher, internalFields)],
+  ['version-2.1', caseFlagsWorkflow(caseFlagsWorkflowVersionedLauncher, internalFields)],
+  ['external', caseFlagsWorkflow(caseFlagsWorkflowExternalLauncher, [witnessExternalFlags, caseLevelFlags])]
+]);

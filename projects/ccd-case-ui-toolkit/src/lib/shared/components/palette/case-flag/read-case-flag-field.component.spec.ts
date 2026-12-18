@@ -23,7 +23,7 @@ describe('ReadCaseFlagFieldComponent', () => {
   let fixture: ComponentFixture<ReadCaseFlagFieldComponent>;
   let router: Router;
   let route: ActivatedRoute;
-  const currentUserService = createSpyObj<CurrentUserService>('CurrentUserService', ['getUserInfo']);
+  let currentUserService: jasmine.SpyObj<CurrentUserService>;
   const CASE_TYPES_2 = [
     {
       id: 'Benefit_Xui',
@@ -546,6 +546,7 @@ describe('ReadCaseFlagFieldComponent', () => {
   let caseFlagStateServiceSpy: jasmine.SpyObj<CaseFlagStateService>;
 
   beforeEach(waitForAsync(() => {
+    currentUserService = createSpyObj<CurrentUserService>('CurrentUserService', ['getUserInfo']);
     caseFlagStateServiceSpy = jasmine.createSpyObj('CaseFlagStateService', ['resetCache']);
     caseFlagStateServiceSpy.formGroup = formGroup;
     caseFlagStateServiceSpy.pageLocation = '../createCaseFlag/createCaseFlagCaseFlagFormPage';
@@ -597,21 +598,39 @@ describe('ReadCaseFlagFieldComponent', () => {
     ['caseworker-civil-admin', true],
     ['caseworker-civil-judge', true],
     ['caseworker-ia-iacjudge', true],
+    ['caseworker-civil', true, 'ADMIN'],
+    ['caseworker-civil', true, 'JUDICIAL'],
     ['caseworker-ia-iacjudge', false, 'LEGAL_OPERATIONS'],
     ['caseworker-civil-solicitor', false]
   ] as const) {
-    it(`should set support reason visibility to ${expected} for ${role} with ${roleCategory ?? 'no role category'}`, () => {
+    it(`should set version 2.1 support reason visibility to ${expected} for ${role} with ${roleCategory ?? 'no role category'}`, () => {
       currentUserService.getUserInfo.and.returnValue({
         roles: [role], roleCategories: roleCategory ? [roleCategory] : undefined
       } as ReturnType<CurrentUserService['getUserInfo']>);
-      formGroup.get(flagLauncher1CaseField.id)['component'].caseField = { display_context_parameter: null };
+      formGroup.get(flagLauncher1CaseField.id)['component'].caseField = {
+        display_context_parameter: CaseFlagDisplayContextParameter.READ_2_POINT_1
+      };
 
       component.ngOnInit();
       fixture.detectChanges();
 
+      expect(component.showAllSupportFlagReasons).toBe(expected);
       const tables: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('ccd-case-flag-table'));
       expect(tables.length).toBeGreaterThan(1);
       expect(tables.map(table => table['showAllSupportFlagReasons'] ?? false)).toEqual(tables.map(() => expected));
+    });
+  }
+
+  for (const displayContextParameter of ['#ARGUMENT(READ)', CaseFlagDisplayContextParameter.READ_EXTERNAL]) {
+    it(`should disable support reasons and skip the user lookup for ${displayContextParameter}`, () => {
+      currentUserService.getUserInfo.calls.reset();
+      component.showAllSupportFlagReasons = true;
+      formGroup.get(flagLauncher1CaseField.id)['component'].caseField = { display_context_parameter: displayContextParameter };
+
+      component.ngOnInit();
+
+      expect(component.showAllSupportFlagReasons).toBe(false);
+      expect(currentUserService.getUserInfo).not.toHaveBeenCalled();
     });
   }
 

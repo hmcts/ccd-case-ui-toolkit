@@ -1,10 +1,16 @@
 import { expect, test as base } from '@playwright/test';
 import { observeBrowserErrors } from './browser-diagnostics';
 import { paymentApiResponses, paymentUser } from '../mocks/payment-api.mock';
+import type { UserInfo } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/domain/user/user-info.model';
 
-export const test = base.extend<{ browserDiagnostics: void; expectedConsoleErrors: string[] }>({
+export const test = base.extend<{
+  browserDiagnostics: void;
+  expectedConsoleErrors: string[];
+  sessionUser: Pick<UserInfo, 'roles' | 'roleCategories' | 'sub'>;
+}>({
   expectedConsoleErrors: [[], { option: true }],
-  browserDiagnostics: [async ({ context, baseURL, expectedConsoleErrors }, use) => {
+  sessionUser: [paymentUser, { option: true }],
+  browserDiagnostics: [async ({ context, baseURL, expectedConsoleErrors, sessionUser }, use) => {
     if (!baseURL) {
       throw new Error('The toolkit host baseURL must be configured');
     }
@@ -13,7 +19,7 @@ export const test = base.extend<{ browserDiagnostics: void; expectedConsoleError
       if (window.location.origin === hostOrigin) {
         sessionStorage.setItem('userDetails', JSON.stringify(user));
       }
-    }, { user: paymentUser, hostOrigin: origin });
+    }, { user: sessionUser, hostOrigin: origin });
     const errors: string[] = [];
     const consoleErrors: string[] = [];
     observeBrowserErrors(context, errors, consoleErrors);
