@@ -43,8 +43,9 @@ void submitType; void submitNotAny;
     moduleResolution: ts.ModuleResolutionKind.Bundler, types: []
   };
   const program = ts.createProgram([fixture], options);
+  // Angular 17-21 emitted root index.d.ts; Angular 22+ emits types/<pkg>.d.ts.
   const packageSource = program.getSourceFiles().find((source) =>
-    /[/\\]@hmcts[/\\]ccd-case-ui-toolkit[/\\]index\.d\.ts$/.test(source.fileName));
+    /[/\\]@hmcts[/\\]ccd-case-ui-toolkit[/\\](?:index\.d\.ts|types[/\\]hmcts-ccd-case-ui-toolkit\.d\.ts)$/.test(source.fileName));
   const flag = packageSource?.statements.find((statement) =>
     ts.isClassDeclaration(statement) && statement.name?.text === 'FlagFieldDisplayPipe');
   if (!flag) throw new Error('Packed FlagFieldDisplayPipe declaration was not found');

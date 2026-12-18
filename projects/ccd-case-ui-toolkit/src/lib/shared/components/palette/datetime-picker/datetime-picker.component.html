@@ -2,18 +2,24 @@
   [ngClass]="{'form-group-error': dateControl && !dateControl.valid && dateControl.dirty && caseFieldLabel}">
   <fieldset>
     <legend>
-      <span class="form-label" *ngIf="caseField.label && caseFieldLabel">{{(caseField | ccdFieldLabel)}}</span>
-      <span class="form-label" *ngIf="!caseFieldLabel">{{caseField.label}}</span>
-      <span class="form-hint" *ngIf="caseField.hint_text">{{caseField.hint_text | rpxTranslate}}</span>
-      <ng-container *ngIf="caseFieldLabel">
+      @if (caseField.label) {
+        <span class="form-label">{{(caseField | ccdFieldLabel)}}</span>
+      }
+      @if (caseField.hint_text) {
+        <span class="form-hint">{{caseField.hint_text | rpxTranslate}}</span>
+      }
+      @if (dateControl && dateControl.errors && dateControl.dirty && !(minError || maxError)) {
         <span class="error-message"
-          *ngIf="dateControl && dateControl.errors && dateControl.dirty && !(minError || maxError)">{{(dateControl.errors
-          | ccdFirstError:caseField.label)}}</span>
-        <span class="error-message" *ngIf="dateControl && dateControl.dirty && minError">{{'This date is older than the
-          minimum date allowed' | rpxTranslate}}</span>
-        <span class="error-message" *ngIf="dateControl && dateControl.dirty && maxError">{{'This date is later than the
-          maximum date allowed' | rpxTranslate}}</span>
-      </ng-container>
+        >{{(dateControl.errors | ccdFirstError:caseField.label)}}</span>
+      }
+      @if (dateControl && dateControl.dirty && minError) {
+        <span class="error-message"
+        >{{'This date is older than the minimum date allowed' | rpxTranslate}}</span>
+      }
+      @if (dateControl && dateControl.dirty && maxError) {
+        <span class="error-message"
+        >{{'This date is later than the maximum date allowed' | rpxTranslate}}</span>
+      }
     </legend>
     <div class="datepicker-container">
       <span [id]="caseField.id + '-format-hint'" class="govuk-visually-hidden">
@@ -21,15 +27,32 @@
       </span>
       <input class="govuk-input" #input
         [attr.aria-label]="caseField.label | rpxTranslate"
-        [attr.aria-describedby]="caseField.id + '-format-hint'"
-        [min]="minDate(caseField)" [max]="maxDate(caseField)" [formControl]="dateControl"
-        [ngxMatDatetimePicker]="picker" (focusin)="focusIn()" (focusout)="focusOut()" (dateChange)="valueChanged()"
-        ng-model-options="{timezone:'utc'}">
+        [attr.aria-describedby]="caseField.id + '-format-hint'"  [min]="minDate(caseField)"
+        [max]="maxDate(caseField)"
+        [formControl]="dateControl"
+        [ngxMatDatetimePicker]="picker"
+        (focusin)="focusIn()"
+        (focusout)="focusOut()"
+        (dateChange)="valueChanged()"
+        ng-model-options="{timezone:'utc'}"
+        >
       <mat-datepicker-toggle matSuffix [for]="picker" id="pickerOpener"></mat-datepicker-toggle>
-      <ngx-mat-datetime-picker #picker [color]="color" [touchUi]="touchUi" [hideTime]="hideTime" [startView]="startView"
-        [stepHour]="stepHour" [stepSecond]="stepSecond" [stepMinute]="stepMinute" [showSeconds]="showSeconds"
-        [showSpinners]="showSpinners" [disableMinute]="disableMinute" [enableMeridian]="enableMeridian"
-        (yearSelected)="yearSelected($event)" (monthSelected)="monthSelected($event)" (opened)="toggleClick()">
+      <ngx-mat-datetime-picker #picker
+        [color]="color"
+        [touchUi]="touchUi"
+        [hideTime]="hideTime"
+        [startView]="startView"
+        [stepHour]="stepHour"
+        [stepSecond]="stepSecond"
+        [stepMinute]="stepMinute"
+        [showSeconds]="showSeconds"
+        [showSpinners]="showSpinners"
+        [disableMinute]="disableMinute"
+        [enableMeridian]="enableMeridian"
+        (yearSelected)="yearSelected($event)"
+        (monthSelected)="monthSelected($event)"
+        (opened)="toggleClick()"
+        >
         <ngx-mat-datepicker-actions>
           <button mat-raised-button color="primary" ngxMatDatepickerApply>Confirm</button>
         </ngx-mat-datepicker-actions>

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { ErrorMessage, Journey } from '../../../../../../domain';
 import { CaseFlagState, FlagDetailDisplayWithFormGroupPath } from '../../../domain';
@@ -14,6 +14,7 @@ import { AbstractJourneyComponent } from '../../../../base-field';
 @Component({
   selector: 'ccd-update-flag-add-translation-form',
   templateUrl: './update-flag-add-translation-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class UpdateFlagAddTranslationFormComponent extends AbstractJourneyComponent implements OnInit, Journey {
@@ -29,8 +30,8 @@ export class UpdateFlagAddTranslationFormComponent extends AbstractJourneyCompon
   public otherFlagDescriptionWelshCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
   public flagCommentsCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
   public flagCommentsWelshCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
-  private flagUpdateCommentsCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
-  private flagUpdateCommentsWelshCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
+  public flagUpdateCommentsCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
+  public flagUpdateCommentsWelshCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
   public updateFlagAddTranslationStepEnum = UpdateFlagAddTranslationStep;
   public readonly caseFlagFormFields = CaseFlagFormFields;
   private readonly textMaxCharLimit = 200;

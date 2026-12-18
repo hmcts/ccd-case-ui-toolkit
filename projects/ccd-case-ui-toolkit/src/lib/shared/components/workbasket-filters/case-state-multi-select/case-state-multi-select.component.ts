@@ -1,10 +1,11 @@
-import { ElementRef, Component, EventEmitter, HostListener, Input, Output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, HostListener, Input, Output, ViewChild } from '@angular/core';
 import { CaseState } from '../../../domain/definition/case-state.model';
 
 @Component({
   selector: 'ccd-case-state-multi-select',
   templateUrl: './case-state-multi-select.component.html',
   styleUrls: ['./case-state-multi-select.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class CaseStateMultiSelectComponent {
