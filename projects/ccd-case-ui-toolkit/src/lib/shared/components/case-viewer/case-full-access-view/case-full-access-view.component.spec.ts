@@ -2233,6 +2233,23 @@ describe('CaseFullAccessViewComponent - Overview with prepended Tabs', () => {
     });
   });
 
+  it('keeps tab names concise and describes keyboard navigation on the selected tab', () => {
+    const tabs = debugElement.queryAll(By.css('[role="tab"]'));
+    caseViewerComponent.onLinkClicked('Overview');
+    componentFixture.detectChanges();
+
+    const selectedTab = debugElement.query(By.css('[role="tab"][aria-selected="true"]')).nativeElement as HTMLElement;
+    const helpId = selectedTab.getAttribute('aria-describedby');
+    const helpText = helpId && componentFixture.nativeElement.querySelector(`#${helpId}`)?.textContent.trim();
+
+    expect(selectedTab.textContent.trim()).toBe('Overview');
+    expect(selectedTab.getAttribute('aria-label')).toBeNull();
+    expect(helpId).toBe(caseViewerComponent.tabNavigationHelpId);
+    expect(helpText).toBe('Use the left and right arrow keys to move between case tabs');
+    expect(tabs.filter((tab) => tab.nativeElement !== selectedTab)
+      .every((tab) => !tab.nativeElement.hasAttribute('aria-describedby'))).toBe(true);
+  });
+
   it('selects Summary without giving router anchor scrolling a matching target', () => {
     caseViewerComponent.caseDetails = {
       ...caseViewerComponent.caseDetails,

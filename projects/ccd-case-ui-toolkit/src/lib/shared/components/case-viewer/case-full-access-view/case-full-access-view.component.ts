@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import {
-  ChangeDetectorRef, Component, Input, NgZone, OnChanges, OnDestroy, OnInit,
-  SimpleChanges, ViewChild
+  AfterViewInit, ChangeDetectorRef, Component, Input, NgZone, OnChanges, OnDestroy, OnInit,
+  Renderer2, SimpleChanges, ViewChild
 } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
@@ -53,12 +53,13 @@ interface ViewerTab {
   styleUrls: ['./case-full-access-view.component.scss'],
   standalone: false
 })
-export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges {
+export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   public static readonly ORIGIN_QUERY_PARAM = 'origin';
   public static readonly TRIGGER_TEXT_START = 'Go';
   public static readonly TRIGGER_TEXT_CONTINUE = 'Ignore Warning and Go';
   public static readonly UNICODE_SPACE = '%20';
   public static readonly EMPTY_SPACE = ' ';
+  private static tabsHelpIdSequence = 0;
   private readonly HEARINGS_TAB_LABEL = 'Hearings';
 
   @Input() public hasPrint = true;
@@ -92,6 +93,7 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
   private subs: Subscription[] = [];
   public eventId: string;
   public isEventButtonClicked: boolean = false;
+  public readonly tabNavigationHelpId = `case-tabs-help-${CaseFullAccessViewComponent.tabsHelpIdSequence++}`;
 
   public callbackErrorsSubject: Observable<any>;
   @ViewChild('tabGroup', { static: false }) public tabGroup: MatTabGroup;
@@ -115,7 +117,8 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
     private readonly loadingService: LoadingService,
     private readonly linkedCasesService: LinkedCasesService,
     private readonly caseFlagStateService: CaseFlagStateService,
-    private zone: NgZone
+    private zone: NgZone,
+    private readonly renderer: Renderer2
   ) {
   }
 
@@ -186,9 +189,32 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
     this.subs.forEach((s) => s.unsubscribe());
   }
 
+  public ngAfterViewInit(): void {
+    this.setTabNavigationDescription();
+    const tabItems = this.tabGroup?._tabHeader?._items;
+    if (tabItems) {
+      this.subs.push(tabItems.changes.subscribe(() => this.setTabNavigationDescription()));
+    }
+    if (this.tabGroup?.selectedIndexChange) {
+      this.subs.push(this.tabGroup.selectedIndexChange.subscribe((selectedIndex) => {
+        this.selectedTabIndex = selectedIndex;
+        this.setTabNavigationDescription(selectedIndex);
+      }));
+    }
+  }
+
   public unsubscribe(subscription: any) {
     if (subscription) {
       subscription.unsubscribe();
+    }
+  }
+
+  private setTabNavigationDescription(selectedTabIndex: number = this.selectedTabIndex): void {
+    const tabItems = this.tabGroup?._tabHeader?._items?.toArray() ?? [];
+    tabItems.forEach((tabItem) => this.renderer.removeAttribute(tabItem.elementRef.nativeElement, 'aria-describedby'));
+    const selectedTab = tabItems[selectedTabIndex]?.elementRef.nativeElement;
+    if (selectedTab) {
+      this.renderer.setAttribute(selectedTab, 'aria-describedby', this.tabNavigationHelpId);
     }
   }
 
@@ -208,6 +234,7 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
       this.selectedTabIndex = index;
       if (this.tabGroup) {
         this.tabGroup.selectedIndex = index;
+        this.setTabNavigationDescription(index);
       }
     }
   }
@@ -425,6 +452,7 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
     if (targetTabIndex > -1) {
       this.selectedTabIndex = targetTabIndex;
       this.tabGroup.selectedIndex = targetTabIndex;
+      this.setTabNavigationDescription(targetTabIndex);
     }
   }
 
