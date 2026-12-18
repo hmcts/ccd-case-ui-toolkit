@@ -57,7 +57,7 @@
   <div class="column-full">
     <ng-container *ngIf="hasTabsPresent()">
       <!-- Let Material generate header IDs so URL tab fragments do not trigger anchor scrolling. -->
-      <span [id]="tabNavigationHelpId" class="govuk-visually-hidden">
+      <span [id]="tabNavigationHelpId" class="govuk-visually-hidden" hidden>
         {{'Use the left and right arrow keys to move between case tabs' | rpxTranslate}}
       </span>
       <mat-tab-group #tabGroup animationDuration="0ms" (selectedIndexChange)="tabChanged($event)" [disableRipple]="true" [(selectedIndex)]="selectedTabIndex"

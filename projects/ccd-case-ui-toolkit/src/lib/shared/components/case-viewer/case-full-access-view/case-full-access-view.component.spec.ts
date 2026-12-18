@@ -2246,8 +2246,25 @@ describe('CaseFullAccessViewComponent - Overview with prepended Tabs', () => {
     expect(selectedTab.getAttribute('aria-label')).toBeNull();
     expect(helpId).toBe(caseViewerComponent.tabNavigationHelpId);
     expect(helpText).toBe('Use the left and right arrow keys to move between case tabs');
+    expect(componentFixture.nativeElement.querySelector(`#${helpId}`).hasAttribute('hidden')).toBe(true);
     expect(tabs.filter((tab) => tab.nativeElement !== selectedTab)
       .every((tab) => !tab.nativeElement.hasAttribute('aria-describedby'))).toBe(true);
+  });
+
+  it('attaches keyboard navigation help when the tab group is created after view initialisation', () => {
+    const existingViewerTabs = caseViewerComponent.viewerTabs;
+    caseViewerComponent.viewerTabs = [];
+    componentFixture.detectChanges();
+
+    mockLocation.path.and.returnValue('/cases/case-details/TEST/TestAddressBookCase/1620409659381330#unknown-tab');
+    caseViewerComponent.viewerTabs = existingViewerTabs;
+    caseViewerComponent.ngOnChanges({
+      caseDetails: new SimpleChange(caseViewerComponent.caseDetails, caseViewerComponent.caseDetails, false)
+    });
+    componentFixture.detectChanges();
+
+    const selectedTab = debugElement.query(By.css('[role="tab"][aria-selected="true"]')).nativeElement as HTMLElement;
+    expect(selectedTab.getAttribute('aria-describedby')).toBe(caseViewerComponent.tabNavigationHelpId);
   });
 
   it('selects Summary without giving router anchor scrolling a matching target', () => {

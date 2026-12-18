@@ -91,6 +91,8 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
   private readonly caseFlagsReadExternalMode = '#ARGUMENT(READ,EXTERNAL)';
   private readonly potentiallyViolentPersonFlagPrefix = `${PVP_DISPLAY_TEXT}.`;
   private subs: Subscription[] = [];
+  private tabNavigationSubscriptions: Subscription[] = [];
+  private tabGroupWithNavigationDescription: MatTabGroup;
   public eventId: string;
   public isEventButtonClicked: boolean = false;
   public readonly tabNavigationHelpId = `case-tabs-help-${CaseFullAccessViewComponent.tabsHelpIdSequence++}`;
@@ -169,6 +171,7 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
       this.init();
       this.crf.detectChanges();
       this.organiseTabPosition();
+      this.initialiseTabNavigationDescription();
     }
   }
 
@@ -187,16 +190,37 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
     this.unsubscribe(this.errorSubscription);
     this.unsubscribe(this.subscription);
     this.subs.forEach((s) => s.unsubscribe());
+    this.tabNavigationSubscriptions.forEach((s) => s.unsubscribe());
   }
 
   public ngAfterViewInit(): void {
+    this.initialiseTabNavigationDescription();
+  }
+
+  private initialiseTabNavigationDescription(): void {
+    if (!this.tabGroup) {
+      this.tabNavigationSubscriptions.forEach((s) => s.unsubscribe());
+      this.tabNavigationSubscriptions = [];
+      this.tabGroupWithNavigationDescription = undefined;
+      return;
+    }
+
+    if (this.tabGroupWithNavigationDescription === this.tabGroup) {
+      this.setTabNavigationDescription();
+      return;
+    }
+
+    this.tabNavigationSubscriptions.forEach((s) => s.unsubscribe());
+    this.tabNavigationSubscriptions = [];
+    this.tabGroupWithNavigationDescription = this.tabGroup;
     this.setTabNavigationDescription();
-    const tabItems = this.tabGroup?._tabHeader?._items;
+
+    const tabItems = this.tabGroup._tabHeader?._items;
     if (tabItems) {
-      this.subs.push(tabItems.changes.subscribe(() => this.setTabNavigationDescription()));
+      this.tabNavigationSubscriptions.push(tabItems.changes.subscribe(() => this.setTabNavigationDescription()));
     }
     if (this.tabGroup?.selectedIndexChange) {
-      this.subs.push(this.tabGroup.selectedIndexChange.subscribe((selectedIndex) => {
+      this.tabNavigationSubscriptions.push(this.tabGroup.selectedIndexChange.subscribe((selectedIndex) => {
         this.selectedTabIndex = selectedIndex;
         this.setTabNavigationDescription(selectedIndex);
       }));
