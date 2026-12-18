@@ -8,7 +8,7 @@
                  [checked]="allOnPageSelected()" [disabled]="!canAnyBeShared()" />
           <!-- The GOV.UK label pseudo-elements provide the visible checkbox; only its text is visually hidden. -->
           <label class="govuk-label govuk-checkboxes__label" for="select-all">
-            <span class="govuk-visually-hidden">Select all cases</span>
+            <span class="govuk-visually-hidden">{{'Select all cases' | rpxTranslate}}</span>
           </label>
         </div>
       </td>
@@ -20,11 +20,13 @@
       <tr data-selector="table-row" class="govuk-table__row">
         <td data-selector="table-header" class="govuk-table__header" scope="row" *ngIf="selectionEnabled">
           <div class="govuk-checkboxes__item">
-            <input class="govuk-checkboxes__input" id="select-{{ c[tableConfig.idField] || i }}" name="select-{{ c[tableConfig.idField] || i }}"
+            @let caseId = c[tableConfig.idField]?.toString();
+            @let checkboxId = caseId && caseId !== 'all' ? 'select-' + caseId : 'case-row-select-' + i;
+            <input class="govuk-checkboxes__input" [id]="checkboxId" [name]="checkboxId"
                   type="checkbox" (change)="changeSelection(c)" [checked]="isSelected(c)" [disabled]="!canBeShared(c)" (keyup)="onKeyUp($event, c)" />
             <!-- The GOV.UK label pseudo-elements provide the visible checkbox; only its text is visually hidden. -->
-            <label class="govuk-label govuk-checkboxes__label" for="select-{{ c[tableConfig.idField] || i }}">
-              <span class="govuk-visually-hidden">Select case {{ c[tableConfig.idField] || i }}</span>
+            <label class="govuk-label govuk-checkboxes__label" [attr.for]="checkboxId">
+              <span class="govuk-visually-hidden">{{'Select case' | rpxTranslate}} {{caseId || i + 1}}</span>
             </label>
           </div>
         </td>
