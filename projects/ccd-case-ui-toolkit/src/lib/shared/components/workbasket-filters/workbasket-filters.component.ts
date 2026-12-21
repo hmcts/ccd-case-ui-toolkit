@@ -390,7 +390,7 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
     const selectedJurisdictionId = this.getSelectedJurisdictionId(routeSnapshot);
     if (selectedJurisdictionId) {
       this.selected.jurisdiction = this.jurisdictions.find(j => selectedJurisdictionId === j.id);
-      if (this.selected.jurisdiction && this.selected.jurisdiction.caseTypes.length > 0) {
+      if (this.selected.jurisdiction?.caseTypes.length) {
         this.selectedJurisdictionCaseTypes = this.selected.jurisdiction.caseTypes;
         this.selected.caseType = this.selectCaseType(this.selected, this.selectedJurisdictionCaseTypes, routeSnapshot);
         if (this.selected.caseType) {
