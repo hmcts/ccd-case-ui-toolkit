@@ -2911,7 +2911,7 @@ __metadata:
     "@eslint/eslintrc": "npm:^3.3.7"
     "@eslint/js": "npm:^10.0.0"
     "@hmcts/ccpay-web-component": "npm:6.5.28"
-    "@hmcts/media-viewer": "npm:4.2.50-5630.1"
+    "@hmcts/media-viewer": "npm:4.2.50-5630.3"
     "@ngrx/effects": "npm:^20.1.0"
     "@ngrx/store": "npm:^20.1.0"
     "@ngxmc/datetime-picker": "npm:20.1.0"
@@ -2990,7 +2990,7 @@ __metadata:
     rollup-plugin-commonjs: "npm:^9.1.8"
     rollup-plugin-node-resolve: "npm:^3.0.0"
     rollup-plugin-typescript: "npm:^1.0.0"
-    rpx-xui-translation: "npm:1.2.19-5630.2"
+    rpx-xui-translation: "npm:1.2.19-5630.3"
     rxjs: "npm:^7.8.2"
     rxjs-compat: "npm:^6.6.7"
     sass: "npm:^1.54.0"
@@ -3035,9 +3035,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hmcts/media-viewer@npm:4.2.50-5630.1":
-  version: 4.2.50-5630.1
-  resolution: "@hmcts/media-viewer@npm:4.2.50-5630.1"
+"@hmcts/media-viewer@npm:4.2.50-5630.3":
+  version: 4.2.50-5630.3
+  resolution: "@hmcts/media-viewer@npm:4.2.50-5630.3"
   dependencies:
     "@swimlane/ngx-datatable": "npm:23.0.1"
     moment-timezone: "npm:^0.6.2"
@@ -3059,7 +3059,7 @@ __metadata:
     ngx-chips: 3.0.0
     rpx-xui-translation: 1.2.19-5630.2
     rxjs: ^7.8.2
-  checksum: 10/e6bdc5acd2fb389f7533fb5af31a31d9f615cf1319411cd2b5eab5701c21b0e5006050f4c861a979f8f2fac1d214e0ca9281a4a4f819ab863d25e41a2e9666c3
+  checksum: 10/2298fdb7d066a640f85a286ddc7140a448bcb133aef10a0de4180d7760aab173443d12f477230ed59746c81a66666aa2310fcc2455eb8d5147b4bc2b167719bd
   languageName: node
   linkType: hard
 
@@ -18745,9 +18745,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rpx-xui-translation@npm:1.2.19-5630.2":
-  version: 1.2.19-5630.2
-  resolution: "rpx-xui-translation@npm:1.2.19-5630.2"
+"rpx-xui-translation@npm:1.2.19-5630.3":
+  version: 1.2.19-5630.3
+  resolution: "rpx-xui-translation@npm:1.2.19-5630.3"
   dependencies:
     dexie: "npm:^4.4.4"
     luxon: "npm:^2.5.2"
@@ -18756,7 +18756,7 @@ __metadata:
     "@angular/common": ^20.3.35
     "@angular/core": ^20.3.35
     rxjs: ^7.8.0
-  checksum: 10/de9da2526a0748f251a8fff8926e93ae0d0eef095f9a7cee8bee33b857a4e35f74e48ebda13bcbac4900ca2da9a0d39bfe4cf7b6df994e3d7a04506d7e620278
+  checksum: 10/9c00c88cdeef070a2d8441ab2ff5d7b4fc845c9a4044456ffccac4277664658a28817fecfe8afb214e89178a156d0188fdef85d8a1901f2df94ce0c012a1af3b
   languageName: node
   linkType: hard
 
