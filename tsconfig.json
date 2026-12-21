@@ -1,8 +1,6 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "baseUrl": "./",
-    "downlevelIteration": true,
     "outDir": "./dist/out-tsc",
     "sourceMap": true,
     "declaration": false,
@@ -18,20 +16,17 @@
     "typeRoots": [
       "node_modules/@types"
     ],
-    "lib": [
-      "ES2022",
-      "dom"
-    ],
     "paths": {
       "@hmcts/ccd-case-ui-toolkit/json-utils": [
-        "projects/ccd-case-ui-toolkit/json-utils/public-api.ts"
+        "./projects/ccd-case-ui-toolkit/json-utils/public-api.ts"
       ],
       "ccd-case-ui-toolkit": [
-        "dist/ccd-case-ui-toolkit"
+        "./dist/ccd-case-ui-toolkit"
       ],
       "ccd-case-ui-toolkit/*": [
-        "dist/ccd-case-ui-toolkit/*"
+        "./dist/ccd-case-ui-toolkit/*"
       ]
-    }
+    },
+    "strict": false
   }
 }
