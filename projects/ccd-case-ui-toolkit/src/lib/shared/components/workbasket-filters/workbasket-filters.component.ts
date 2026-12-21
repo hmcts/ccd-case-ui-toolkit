@@ -393,11 +393,9 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
           let applyWhenDefinitionsLoad = false;
           let selectedStateReady = false;
           this.onCaseTypeIdChange(false, () => {
-            if (selectedStateReady) {
-              this.applyInitialFilters(init, preserveAlerts);
-            } else {
+            this.applyInitialFiltersWhenReady(init, preserveAlerts, selectedStateReady, () => {
               applyWhenDefinitionsLoad = true;
-            }
+            });
           });
           this.selected.caseState = resetCaseState
             ? []
@@ -421,6 +419,19 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
   private applyInitialFilters(init: boolean, preserveAlerts: boolean): void {
     this.initialApplyContext = { preserveAlerts };
     this.apply(init);
+  }
+
+  private applyInitialFiltersWhenReady(
+    init: boolean,
+    preserveAlerts: boolean,
+    selectedStateReady: boolean,
+    deferInitialApply: () => void
+  ): void {
+    if (selectedStateReady) {
+      this.applyInitialFilters(init, preserveAlerts);
+    } else {
+      deferInitialApply();
+    }
   }
 
   private selectCaseStates(caseType: CaseTypeLite, routeSnapshot: ActivatedRouteSnapshot): CaseState[] {
