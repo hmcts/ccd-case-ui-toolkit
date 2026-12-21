@@ -2251,6 +2251,19 @@ describe('CaseFullAccessViewComponent - Overview with prepended Tabs', () => {
       .every((tab) => !tab.nativeElement.hasAttribute('aria-describedby'))).toBe(true);
   });
 
+  it('moves keyboard navigation help when focus changes without changing selection', () => {
+    caseViewerComponent.onLinkClicked('Hearings');
+    componentFixture.detectChanges();
+
+    caseViewerComponent.tabGroup.focusChange.emit({ index: 0 } as any);
+    componentFixture.detectChanges();
+
+    const tabs = debugElement.queryAll(By.css('[role="tab"]'));
+    expect(tabs[4].nativeElement.getAttribute('aria-selected')).toBe('true');
+    expect(tabs[0].nativeElement.getAttribute('aria-describedby')).toBe(caseViewerComponent.tabNavigationHelpId);
+    expect(tabs.slice(1).every((tab) => !tab.nativeElement.hasAttribute('aria-describedby'))).toBe(true);
+  });
+
   it('attaches keyboard navigation help when the tab group is created after view initialisation', () => {
     const existingViewerTabs = caseViewerComponent.viewerTabs;
     caseViewerComponent.viewerTabs = [];

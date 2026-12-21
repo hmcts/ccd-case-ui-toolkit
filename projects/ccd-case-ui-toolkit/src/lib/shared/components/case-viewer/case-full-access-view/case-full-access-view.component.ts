@@ -225,6 +225,11 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
         this.setTabNavigationDescription(selectedIndex);
       }));
     }
+    if (this.tabGroup?.focusChange) {
+      this.tabNavigationSubscriptions.push(this.tabGroup.focusChange.subscribe((focusChange) => {
+        this.setTabNavigationDescription(focusChange.index);
+      }));
+    }
   }
 
   public unsubscribe(subscription: any) {
