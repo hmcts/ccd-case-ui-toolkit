@@ -570,6 +570,102 @@ describe('with defaults', () => {
     expect(workbasketHandler.applyFilters.calls.mostRecent().args[0].selected.textInputFields).toEqual(['TextField']);
   });
 
+  it('should restore saved filters and dates when initial apply waits for definitions', () => {
+    const savedFilters = {
+      dateFrom: '2026-11-01',
+      dateTo: '2026-11-16',
+      TextField: 'saved value'
+    };
+    const workbasketInputs = new Subject<WorkbasketInputModel[]>();
+    workbasketInputFilterService.getWorkbasketInputs.and.returnValue(workbasketInputs);
+    windowService.getLocalStorage.and.callFake((key: string) =>
+      key === 'workbasket-filter-form-group-value' ? JSON.stringify(savedFilters) : '{}'
+    );
+    component.formGroup = new FormGroup({
+      dateFrom: new FormControl(null),
+      dateTo: new FormControl(null)
+    });
+    workbasketHandler.applyFilters.calls.reset();
+
+    (component as any).initFilters(false);
+    workbasketInputs.next([createWBInput('Text field', 1, 'TextField', 'Text', 'Text', '', '', false)]);
+    workbasketInputs.complete();
+
+    expect(workbasketHandler.applyFilters.calls.mostRecent().args[0].selected.formGroup).toEqual(savedFilters);
+    expect(component.formGroup.value).toEqual(jasmine.objectContaining({
+      dateFrom: savedFilters.dateFrom,
+      dateTo: savedFilters.dateTo
+    }));
+    expect((component as any).storedDateRange).toEqual([savedFilters.dateFrom, savedFilters.dateTo]);
+  });
+
+  it('should preserve alerts when initial filters are applied after definitions load', () => {
+    const workbasketInputs = new Subject<WorkbasketInputModel[]>();
+    workbasketInputFilterService.getWorkbasketInputs.and.returnValue(workbasketInputs);
+    workbasketHandler.applyFilters.calls.reset();
+    component.initialised = false;
+
+    (component as any).initFilters(false);
+    component.initialised = true;
+    workbasketInputs.next([createWBInput('Text field', 1, 'TextField', 'Text', 'Text', '', '', false)]);
+    workbasketInputs.complete();
+
+    expect(alertService.setPreserveAlerts).toHaveBeenCalledWith(true);
+  });
+
+  it('should ignore results from a superseded workbasket definition request', () => {
+    const initialRequest = new Subject<WorkbasketInputModel[]>();
+    const otherCaseTypeRequest = new Subject<WorkbasketInputModel[]>();
+    workbasketInputFilterService.getWorkbasketInputs.and.returnValues(initialRequest, otherCaseTypeRequest);
+    workbasketHandler.applyFilters.calls.reset();
+
+    (component as any).initFilters(false);
+    component.selected.caseType = CASE_TYPES_2[2];
+    component.onCaseTypeIdChange(false);
+    component.apply(true);
+
+    expect(workbasketHandler.applyFilters).toHaveBeenCalledTimes(1);
+
+    initialRequest.error(new Error('Response expired'));
+
+    expect(component.workbasketInputsReady).toBeFalsy();
+    expect(workbasketHandler.applyFilters).toHaveBeenCalledTimes(1);
+
+    otherCaseTypeRequest.next([createWBInput('Current field', 1, 'CurrentField', 'Text', 'Text', '', '', false)]);
+    otherCaseTypeRequest.complete();
+
+    expect(component.workbasketInputs[0].field.id).toEqual('CurrentField');
+    expect(workbasketHandler.applyFilters).toHaveBeenCalledTimes(1);
+  });
+
+  it('should ignore a stale result when the selected case type changes back to its original value', () => {
+    const firstRequest = new Subject<WorkbasketInputModel[]>();
+    const otherCaseTypeRequest = new Subject<WorkbasketInputModel[]>();
+    const latestRequest = new Subject<WorkbasketInputModel[]>();
+    workbasketInputFilterService.getWorkbasketInputs.and.returnValues(
+      firstRequest,
+      otherCaseTypeRequest,
+      latestRequest
+    );
+
+    (component as any).initFilters(false);
+    component.selected.caseType = CASE_TYPES_2[2];
+    component.onCaseTypeIdChange(false);
+    component.selected.caseType = DEFAULT_CASE_TYPE;
+    component.onCaseTypeIdChange(false);
+
+    firstRequest.next([createWBInput('Stale field', 1, 'StaleField', 'Text', 'Text', '', '', false)]);
+    firstRequest.complete();
+
+    expect(component.workbasketInputsReady).toBeFalsy();
+
+    latestRequest.next([createWBInput('Latest field', 1, 'LatestField', 'Text', 'Text', '', '', false)]);
+    latestRequest.complete();
+
+    expect(component.workbasketInputsReady).toBeTruthy();
+    expect(component.workbasketInputs[0].field.id).toEqual('LatestField');
+  });
+
   it('should apply initial filters without a Text field list when definitions fail to load', () => {
     workbasketInputFilterService.getWorkbasketInputs.and.returnValue(throwError(() => new Error('Request failed')));
     workbasketHandler.applyFilters.calls.reset();

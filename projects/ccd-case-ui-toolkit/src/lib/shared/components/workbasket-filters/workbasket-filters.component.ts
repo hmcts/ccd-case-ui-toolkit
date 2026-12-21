@@ -35,6 +35,9 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
   private readonly logger = new StructuredLoggerService();
 
   private storedDateRange: any;
+  private workbasketInputRequestId = 0;
+  // Captures state before initFilters' asynchronous definition request completes.
+  private initialApplyContext?: { preserveAlerts: boolean };
 
   public caseFields: CaseField[];
 
@@ -144,6 +147,9 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
   }
 
   public apply(init: boolean): void {
+    const initialApplyContext = this.initialApplyContext;
+    this.initialApplyContext = undefined;
+
     // Save filters as query parameters for current route
     const queryParams = {};
     if (this.selected.jurisdiction) {
@@ -159,9 +165,21 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
     // would be cleared out because of this initial navigation.
     // The above is only true if no alerts were set prior to loading case list page.
     if (!this.alertService.isPreserveAlerts()) {
-      this.alertService.setPreserveAlerts(!this.initialised);
+      this.alertService.setPreserveAlerts(initialApplyContext
+        ? initialApplyContext.preserveAlerts
+        : !this.initialised);
     }
-    if (Object.keys(this.formGroup.controls).length === 0) {
+    if (initialApplyContext) {
+      const storedFormGroup = safeJsonParse<any>(
+        this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
+        null
+      );
+      this.storedDateRange = [storedFormGroup?.dateFrom, storedFormGroup?.dateTo];
+      this.selected.formGroup = storedFormGroup && Object.keys(storedFormGroup).length > 0 ? storedFormGroup : null;
+      if (storedFormGroup) {
+        this.formGroup.patchValue(storedFormGroup);
+      }
+    } else if (Object.keys(this.formGroup.controls).length === 0) {
       const storedFormGroup = safeJsonParse<any>(
         this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
         null
@@ -250,6 +268,7 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
         this.onCaseTypeIdChange(false);
       }
     } else {
+      this.clearWorkbasketInputs();
       this.resetCaseType();
       this.resetCaseState();
     }
@@ -264,11 +283,19 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
       this.selected.caseState = [];
       this.clearDynamicFormControls();
       this.clearWorkbasketInputs();
+      const requestId = this.workbasketInputRequestId;
       if (!this.isApplyButtonDisabled()) {
         this.workbasketInputFilterService.getWorkbasketInputs(this.selected.jurisdiction.id, this.selected.caseType.id).pipe(
           take(1),
-          finalize(() => onInputsLoaded?.())
+          finalize(() => {
+            if (requestId === this.workbasketInputRequestId) {
+              onInputsLoaded?.();
+            }
+          })
         ).subscribe(workbasketInputs => {
+          if (requestId !== this.workbasketInputRequestId) {
+            return;
+          }
           this.workbasketInputsReady = true;
           this.workbasketInputs = workbasketInputs
             .sort(this.orderService.sortAsc);
@@ -288,6 +315,7 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
         }, error => this.logger.error('Workbasket input fields request will be discarded.', { error }));
       }
     } else {
+      this.clearWorkbasketInputs();
       this.resetCaseState();
     }
   }
@@ -350,6 +378,7 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
    * Query parameters, when available, take precedence over workbasket defaults.
    */
   private initFilters(init: boolean, resetCaseState = false) {
+    const preserveAlerts = !this.initialised;
     const savedQueryParams = this.windowService.getLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE);
     const routeSnapshot: ActivatedRouteSnapshot = this.route.snapshot;
     if (savedQueryParams) {
@@ -367,7 +396,7 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
           let selectedStateReady = false;
           this.onCaseTypeIdChange(false, () => {
             if (selectedStateReady) {
-              this.apply(init);
+              this.applyInitialFilters(init, preserveAlerts);
             } else {
               applyWhenDefinitionsLoad = true;
             }
@@ -377,7 +406,7 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
             : this.selectCaseStates(this.selected.caseType, routeSnapshot);
           selectedStateReady = true;
           if (applyWhenDefinitionsLoad) {
-            this.apply(init);
+            this.applyInitialFilters(init, preserveAlerts);
           }
           this.workbasketDefaults = true;
           return;
@@ -388,6 +417,11 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
       this.selected.jurisdiction = null;
       this.selected.caseType = null;
     }
+    this.applyInitialFilters(init, preserveAlerts);
+  }
+
+  private applyInitialFilters(init: boolean, preserveAlerts: boolean): void {
+    this.initialApplyContext = { preserveAlerts };
     this.apply(init);
   }
 
@@ -439,6 +473,7 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
   }
 
   private clearWorkbasketInputs() {
+    this.workbasketInputRequestId++;
     this.workbasketInputsReady = false;
     this.workbasketInputs = [];
     if (this.selected) {
