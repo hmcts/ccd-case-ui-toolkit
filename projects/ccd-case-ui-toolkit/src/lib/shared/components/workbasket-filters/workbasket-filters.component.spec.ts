@@ -3,7 +3,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angul
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of, Subject, throwError } from 'rxjs';
 import { ConditionalShowModule } from '../../directives';
 import { CaseType } from '../../domain/definition/case-type.model';
 import { FieldTypeEnum } from '../../domain/definition/field-type-enum.model';
@@ -452,7 +452,8 @@ describe('with defaults', () => {
         init: false,
         page: 1,
         formGroup: null,
-        metadataFields: METADATA_FIELDS
+        metadataFields: METADATA_FIELDS,
+        textInputFields: jasmine.arrayContaining(['PersonFirstName', 'PersonLastName'])
       },
       queryParams: { jurisdiction: JURISDICTION_2.id, 'case-type': DEFAULT_CASE_TYPE.id, 'case-state': DEFAULT_CASE_STATE.id }
     });
@@ -479,7 +480,8 @@ describe('with defaults', () => {
           init: true,
           page: 1,
           formGroup: null,
-          metadataFields: METADATA_FIELDS
+          metadataFields: METADATA_FIELDS,
+          textInputFields: jasmine.arrayContaining(['PersonFirstName', 'PersonLastName'])
         },
         queryParams: { jurisdiction: JURISDICTION_2.id, 'case-type': DEFAULT_CASE_TYPE.id, 'case-state': DEFAULT_CASE_STATE.id }
       });
@@ -528,6 +530,54 @@ describe('with defaults', () => {
     component.apply(true);
 
     expect(component.selected.metadataFields).toEqual(METADATA_FIELDS);
+  });
+
+  it('should include only Text workbasket input ids, including metadata and nested fields', () => {
+    const inputs = [
+      createWBInput('Text', 1, 'TextField', 'Text', 'Text', '', '', false),
+      createWBInput('Metadata text', 2, 'MetadataTextField', 'Text', 'Text', '', '', true),
+      createWBInput('Nested text', 3, 'NestedTextField', 'Text', 'Text', 'NestedPath', '', false),
+      createWBInput('Dropdown', 4, 'DropdownField', 'FixedList', 'FixedList', '', '', false),
+      createWBInput('Date', 5, 'DateField', 'Date', 'Date', '', '', false),
+      createWBInput('Yes or no', 6, 'YesOrNoField', 'YesOrNo', 'YesOrNo', '', '', false)
+    ];
+    workbasketInputFilterService.getWorkbasketInputs.and.returnValue(of(inputs));
+    component.selected.jurisdiction = JURISDICTION_2;
+    component.selected.caseType = CASE_TYPES_2[1];
+
+    component.onCaseTypeIdChange();
+    component.apply(false);
+
+    expect(component.selected.textInputFields).toEqual([
+      'TextField',
+      'MetadataTextField',
+      'NestedTextField.NestedPath'
+    ]);
+  });
+
+  it('should wait for workbasket definitions before applying initial filters', () => {
+    const workbasketInputs = new Subject<WorkbasketInputModel[]>();
+    workbasketInputFilterService.getWorkbasketInputs.and.returnValue(workbasketInputs);
+    workbasketHandler.applyFilters.calls.reset();
+
+    (component as any).initFilters(false);
+
+    expect(workbasketHandler.applyFilters).not.toHaveBeenCalled();
+
+    workbasketInputs.next([createWBInput('Text', 1, 'TextField', 'Text', 'Text', '', '', false)]);
+
+    expect(workbasketHandler.applyFilters).toHaveBeenCalledTimes(1);
+    expect(workbasketHandler.applyFilters.calls.mostRecent().args[0].selected.textInputFields).toEqual(['TextField']);
+  });
+
+  it('should apply initial filters without a Text field list when definitions fail to load', () => {
+    workbasketInputFilterService.getWorkbasketInputs.and.returnValue(throwError(() => new Error('Request failed')));
+    workbasketHandler.applyFilters.calls.reset();
+
+    (component as any).initFilters(false);
+
+    expect(workbasketHandler.applyFilters).toHaveBeenCalledTimes(1);
+    expect(workbasketHandler.applyFilters.calls.mostRecent().args[0].selected.textInputFields).toBeUndefined();
   });
 
   it('should ask the date range component to normalise its dates when applying filters', () => {

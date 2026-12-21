@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ActivatedRoute, ActivatedRouteSnapshot } from '@angular/router';
-import { take } from 'rxjs/operators';
+import { finalize, take } from 'rxjs/operators';
 import { CaseField } from '../../domain/definition/case-field.model';
 import { CaseEditValidationError } from '../../commons/case-edit-data/case-edit-validation.model';
 import { CaseState } from '../../domain/definition/case-state.model';
@@ -67,7 +67,8 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
     caseState?: CaseState[],
     formGroup?: FormGroup,
     page?: number,
-    metadataFields?: string[]
+    metadataFields?: string[],
+    textInputFields?: string[]
     // EXUI-3162 - selected is never undefined
   } = {};
 
@@ -177,6 +178,11 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
     this.selected.init = init;
     this.selected.page = 1;
     this.selected.metadataFields = this.getMetadataFields();
+    if (this.workbasketInputsReady) {
+      this.selected.textInputFields = this.getTextInputFields();
+    } else {
+      delete this.selected.textInputFields;
+    }
     if (init && !this.datePickerRange?.dateRangeErrors?.length) {
       this.windowService.setLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE, JSON.stringify(queryParams));
       if (Object.keys(this.formGroup.controls).length > 0) {
@@ -249,7 +255,7 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
     }
   }
 
-  public onCaseTypeIdChange(clearStoredValues = true): void {
+  public onCaseTypeIdChange(clearStoredValues = true, onInputsLoaded?: () => void): void {
     if (clearStoredValues) {
       this.clearStoredWorkbasketFilterValues();
     }
@@ -260,7 +266,8 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
       this.clearWorkbasketInputs();
       if (!this.isApplyButtonDisabled()) {
         this.workbasketInputFilterService.getWorkbasketInputs(this.selected.jurisdiction.id, this.selected.caseType.id).pipe(
-          take(1)
+          take(1),
+          finalize(() => onInputsLoaded?.())
         ).subscribe(workbasketInputs => {
           this.workbasketInputsReady = true;
           this.workbasketInputs = workbasketInputs
@@ -356,10 +363,24 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
         this.selectedJurisdictionCaseTypes = this.selected.jurisdiction.caseTypes;
         this.selected.caseType = this.selectCaseType(this.selected, this.selectedJurisdictionCaseTypes, routeSnapshot);
         if (this.selected.caseType) {
-          this.onCaseTypeIdChange(false);
+          let applyWhenDefinitionsLoad = false;
+          let selectedStateReady = false;
+          this.onCaseTypeIdChange(false, () => {
+            if (selectedStateReady) {
+              this.apply(init);
+            } else {
+              applyWhenDefinitionsLoad = true;
+            }
+          });
           this.selected.caseState = resetCaseState
             ? []
             : this.selectCaseStates(this.selected.caseType, routeSnapshot);
+          selectedStateReady = true;
+          if (applyWhenDefinitionsLoad) {
+            this.apply(init);
+          }
+          this.workbasketDefaults = true;
+          return;
         }
         this.workbasketDefaults = true;
       }
@@ -420,6 +441,15 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
   private clearWorkbasketInputs() {
     this.workbasketInputsReady = false;
     this.workbasketInputs = [];
+    if (this.selected) {
+      delete this.selected.textInputFields;
+    }
+  }
+
+  private getTextInputFields(): string[] {
+    return (this.workbasketInputs || [])
+      .filter((workbasketInput) => workbasketInput.field?.field_type?.type === 'Text')
+      .map((workbasketInput) => workbasketInput.field.id);
   }
 
   private clearStoredWorkbasketFilterValues() {
