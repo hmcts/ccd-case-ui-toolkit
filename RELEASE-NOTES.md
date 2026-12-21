@@ -1,5 +1,8 @@
 ## RELEASE NOTES
 
+### Version 7.4.34-exui-5442.1
+EXUI-5442: Support wildcard search on workbasket text fields
+
 ### Version 7.4.34
 EXUI-4646: Give case-list selection checkboxes accessible names
 
