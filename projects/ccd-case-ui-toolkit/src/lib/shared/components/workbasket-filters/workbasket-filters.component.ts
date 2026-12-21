@@ -403,18 +403,16 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
         this.selected.caseType = this.selectCaseType(this.selected, this.selectedJurisdictionCaseTypes, routeSnapshot);
         if (this.selected.caseType) {
           let applyWhenDefinitionsLoad = false;
-          let selectedStateReady = false;
-          this.onCaseTypeIdChange(false, () => {
-            this.applyInitialFiltersWhenReady(init, preserveAlerts, selectedStateReady, () => {
-              applyWhenDefinitionsLoad = true;
-            });
-          });
+          let applyInitialFiltersAfterStateSelection = () => {
+            applyWhenDefinitionsLoad = true;
+          };
+          this.onCaseTypeIdChange(false, () => applyInitialFiltersAfterStateSelection());
           this.selected.caseState = resetCaseState
             ? []
             : this.selectCaseStates(this.selected.caseType, routeSnapshot);
-          selectedStateReady = true;
+          applyInitialFiltersAfterStateSelection = () => this.applyInitialFilters(init, preserveAlerts);
           if (applyWhenDefinitionsLoad) {
-            this.applyInitialFilters(init, preserveAlerts);
+            applyInitialFiltersAfterStateSelection();
           }
           this.workbasketDefaults = true;
           return;
@@ -442,19 +440,6 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
   private applyInitialFilters(init: boolean, preserveAlerts: boolean): void {
     this.initialApplyContext = { preserveAlerts };
     this.apply(init);
-  }
-
-  private applyInitialFiltersWhenReady(
-    init: boolean,
-    preserveAlerts: boolean,
-    selectedStateReady: boolean,
-    deferInitialApply: () => void
-  ): void {
-    if (selectedStateReady) {
-      this.applyInitialFilters(init, preserveAlerts);
-    } else {
-      deferInitialApply();
-    }
   }
 
   private selectCaseStates(caseType: CaseTypeLite, routeSnapshot: ActivatedRouteSnapshot): CaseState[] {
