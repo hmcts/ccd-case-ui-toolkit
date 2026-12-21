@@ -169,36 +169,11 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
         ? initialApplyContext.preserveAlerts
         : !this.initialised);
     }
-    if (initialApplyContext) {
-      const storedFormGroup = safeJsonParse<any>(
-        this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
-        null
-      );
-      this.storedDateRange = [storedFormGroup?.dateFrom, storedFormGroup?.dateTo];
-      this.selected.formGroup = storedFormGroup && Object.keys(storedFormGroup).length > 0 ? storedFormGroup : null;
-      this.formGroup.patchValue(storedFormGroup || {});
-    } else if (Object.keys(this.formGroup.controls).length === 0) {
-      const storedFormGroup = safeJsonParse<any>(
-        this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
-        null
-      );
-      this.storedDateRange = [storedFormGroup?.dateFrom, storedFormGroup?.dateTo];
-      this.selected.formGroup = storedFormGroup && Object.keys(storedFormGroup).length > 0 ? storedFormGroup : null;
-    } else {
-      // Update form group filters
-      this.updateFormGroupFilters();
-      this.datePickerRange?.normaliseDateRange();
-
-      this.selected.formGroup = this.formGroup;
-    }
+    this.updateFormGroupForApply(!!initialApplyContext);
     this.selected.init = init;
     this.selected.page = 1;
     this.selected.metadataFields = this.getMetadataFields();
-    if (this.workbasketInputsReady) {
-      this.selected.textInputFields = this.getTextInputFields();
-    } else {
-      delete this.selected.textInputFields;
-    }
+    this.updateSelectedTextInputFields();
     if (init && !this.datePickerRange?.dateRangeErrors?.length) {
       this.windowService.setLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE, JSON.stringify(queryParams));
       if (Object.keys(this.formGroup.controls).length > 0) {
@@ -220,6 +195,39 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
     // Apply filters
     this.onApply.emit({ selected: this.selected, queryParams });
     this.setFocusToTop();
+  }
+
+  private updateFormGroupForApply(isInitialApply: boolean): void {
+    if (isInitialApply) {
+      const storedFormGroup = safeJsonParse<any>(
+        this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
+        null
+      );
+      this.storedDateRange = [storedFormGroup?.dateFrom, storedFormGroup?.dateTo];
+      this.selected.formGroup = storedFormGroup && Object.keys(storedFormGroup).length > 0 ? storedFormGroup : null;
+      this.formGroup.patchValue(storedFormGroup || {});
+    } else if (Object.keys(this.formGroup.controls).length === 0) {
+      const storedFormGroup = safeJsonParse<any>(
+        this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
+        null
+      );
+      this.storedDateRange = [storedFormGroup?.dateFrom, storedFormGroup?.dateTo];
+      this.selected.formGroup = storedFormGroup && Object.keys(storedFormGroup).length > 0 ? storedFormGroup : null;
+    } else {
+      // Update form group filters
+      this.updateFormGroupFilters();
+      this.datePickerRange?.normaliseDateRange();
+
+      this.selected.formGroup = this.formGroup;
+    }
+  }
+
+  private updateSelectedTextInputFields(): void {
+    if (this.workbasketInputsReady) {
+      this.selected.textInputFields = this.getTextInputFields();
+    } else {
+      delete this.selected.textInputFields;
+    }
   }
 
   public reset(): void {
