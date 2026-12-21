@@ -176,9 +176,7 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
       );
       this.storedDateRange = [storedFormGroup?.dateFrom, storedFormGroup?.dateTo];
       this.selected.formGroup = storedFormGroup && Object.keys(storedFormGroup).length > 0 ? storedFormGroup : null;
-      if (storedFormGroup) {
-        this.formGroup.patchValue(storedFormGroup);
-      }
+      this.formGroup.patchValue(storedFormGroup || {});
     } else if (Object.keys(this.formGroup.controls).length === 0) {
       const storedFormGroup = safeJsonParse<any>(
         this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
