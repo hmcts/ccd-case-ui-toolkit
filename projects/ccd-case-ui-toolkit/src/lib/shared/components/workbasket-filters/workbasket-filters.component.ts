@@ -385,13 +385,9 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
    */
   private initFilters(init: boolean, resetCaseState = false) {
     const preserveAlerts = !this.initialised;
-    const savedQueryParams = this.windowService.getLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE);
     const routeSnapshot: ActivatedRouteSnapshot = this.route.snapshot;
-    if (savedQueryParams) {
-      routeSnapshot.queryParams = JSON.parse(savedQueryParams);
-    }
-    const selectedJurisdictionId = routeSnapshot.queryParams[WorkbasketFiltersComponent.PARAM_JURISDICTION] ||
-      (this.defaults && this.defaults.jurisdiction_id);
+    this.applySavedQueryParams(routeSnapshot);
+    const selectedJurisdictionId = this.getSelectedJurisdictionId(routeSnapshot);
     if (selectedJurisdictionId) {
       this.selected.jurisdiction = this.jurisdictions.find(j => selectedJurisdictionId === j.id);
       if (this.selected.jurisdiction && this.selected.jurisdiction.caseTypes.length > 0) {
@@ -422,6 +418,17 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
       this.selected.caseType = null;
     }
     this.applyInitialFilters(init, preserveAlerts);
+  }
+
+  private applySavedQueryParams(routeSnapshot: ActivatedRouteSnapshot): void {
+    const savedQueryParams = this.windowService.getLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE);
+    if (savedQueryParams) {
+      routeSnapshot.queryParams = JSON.parse(savedQueryParams);
+    }
+  }
+
+  private getSelectedJurisdictionId(routeSnapshot: ActivatedRouteSnapshot) {
+    return routeSnapshot.queryParams[WorkbasketFiltersComponent.PARAM_JURISDICTION] || this.defaults?.jurisdiction_id;
   }
 
   private applyInitialFilters(init: boolean, preserveAlerts: boolean): void {
