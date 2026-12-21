@@ -161,15 +161,12 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
     if (this.selected.caseState && this.selected.caseState.length > 0) {
       queryParams[WorkbasketFiltersComponent.PARAM_CASE_STATE] = this.selected.caseState.map(state => state.id).join(',');
     }
-    // without explicitly preserving alerts any message on the page
-    // would be cleared out because of this initial navigation.
-    // The above is only true if no alerts were set prior to loading case list page.
-    if (!this.alertService.isPreserveAlerts()) {
-      this.alertService.setPreserveAlerts(initialApplyContext
-        ? initialApplyContext.preserveAlerts
-        : !this.initialised);
+    this.updateAlertPreservation(initialApplyContext?.preserveAlerts ?? !this.initialised);
+    if (initialApplyContext) {
+      this.restoreFormGroupForInitialApply();
+    } else {
+      this.updateFormGroupForApply();
     }
-    this.updateFormGroupForApply(!!initialApplyContext);
     this.selected.init = init;
     this.selected.page = 1;
     this.selected.metadataFields = this.getMetadataFields();
@@ -197,16 +194,27 @@ export class WorkbasketFiltersComponent implements OnInit, AfterViewInit {
     this.setFocusToTop();
   }
 
-  private updateFormGroupForApply(isInitialApply: boolean): void {
-    if (isInitialApply) {
-      const storedFormGroup = safeJsonParse<any>(
-        this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
-        null
-      );
-      this.storedDateRange = [storedFormGroup?.dateFrom, storedFormGroup?.dateTo];
-      this.selected.formGroup = storedFormGroup && Object.keys(storedFormGroup).length > 0 ? storedFormGroup : null;
-      this.formGroup.patchValue(storedFormGroup || {});
-    } else if (Object.keys(this.formGroup.controls).length === 0) {
+  private updateAlertPreservation(preserveAlerts: boolean): void {
+    // without explicitly preserving alerts any message on the page
+    // would be cleared out because of this initial navigation.
+    // The above is only true if no alerts were set prior to loading case list page.
+    if (!this.alertService.isPreserveAlerts()) {
+      this.alertService.setPreserveAlerts(preserveAlerts);
+    }
+  }
+
+  private restoreFormGroupForInitialApply(): void {
+    const storedFormGroup = safeJsonParse<any>(
+      this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
+      null
+    );
+    this.storedDateRange = [storedFormGroup?.dateFrom, storedFormGroup?.dateTo];
+    this.selected.formGroup = storedFormGroup && Object.keys(storedFormGroup).length > 0 ? storedFormGroup : null;
+    this.formGroup.patchValue(storedFormGroup || {});
+  }
+
+  private updateFormGroupForApply(): void {
+    if (Object.keys(this.formGroup.controls).length === 0) {
       const storedFormGroup = safeJsonParse<any>(
         this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
         null
