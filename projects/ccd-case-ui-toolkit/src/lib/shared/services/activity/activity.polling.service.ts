@@ -115,18 +115,26 @@ export class ActivityPollingService implements OnDestroy {
       // Build each request from the cases still registered in this batch.
       const request$ = defer(() => this.activityService.getActivities(Array.from(caseIds).join()) ?? EMPTY);
       subscription.add(this.polling(request$, this.pollConfig).subscribe({
-        next: (activities: Activity[]) => this.ngZone.run(() => {
-          activities.forEach((activity) => {
-            if (caseIds.has(activity.caseId)) {
-              this.listeners.get(activity.caseId)?.forEach(listener => listener.next(activity));
-            }
-          });
-        }),
-        error: (err) => this.ngZone.run(() => {
-          this.activeBatches.delete(caseIds);
-          this.logger.error('Error while polling activities.', { error: err });
-        })
+        next: activities => this.handleBatchActivities(caseIds, activities),
+        error: error => this.handleBatchError(caseIds, error)
       }));
+    });
+  }
+
+  private handleBatchActivities(caseIds: Set<string>, activities: Activity[]): void {
+    this.ngZone.run(() => {
+      for (const activity of activities) {
+        if (caseIds.has(activity.caseId)) {
+          this.listeners.get(activity.caseId)?.forEach(listener => listener.next(activity));
+        }
+      }
+    });
+  }
+
+  private handleBatchError(caseIds: Set<string>, error: unknown): void {
+    this.ngZone.run(() => {
+      this.activeBatches.delete(caseIds);
+      this.logger.error('Error while polling activities.', { error });
     });
   }
 
