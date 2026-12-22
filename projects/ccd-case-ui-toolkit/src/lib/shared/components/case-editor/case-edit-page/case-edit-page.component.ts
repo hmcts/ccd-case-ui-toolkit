@@ -429,6 +429,11 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
       } else {
         this.generateErrorMessage(this.failingCaseFields);
       }
+      // Some errors (linked cases, flag launchers, fallbacks) go straight into validationErrors rather than through
+      // caseEditDataService, so they never trigger the subscription's focus call: request it here as well.
+      if (this.validationErrors.length) {
+        this.focusErrorSummary();
+      }
     }
 
     if (!this.caseEdit.isSubmitting && !this.currentPageIsNotValid()) {

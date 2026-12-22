@@ -30,13 +30,30 @@ export class CaseFileViewOverlayMenuComponent {
     this.closeOverlay();
   }
 
-  /** Escape and Tab close the menu and return focus to its button, as menu buttons do. */
+  /**
+   * Escape closes the menu and returns focus to its button, as menu buttons do. Tab and Shift+Tab move between the
+   * items; tabbing past the last item (or before the first) closes the menu and returns focus to its button, because
+   * the overlay sits at the end of the document and focus would otherwise leave the page or land behind the backdrop.
+   */
   public onMenuKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' || event.key === 'Tab') {
-      event.preventDefault();
-      this.closeOverlay();
-      this.triggerButton?.nativeElement.focus();
+    if (event.key === 'Escape') {
+      this.closeAndRefocusTrigger(event);
+      return;
     }
+    if (event.key !== 'Tab') {
+      return;
+    }
+    const items = Array.from(this.menu?.nativeElement.querySelectorAll<HTMLElement>('.overlay-menu__item') ?? []);
+    const edgeItem = event.shiftKey ? items[0] : items[items.length - 1];
+    if (!items.length || event.target === edgeItem) {
+      this.closeAndRefocusTrigger(event);
+    }
+  }
+
+  private closeAndRefocusTrigger(event: KeyboardEvent): void {
+    event.preventDefault();
+    this.closeOverlay();
+    this.triggerButton?.nativeElement.focus();
   }
 
   public closeOverlay(): void {

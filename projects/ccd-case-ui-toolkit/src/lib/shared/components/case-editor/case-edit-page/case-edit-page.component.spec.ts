@@ -517,6 +517,30 @@ describe('CaseEditPageComponent - creation and update event trigger tests', () =
       expect(component.generateErrorMessage).not.toHaveBeenCalled();
       expect(focusServiceMock.focus).toHaveBeenCalled();
     });
+
+    it('should move focus to the error summary for errors added directly on submit', fakeAsync(() => {
+      const caseEditDataServiceMock = createSpyObj<CaseEditDataService>('CaseEditDataService', ['clearFormValidationErrors']);
+      component = initializeComponent({
+        caseEditDataService: caseEditDataServiceMock,
+        fs: createSpyObj<FocusService>('FocusService', ['focus']),
+        linkedCasesService: { casesToUnlink: [], isLinkedCasesEventTrigger: false, linkedCases: [] }
+      });
+      component.editForm = new FormGroup({ data: new FormGroup({}) });
+      component.eventTrigger = { id: 'testEvent', case_fields: [], can_save_draft: false } as unknown as CaseEventTrigger;
+      spyOn(component, 'currentPageIsNotValid').and.returnValue(true);
+      spyOn(component, 'isLinkedCasesJourney').and.returnValue(true);
+      spyOn(CaseEditPageComponent as any, 'scrollToTop');
+      const summary = document.createElement('div');
+      summary.tabIndex = -1;
+      document.body.appendChild(summary);
+      (component as any).errorSummary = { nativeElement: summary };
+
+      component.submit();
+      tick();
+
+      expect(document.activeElement).toBe(summary);
+      summary.remove();
+    }));
   });
 
   describe('error handling', () => {
