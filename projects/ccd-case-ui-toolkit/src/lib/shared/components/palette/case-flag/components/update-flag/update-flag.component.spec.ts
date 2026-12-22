@@ -567,18 +567,25 @@ describe('UpdateFlagComponent', () => {
 
   it('should remove the Welsh status reason when translation is deselected', () => {
     component.displayContextParameter = CaseFlagDisplayContextParameter.UPDATE_2_POINT_1;
-    selectedFlag1.flagDetailDisplay.flagDetail.flagUpdateComment_cy = 'Newid rheswm';
+    const flagDetail = { ...activeFlag, flagUpdateComment_cy: 'Newid rheswm' };
     component.formGroup = new FormGroup({
-      selectedManageCaseLocation: new FormControl(selectedFlag1),
+      selectedManageCaseLocation: new FormControl({
+        ...selectedFlag1,
+        flagDetailDisplay: { ...selectedFlag1.flagDetailDisplay, flagDetail }
+      }),
       [CaseFlagFormFields.UPDATE_COMMENT_WELSH]: new FormControl('Newid rheswm')
     });
     fixture.detectChanges();
 
-    component.formGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED).setValue(false);
-    component.validateTranslationNeeded();
+    const checkbox = fixture.debugElement.query(By.css(`#${CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED}`)).nativeElement;
+    checkbox.click();
+    checkbox.click();
+    component.onNext();
 
-    expect(selectedFlag1.flagDetailDisplay.flagDetail.flagUpdateComment_cy).toBeNull();
-    expect(component.formGroup.get(CaseFlagFormFields.UPDATE_COMMENT_WELSH)).toBeNull();
+    expect(flagDetail.flagUpdateComment_cy).toBeNull();
+    const welshReasonControl = component.formGroup.get(CaseFlagFormFields.UPDATE_COMMENT_WELSH);
+    expect(welshReasonControl).not.toBeNull();
+    expect(welshReasonControl.value).toBeNull();
   });
 
   it('should not display the warning text for case workers and internal staff users if Case Flags v2.1 is enabled and the ' +

@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Injectable, OnDestroy } from '@angular/core';
+import { BehaviorSubject, Observable, Subscription } from 'rxjs';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 
 import { AbstractAppConfig } from '../../../app.config';
 import { Activity } from '../../domain/activity/activity.model';
@@ -13,11 +13,13 @@ import { CurrentUserService } from '../session/current-user.service';
 
 // @dynamic
 @Injectable()
-export class ActivityService {
+export class ActivityService implements OnDestroy {
   public static get ACTIVITY_VIEW() { return 'view'; }
   public static get ACTIVITY_EDIT() { return 'edit'; }
 
   private readonly logger = new StructuredLoggerService();
+  private readonly authorization = new BehaviorSubject(false);
+  public readonly enabled$ = this.authorization.pipe(distinctUntilChanged());
 
   constructor(
     private readonly http: HttpService,
@@ -26,11 +28,13 @@ export class ActivityService {
   ) {}
 
   public get isEnabled(): boolean {
-    return this.activityUrl() && this.userAuthorised;
+    return Boolean(this.activityUrl()) && this.authorization.value;
   }
   public static readonly DUMMY_CASE_REFERENCE = '0';
 
-  private userAuthorised: boolean = undefined;
+  private checkedCredentials?: { userId: string | null; token: string | null };
+  private authorizationRequest?: Subscription;
+  private credentialChanges?: Subscription;
 
   private static handleHttpError(response: HttpErrorResponse): HttpError {
     const error: HttpError = HttpErrorService.convertToHttpError(response);
@@ -83,14 +87,54 @@ export class ActivityService {
   }
 
   public verifyUserIsAuthorized(): void {
-    if (CurrentUserService.readUserInfo(this.sessionStorageService) && this.activityUrl() && this.userAuthorised === undefined) {
-      this.getActivities(ActivityService.DUMMY_CASE_REFERENCE).subscribe(
-        () => this.userAuthorised = true,
-        error => {
-          this.userAuthorised = !new Set([401, 403]).has(error.status);
-        }
-      );
+    // A host can restore its bearer token after the first activity check on reload.
+    this.credentialChanges ??= CurrentUserService.credentialsChanged$.subscribe(change => {
+      if (change === 'cleared') {
+        this.clearAuthorization();
+      } else {
+        this.checkAuthorization();
+      }
+    });
+    this.checkAuthorization();
+  }
+
+  public ngOnDestroy(): void {
+    this.credentialChanges?.unsubscribe();
+    this.clearAuthorization();
+    this.authorization.complete();
+  }
+
+  private checkAuthorization(): void {
+    const user = CurrentUserService.readUserInfo(this.sessionStorageService);
+    if (!user || !this.activityUrl()) {
+      this.clearAuthorization();
+      return;
     }
+
+    const userId = user.id || user.uid || null;
+    const token = CurrentUserService.getTransientToken(this.sessionStorageService);
+    if (this.checkedCredentials?.userId === userId && this.checkedCredentials.token === token) {
+      return;
+    }
+
+    // Cancel an earlier probe so a response for its credentials cannot override the new result.
+    this.clearAuthorization();
+    const request = this.getActivities(ActivityService.DUMMY_CASE_REFERENCE);
+    if (request) {
+      this.checkedCredentials = { userId, token };
+      this.authorizationRequest = request.subscribe({
+        next: () => this.authorization.next(true),
+        error: error => this.authorization.next(error.status !== 401 && error.status !== 403)
+      });
+    }
+  }
+
+  private clearAuthorization(): void {
+    this.authorizationRequest?.unsubscribe();
+    this.authorizationRequest = undefined;
+    this.checkedCredentials = undefined;
+    // Stop polling for the previous credentials before starting the next probe.
+    this.authorization.next(false);
   }
 
   private activityUrl(): string {

@@ -2,7 +2,7 @@ import { DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MockComponent } from 'ng2-mock-component';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { Activity, DisplayMode } from '../../domain/activity/activity.model';
 import { ActivityPollingService } from '../../services/activity/activity.polling.service';
 import { MockRpxTranslatePipe } from '../../test/mock-rpx-translate.pipe';
@@ -17,6 +17,7 @@ describe('CcdActivityComponent', () => {
   let fixture: ComponentFixture<ActivityComponent>;
   let component: ActivityComponent;
   let de: DebugElement;
+  let enabled: BehaviorSubject<boolean>;
 
   const ACTIVITY_WOUT_EDITOR_AND_VIEWER: Activity = {
     caseId: CASE_ID,
@@ -94,10 +95,10 @@ describe('CcdActivityComponent', () => {
   });
 
   beforeEach(waitForAsync(() => {
-    activityPollingService = createSpyObj<any>('activityPollingService',
-      ['subscribeToActivity', 'unsubscribeFromActivity', 'stopPolling']);
+    activityPollingService = createSpyObj<any>('activityPollingService', ['subscribeToActivity']);
     activityPollingService.subscribeToActivity.and.returnValue();
-    activityPollingService.unsubscribeFromActivity.and.returnValue();
+    enabled = new BehaviorSubject(true);
+    activityPollingService.enabled$ = enabled;
     activityPollingService.isEnabled = true;
     TestBed
       .configureTestingModule({
@@ -115,11 +116,10 @@ describe('CcdActivityComponent', () => {
       .compileComponents();
 
     fixture = TestBed.createComponent(ActivityComponent);
-    fixture.detectChanges();
-
     component = fixture.componentInstance;
-    component.caseId = CASE_ID;
+    fixture.componentRef.setInput('caseId', CASE_ID);
     component.displayMode = BANNER;
+    fixture.detectChanges();
     component.onActivityChange(ACTIVITY_W_VIEWER);
     de = fixture.debugElement;
     fixture.detectChanges();
@@ -136,7 +136,7 @@ describe('CcdActivityComponent', () => {
 
   it('should render a case activity banner', () => {
     const banner = de.query(By.directive(activityBannerComponentMock));
-    expect(activityPollingService.subscribeToActivity.toHaveBeenCalled);
+    expect(activityPollingService.subscribeToActivity).toHaveBeenCalledWith(CASE_ID, jasmine.any(Function));
     expect(banner).toBeTruthy();
   });
 
@@ -201,7 +201,7 @@ describe('CcdActivityComponent', () => {
     expect(component.isActiveCase()).toBeTruthy();
   });
 
-  it('should complete the activity subscription and stop polling on destroy', () => {
+  it('should complete its own activity subscription on destroy', () => {
     const subscription = new Subject<Activity>();
     spyOn(subscription, 'complete');
     component.subscription = subscription;
@@ -209,7 +209,20 @@ describe('CcdActivityComponent', () => {
     component.ngOnDestroy();
 
     expect(subscription.complete).toHaveBeenCalled();
-    expect(activityPollingService.stopPolling).toHaveBeenCalled();
+  });
+
+  it('should clear old activity on credential changes and display new reports without remounting', () => {
+    enabled.next(false);
+    enabled.next(true);
+    fixture.detectChanges();
+    expect(de.query(By.directive(activityBannerComponentMock))).toBeNull();
+
+    const onActivity = activityPollingService.subscribeToActivity.calls.mostRecent().args[1];
+    onActivity(ACTIVITY_W_EDITOR);
+    fixture.detectChanges();
+
+    expect(de.query(By.directive(activityBannerComponentMock)).componentInstance.bannerType).toBe('editor');
+    expect(activityPollingService.subscribeToActivity).toHaveBeenCalledTimes(1);
   });
 
   it('should render single case VIEWER icon with the proper description', () => {

@@ -237,6 +237,75 @@ describe('CaseViewerComponent', () => {
     });
   });
 
+  describe('caseDetails input changes', () => {
+    for (const accessType of ['CHALLENGED', 'SPECIFIC']) {
+      it(`renders the basic view and normalizes tabs when the case changes to ${accessType}`, () => {
+        fixture.componentRef.setInput('caseDetails', { ...CASE_VIEW_FROM_ROUTE, tabs: [] });
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('ccd-case-full-access-view')).not.toBeNull();
+
+        const restrictedCase = {
+          ...CASE_VIEW_FROM_ROUTE,
+          metadataFields: [
+            { id: '[ACCESS_PROCESS]', value: accessType },
+            { id: '[ACCESS_GRANTED]', value: 'BASIC' }
+          ],
+          tabs: [
+            { id: 'later', label: 'Application', order: 2, fields: [] },
+            { id: 'earlier', label: 'Application', order: 1, fields: [] }
+          ]
+        };
+        fixture.componentRef.setInput('caseDetails', restrictedCase);
+        fixture.detectChanges();
+
+        const basicView = fixture.nativeElement.querySelector('ccd-case-basic-access-view');
+        expect(fixture.nativeElement.querySelector('ccd-case-full-access-view')).toBeNull();
+        expect(basicView.accessType).toBe(accessType);
+        expect(basicView.caseDetails.tabs.map(tab => [tab.id, tab.label])).toEqual([
+          ['earlier', 'Application'], ['later', 'Application_']
+        ]);
+
+        fixture.componentRef.setInput('caseDetails', { ...CASE_VIEW_FROM_ROUTE, tabs: [], metadataFields: undefined });
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('ccd-case-basic-access-view')).toBeNull();
+        expect(fixture.nativeElement.querySelector('ccd-case-full-access-view')).not.toBeNull();
+      });
+    }
+
+    it('processes the initial input once and ignores unrelated input changes', () => {
+      const initialFixture = TestBed.createComponent(CaseViewerComponent);
+      const loadCaseDetails = spyOn(initialFixture.componentInstance, 'loadCaseDetails').and.callThrough();
+
+      initialFixture.componentRef.setInput('caseDetails', { ...CASE_VIEW_FROM_ROUTE, tabs: [] });
+      initialFixture.detectChanges();
+      initialFixture.componentRef.setInput('hasPrint', false);
+      initialFixture.detectChanges();
+
+      expect(loadCaseDetails).toHaveBeenCalledTimes(1);
+    });
+
+    it('listens to the notifier only while it is the case source', () => {
+      const notifierCases = new BehaviorSubject(CASE_VIEW_FROM_CASE_NOTIFIER);
+      mockCaseNotifier.caseView = notifierCases.asObservable();
+      component.loadCaseDetails();
+      expect(notifierCases.observers.length).toBe(1);
+
+      const inputCase = { ...CASE_VIEW_FROM_ROUTE, tabs: [] };
+      const nextNotifierCase = { ...CASE_VIEW_FROM_ROUTE, metadataFields: [META_DATA_FIELD_WITH_CHALLENGED_ACCESS] };
+      fixture.componentRef.setInput('caseDetails', inputCase);
+      fixture.detectChanges();
+      expect(notifierCases.observers.length).toBe(0);
+      notifierCases.next(nextNotifierCase);
+      expect(component.caseDetails).toBe(inputCase);
+
+      fixture.componentRef.setInput('caseDetails', undefined);
+      fixture.detectChanges();
+      expect(notifierCases.observers.length).toBe(1);
+      expect(component.caseDetails).toBe(nextNotifierCase);
+      expect(component.hasStandardAccess()).toBeFalse();
+    });
+  });
+
   describe('hasStandardAccess()', () => {
     it('should return true if feature toggling is false', () => {
       expect(component.hasStandardAccess()).toBeTruthy();

@@ -46,28 +46,20 @@ export class CaseEventTriggerComponent implements OnInit, OnDestroy {
       this.loadingService.unregisterSharedSpinner();
     }
     if (this.route.snapshot.data.case) {
-      this.caseDetails = this.route.snapshot.data.case;
+      this.setCaseDetails(this.route.snapshot.data.case);
     } else {
       this.caseSubscription = this.caseNotifier.caseView.subscribe(caseDetails => {
-        this.caseDetails = caseDetails;
+        this.setCaseDetails(caseDetails);
       });
     }
     this.eventTrigger = this.route.snapshot.data.eventTrigger;
-    if (this.activityPollingService.isEnabled) {
-      this.ngZone.runOutsideAngular( () => {
-        this.activitySubscription = this.postEditActivity().subscribe(() => {
-        });
-      });
-    }
     this.route.parent.url.subscribe(path => {
       this.parentUrl = `/${path.join('/')}`;
     });
   }
 
   public ngOnDestroy(): void {
-    if (this.activitySubscription && this.activityPollingService.isEnabled) {
-      this.activitySubscription.unsubscribe();
-    }
+    this.activitySubscription?.unsubscribe();
     if (!this.route.snapshot.data.case && this.caseSubscription) {
       this.caseSubscription.unsubscribe();
     }
@@ -75,7 +67,18 @@ export class CaseEventTriggerComponent implements OnInit, OnDestroy {
   }
 
   public postEditActivity(): Observable<Activity[]> {
-    return this.activityPollingService.postEditActivity(this.caseDetails.case_id);
+    return this.activityPollingService.postEditActivity(this.caseDetails?.case_id);
+  }
+
+  private setCaseDetails(caseDetails: CaseView): void {
+    const previousCaseId = this.caseDetails?.case_id;
+    this.caseDetails = caseDetails;
+    if (caseDetails?.case_id !== previousCaseId || !this.activitySubscription) {
+      this.activitySubscription?.unsubscribe();
+      this.activitySubscription = caseDetails?.case_id
+        ? this.ngZone.runOutsideAngular(() => this.postEditActivity().subscribe())
+        : undefined;
+    }
   }
 
   public submit(): (sanitizedEditForm: CaseEventData) => Observable<object> {

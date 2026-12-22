@@ -662,9 +662,8 @@ describe('CaseFullAccessViewComponent', () => {
     dialog = createSpyObj<MatDialog>('dialog', ['open']);
     matDialogRef = createSpyObj<MatDialogRef<DeleteOrCancelDialogComponent>>('matDialogRef', ['afterClosed', 'close']);
 
-    activityService = createSpyObj<ActivityPollingService>('activityPollingService', ['postViewActivity', 'isEnabled']);
+    activityService = createSpyObj<ActivityPollingService>('activityPollingService', ['postViewActivity'], { isEnabled: false });
     activityService.postViewActivity.and.returnValue(of());
-    activityService.isEnabled.valueOf();
 
     mockCallbackErrorSubject = createSpyObj<any>('callbackErrorSubject', ['next', 'subscribe', 'unsubscribe']);
 
@@ -873,7 +872,7 @@ it('should set case view tab based on navigation end event', () => {
           .toBeTruthy(`Could not find row with label ${field.label}`);
       });
     });
-    it('should unsubscribe from subscriptions on destroy', () => {
+    it('should unsubscribe from subscriptions on destroy even when activity is disabled', () => {
       component.activitySubscription = new Subscription();
       component.caseSubscription = new Subscription();
       component.callbackErrorsSubject = new Subject<any>();
@@ -888,12 +887,7 @@ it('should set case view tab based on navigation end event', () => {
       component['subs'].forEach(sub => spyOn(sub, 'unsubscribe'));
 
       component.ngOnDestroy();
-      component['activityPollingService'].isEnabled
-      if (component['activityPollingService'].isEnabled) {
-        expect(component.activitySubscription.unsubscribe).toHaveBeenCalled();
-      } else {
-        expect(component.activitySubscription.unsubscribe).not.toHaveBeenCalled();
-      }
+      expect(component.activitySubscription.unsubscribe).toHaveBeenCalled();
       if (!component['route'].snapshot.data.case) {
         expect(component.caseSubscription.unsubscribe).toHaveBeenCalled();
       } else {
@@ -902,6 +896,10 @@ it('should set case view tab based on navigation end event', () => {
       expect(component.errorSubscription.unsubscribe).toHaveBeenCalled();
       expect(component.subscription.unsubscribe).toHaveBeenCalled();
       component['subs'].forEach(sub => expect(sub.unsubscribe).toHaveBeenCalled());
+    });
+
+    it('should register view activity before authorization', () => {
+      expect(activityService.postViewActivity).toHaveBeenCalledWith(caseViewData.case_id);
     });
 
 

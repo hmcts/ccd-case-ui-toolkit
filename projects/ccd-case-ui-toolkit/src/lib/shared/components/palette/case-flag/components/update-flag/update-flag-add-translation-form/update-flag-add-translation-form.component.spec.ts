@@ -207,6 +207,22 @@ describe('UpdateFlagAddTranslationFormComponent', () => {
       UpdateFlagAddTranslationErrorMessage.COMMENTS_CHAR_LIMIT_EXCEEDED);
   });
 
+  [
+    { field: CaseFlagFormFields.UPDATE_COMMENT, errorId: 'add-translation-flag-status-change-reason-char-limit-error' },
+    { field: CaseFlagFormFields.UPDATE_COMMENT_WELSH, errorId: 'add-translation-flag-status-change-reason-welsh-char-limit-error' },
+    { field: CaseFlagFormFields.COMMENTS_WELSH, errorId: 'add-translation-flag-comments-welsh-char-limit-error' }
+  ].forEach(({ field, errorId }) => {
+    it(`should show only the inline error for ${field} when it exceeds 200 characters`, () => {
+      component.formGroup.get(field).setValue(`${textareaInput}0`);
+      component.onNext();
+      fixture.detectChanges();
+
+      const inlineErrors = fixture.debugElement.queryAll(By.css('.govuk-error-message'));
+      expect(inlineErrors.map(error => error.nativeElement.id)).toEqual([errorId]);
+      expect(inlineErrors[0]?.nativeElement.textContent).toContain(UpdateFlagAddTranslationErrorMessage.COMMENTS_CHAR_LIMIT_EXCEEDED);
+    });
+  });
+
   it('should not show an error message for any textarea input equalling a 200-character limit', () => {
     otherDescriptionTextarea.value = textareaInput;
     otherDescriptionTextarea.dispatchEvent(new Event('input'));

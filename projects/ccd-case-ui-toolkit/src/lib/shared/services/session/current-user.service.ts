@@ -1,5 +1,5 @@
 import { Inject, Injectable, InjectionToken, Optional } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { MemoizedSelector, select, Store } from '@ngrx/store';
 import { UserDetails } from '../../domain/user/user-details.model';
@@ -17,11 +17,15 @@ interface StoredCurrentUser extends UserInfo {
   roleAssignmentInfo?: UserDetails['roleAssignmentInfo'];
 }
 
+type UserSessionStorage = Pick<Storage, 'getItem'> & Partial<Pick<Storage, 'setItem'>>;
+
 @Injectable({ providedIn: 'root' })
 export class CurrentUserService {
   private static transientToken: string | null = null;
   private static transientUserId: string | null = null;
   private static detailsLoaded = false;
+  private static readonly credentialsChanged = new Subject<'updated' | 'cleared'>();
+  public static readonly credentialsChanged$ = CurrentUserService.credentialsChanged.asObservable();
 
   constructor(
     private readonly sessionStorage: SessionStorageService,
@@ -67,14 +71,12 @@ export class CurrentUserService {
     CurrentUserService.transientToken = userInfo.token ?? null;
     CurrentUserService.transientUserId = userInfo.id || userInfo.uid || null;
     storage.setItem(USER_INFO_SESSION_KEY, JSON.stringify(CurrentUserService.toSessionUserInfo(userInfo)));
+    CurrentUserService.credentialsChanged.next('updated');
   }
 
-  /** Remove sensitive fields left by an older app version without changing the user record. */
+  /** Move the legacy token into memory before removing sensitive fields from the session record. */
   public static scrubStoredUserInfo(storage: Pick<Storage, 'getItem' | 'setItem'>): void {
-    const stored = CurrentUserService.parseStoredCurrentUser(storage.getItem(USER_INFO_SESSION_KEY));
-    if (stored && ['token', 'iss', 'ssoProvider', 'sub', 'subname'].some((field) => field in stored)) {
-      storage.setItem(USER_INFO_SESSION_KEY, JSON.stringify(CurrentUserService.toSessionUserInfo(stored)));
-    }
+    CurrentUserService.migrateStoredUserInfo(storage);
   }
 
   /** Persist identity, permissions, assignments, and timeout in one session record. */
@@ -89,6 +91,7 @@ export class CurrentUserService {
     };
     storage.setItem(USER_INFO_SESSION_KEY, JSON.stringify(stored));
     CurrentUserService.detailsLoaded = true;
+    CurrentUserService.credentialsChanged.next('updated');
   }
 
   public static readUserDetails(storage: Pick<Storage, 'getItem'>): UserDetails {
@@ -112,11 +115,12 @@ export class CurrentUserService {
     CurrentUserService.transientToken = null;
     CurrentUserService.transientUserId = null;
     CurrentUserService.detailsLoaded = false;
+    CurrentUserService.credentialsChanged.next('cleared');
   }
 
   /** The bearer token stays in memory and is only available for the current session user. */
-  public static getTransientToken(storage: Pick<Storage, 'getItem'>): string | null {
-    const userId = CurrentUserService.readUserId(storage);
+  public static getTransientToken(storage: UserSessionStorage): string | null {
+    const userId = CurrentUserService.migrateStoredUserInfo(storage);
     return userId && userId === CurrentUserService.transientUserId ? CurrentUserService.transientToken : null;
   }
 
@@ -129,6 +133,20 @@ export class CurrentUserService {
   /** Adapter for applications that use an NgRx selector to notify subscribers of updates. */
   public static selectUserDetails(store: Store<any>, selector: MemoizedSelector<any, UserDetails>): Observable<UserDetails> {
     return store.pipe(select(selector));
+  }
+
+  private static migrateStoredUserInfo(storage: UserSessionStorage): string | null {
+    const stored = CurrentUserService.parseStoredCurrentUser(storage?.getItem(USER_INFO_SESSION_KEY));
+    const userId = stored?.id || stored?.uid || null;
+    if (stored && ['token', 'iss', 'ssoProvider', 'sub', 'subname'].some((field) => field in stored)) {
+      // Keep any credential already supplied for this user by the host.
+      if (userId && CurrentUserService.transientUserId !== userId && typeof stored.token === 'string' && stored.token) {
+        CurrentUserService.transientToken = stored.token;
+        CurrentUserService.transientUserId = userId;
+      }
+      storage.setItem?.(USER_INFO_SESSION_KEY, JSON.stringify(CurrentUserService.toSessionUserInfo(stored)));
+    }
+    return userId;
   }
 
   private static toSessionUserInfo(userInfo: UserInfo): UserInfo {

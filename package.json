@@ -1,6 +1,6 @@
 {
   "name": "@hmcts/ccd-case-ui-toolkit",
-  "version": "7.4.34",
+  "version": "7.4.34-SRT-comment-fixes-2",
   "engines": {
     "node": ">=24.22.2"
   },

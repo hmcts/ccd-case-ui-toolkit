@@ -1,6 +1,6 @@
-import { Injectable, NgZone } from '@angular/core';
+import { Injectable, NgZone, OnDestroy } from '@angular/core';
 import { concat, defer, EMPTY, Observable, Subject, Subscription, timer } from 'rxjs';
-import { repeat, retry, switchMap } from 'rxjs/operators';
+import { catchError, repeat, retry, switchMap } from 'rxjs/operators';
 import { AbstractAppConfig } from '../../../app.config';
 import { Activity } from '../../domain/activity/activity.model';
 import { StructuredLoggerService } from '../logging';
@@ -14,12 +14,14 @@ interface PollingOptions {
 
 // @dynamic
 @Injectable()
-export class ActivityPollingService {
+export class ActivityPollingService implements OnDestroy {
   private readonly logger = new StructuredLoggerService();
 
-  private readonly pendingRequests = new Map<string, Subject<Activity>>();
+  private readonly listeners = new Map<string, Set<Subject<Activity>>>();
+  private readonly pendingRequests = new Set<string>();
+  private readonly activeBatches = new Map<Set<string>, Subscription>();
   private currentTimeoutHandle: ReturnType<typeof setTimeout> | undefined;
-  private pollActivitiesSubscription: Subscription | undefined;
+  private readonly authorizationSubscription: Subscription;
   private readonly pollConfig: PollingOptions;
   private readonly batchCollectionDelayMs: number;
   private readonly maxRequestsPerBatch: number;
@@ -31,6 +33,18 @@ export class ActivityPollingService {
     };
     this.batchCollectionDelayMs = config.getActivityBatchCollectionDelayMs();
     this.maxRequestsPerBatch = config.getActivityMaxRequestPerBatch();
+    this.authorizationSubscription = this.enabled$.subscribe(enabled => {
+      if (enabled) {
+        this.listeners.forEach((_listeners, caseId) => this.queueRequest(caseId));
+      } else {
+        // Mounted displays keep their registrations while the credential probe runs.
+        this.stopPolling();
+      }
+    });
+  }
+
+  public get enabled$(): Observable<boolean> {
+    return this.activityService.enabled$;
   }
 
   public get isEnabled(): boolean {
@@ -38,56 +52,44 @@ export class ActivityPollingService {
   }
 
   public subscribeToActivity(caseId: string, done: (activity: Activity) => void): Subject<Activity> {
-    if (!this.isEnabled) {
-      return new Subject<Activity>();
-    }
-
-    let subject = this.pendingRequests.get(caseId);
-    if (subject) {
-      subject.subscribe(done);
-    } else {
-      // Only the first pending request should start the batch collection timer.
-      const wasEmpty = this.pendingRequests.size === 0;
-      subject = new Subject<Activity>();
-      subject.subscribe(done);
-      this.addPendingRequest(caseId, subject);
-
-      if (wasEmpty) {
-        this.ngZone.runOutsideAngular(() => {
-          this.currentTimeoutHandle = setTimeout(
-            () => this.ngZone.run(() => {
-              this.flushRequests();
-            }),
-            this.batchCollectionDelayMs);
-        });
-      }
-    }
-
-    if (this.pendingRequests.size >= this.maxRequestsPerBatch) {
-      this.flushRequests();
+    const subject = new Subject<Activity>();
+    const caseListeners = this.listeners.get(caseId) ?? new Set<Subject<Activity>>();
+    this.listeners.set(caseId, caseListeners);
+    caseListeners.add(subject);
+    subject.subscribe({
+      next: done,
+      complete: () => this.removeListener(caseId, subject)
+    });
+    // A failed batch can leave mounted listeners behind. A new listener can restart polling for all of them.
+    if (this.isEnabled && !this.pendingRequests.has(caseId) && !Array.from(this.activeBatches.keys()).some(batch => batch.has(caseId))) {
+      this.queueRequest(caseId);
     }
     return subject;
   }
 
   public stopPolling(): void {
-    if (this.pollActivitiesSubscription) {
-      this.pollActivitiesSubscription.unsubscribe();
-    }
+    this.clearBatchTimer();
+    this.pendingRequests.clear();
+    this.activeBatches.forEach(subscription => subscription.unsubscribe());
+    this.activeBatches.clear();
+  }
+
+  public ngOnDestroy(): void {
+    this.authorizationSubscription.unsubscribe();
+    this.stopPolling();
+    this.listeners.forEach(caseListeners => caseListeners.forEach(listener => listener.complete()));
   }
 
   public flushRequests(): void {
-    if (this.currentTimeoutHandle) {
-      clearTimeout(this.currentTimeoutHandle);
-      this.currentTimeoutHandle = undefined;
-    }
+    this.clearBatchTimer();
 
-    if (!this.pendingRequests.size) {
+    if (!this.isEnabled || !this.pendingRequests.size) {
       return;
     }
 
-    const requests = new Map(this.pendingRequests);
+    const caseIds = new Set(this.pendingRequests);
     this.pendingRequests.clear();
-    this.performBatchRequest(requests);
+    this.performBatchRequest(caseIds);
   }
 
   public pollActivities(...caseIds: string[]): Observable<Activity[]> {
@@ -106,28 +108,38 @@ export class ActivityPollingService {
     return this.postActivity(caseId, ActivityService.ACTIVITY_EDIT);
   }
 
-  protected performBatchRequest(requests: Map<string, Subject<Activity>>): void {
-    const caseIds = Array.from(requests.keys()).join();
-    this.ngZone.runOutsideAngular( () => {
-      // run polling outside angular zone so it does not trigger change detection
-      this.pollActivitiesSubscription = this.pollActivities(caseIds).subscribe({
-        // process activity inside zone so it triggers change detection for activity.component.ts
-        next: (activities: Activity[]) => this.ngZone.run(() => {
-          activities.forEach((activity) => {
-            // Ignore activities returned for cases outside this local batch.
-            requests.get(activity.caseId)?.next(activity);
-          });
-        }),
-        error: (err) => this.ngZone.run(() => {
-          this.logger.error('Error while polling activities.', { error: err });
-          Array.from(requests.values()).forEach((subject) => subject.error(err));
-        })
-      });
+  protected performBatchRequest(caseIds: Set<string>): void {
+    const subscription = new Subscription();
+    this.activeBatches.set(caseIds, subscription);
+    this.ngZone.runOutsideAngular(() => {
+      // Build each request from the cases still registered in this batch.
+      const request$ = defer(() => this.activityService.getActivities(Array.from(caseIds).join()) ?? EMPTY);
+      subscription.add(this.polling(request$, this.pollConfig).subscribe({
+        next: activities => this.handleBatchActivities(caseIds, activities),
+        error: error => this.handleBatchError(caseIds, error)
+      }));
+    });
+  }
+
+  private handleBatchActivities(caseIds: Set<string>, activities: Activity[]): void {
+    this.ngZone.run(() => {
+      for (const activity of activities) {
+        if (caseIds.has(activity.caseId)) {
+          this.listeners.get(activity.caseId)?.forEach(listener => listener.next(activity));
+        }
+      }
+    });
+  }
+
+  private handleBatchError(caseIds: Set<string>, error: unknown): void {
+    this.ngZone.run(() => {
+      this.activeBatches.delete(caseIds);
+      this.logger.error('Error while polling activities.', { error });
     });
   }
 
   private postActivity(caseId: string, activityType: string): Observable<Activity[]> {
-    if (!this.isEnabled) {
+    if (!caseId) {
       return EMPTY;
     }
 
@@ -136,27 +148,49 @@ export class ActivityPollingService {
       interval: 5000 // inline with CCD Backend
     };
 
-    return this.polling(this.activityService.postActivity(caseId, activityType), pollingConfig);
+    // switchMap cancels the current request and its timer as soon as authorization is reset.
+    const request$ = defer(() => this.activityService.postActivity(caseId, activityType) ?? EMPTY);
+    const updates$ = this.polling(request$, pollingConfig).pipe(catchError(error => {
+      this.logger.error('Error while posting activity.', { error });
+      return EMPTY;
+    }));
+    return this.enabled$.pipe(switchMap(enabled => enabled
+      ? new Observable<Activity[]>(subscriber => this.ngZone.runOutsideAngular(() => updates$.subscribe(subscriber)))
+      : EMPTY));
   }
 
-  private addPendingRequest(caseId: string, subject: Subject<Activity>): void {
-    this.pendingRequests.set(caseId, subject);
-
-    // Components complete their returned Subject on destroy; remove it so a later same-case subscription gets a fresh Subject.
-    subject.subscribe({
-      complete: () => this.removePendingRequest(caseId, subject),
-      error: () => this.removePendingRequest(caseId, subject)
-    });
+  private queueRequest(caseId: string): void {
+    this.pendingRequests.add(caseId);
+    if (this.pendingRequests.size >= this.maxRequestsPerBatch) {
+      this.flushRequests();
+    } else if (this.currentTimeoutHandle === undefined) {
+      this.ngZone.runOutsideAngular(() => {
+        this.currentTimeoutHandle = setTimeout(() => this.flushRequests(), this.batchCollectionDelayMs);
+      });
+    }
   }
 
-  private removePendingRequest(caseId: string, subject: Subject<Activity>): void {
-    if (this.pendingRequests.get(caseId) !== subject) {
+  private removeListener(caseId: string, subject: Subject<Activity>): void {
+    const caseListeners = this.listeners.get(caseId);
+    if (!caseListeners?.delete(subject) || caseListeners.size) {
       return;
     }
 
+    this.listeners.delete(caseId);
     this.pendingRequests.delete(caseId);
+    if (!this.pendingRequests.size) {
+      this.clearBatchTimer();
+    }
+    for (const [caseIds, subscription] of this.activeBatches) {
+      if (caseIds.delete(caseId) && !caseIds.size) {
+        subscription.unsubscribe();
+        this.activeBatches.delete(caseIds);
+      }
+    }
+  }
 
-    if (!this.pendingRequests.size && this.currentTimeoutHandle) {
+  private clearBatchTimer(): void {
+    if (this.currentTimeoutHandle !== undefined) {
       clearTimeout(this.currentTimeoutHandle);
       this.currentTimeoutHandle = undefined;
     }

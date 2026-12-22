@@ -8,6 +8,7 @@ describe('CurrentUserService', () => {
   const storage = jasmine.createSpyObj<SessionStorageService>('SessionStorageService', ['getItem', 'setItem']);
 
   beforeEach(() => storage.getItem.calls.reset());
+  afterEach(() => CurrentUserService.resetUserDetails());
 
   it('reads UserInfo from the legacy session key', () => {
     storage.getItem.and.returnValue('{"id":"user-1","roles":["caseworker"]}');
@@ -74,6 +75,14 @@ describe('CurrentUserService', () => {
       userInfo: { id: 'user-2', email: 'user@example.com', roles: [] }
     });
     expect(storedUserInfo).not.toContain('Bearer secret');
+  });
+
+  it('keeps a host-supplied token when an older record for the same user is scrubbed', () => {
+    CurrentUserService.writeUserInfo(storage, { id: 'user-1', token: 'Bearer fresh' } as UserInfo);
+    storage.getItem.and.returnValue('{"id":"user-1","token":"Bearer legacy"}');
+
+    expect(CurrentUserService.getTransientToken(storage)).toBe('Bearer fresh');
+    expect(storage.setItem.calls.mostRecent().args).toEqual(['userDetails', '{"id":"user-1"}']);
   });
 
   it('prefers id, falls back to uid, and handles a missing identity', () => {
