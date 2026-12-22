@@ -1,5 +1,5 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { Subject } from 'rxjs';
+import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { Subject, Subscription } from 'rxjs';
 import { Activity, ActivityInfo, DisplayMode } from '../../domain/activity/activity.model';
 import { ActivityPollingService } from '../../services/activity/activity.polling.service';
 
@@ -9,7 +9,7 @@ import { ActivityPollingService } from '../../services/activity/activity.polling
   styleUrls: ['./activity.component.css'],
   standalone: false
 })
-export class ActivityComponent implements OnInit, OnDestroy {
+export class ActivityComponent implements OnInit, OnChanges, OnDestroy {
   public activity: Activity;
   public dspMode = DisplayMode;
 
@@ -17,6 +17,7 @@ export class ActivityComponent implements OnInit, OnDestroy {
   public editorsText: string;
 
   public subscription: Subject<Activity>;
+  private authorizationSubscription: Subscription;
 
   @Input()
   public caseId: string;
@@ -31,6 +32,30 @@ export class ActivityComponent implements OnInit, OnDestroy {
   constructor(private readonly activityPollingService: ActivityPollingService) {}
 
   public ngOnInit() {
+    this.authorizationSubscription = this.activityPollingService.enabled$.subscribe(enabled => {
+      if (!enabled) {
+        // Discard activity received under the previous credentials.
+        this.resetActivity();
+      }
+    });
+    this.subscribeToCase();
+  }
+
+  public ngOnChanges(changes: SimpleChanges): void {
+    if (changes.caseId && !changes.caseId.firstChange) {
+      this.subscribeToCase();
+    }
+  }
+
+  private subscribeToCase(): void {
+    this.subscription?.complete();
+    this.resetActivity();
+    this.subscription = this.caseId
+      ? this.activityPollingService.subscribeToActivity(this.caseId, activity => this.onActivityChange(activity))
+      : undefined;
+  }
+
+  private resetActivity(): void {
     this.activity = new Activity();
     this.activity.caseId = this.caseId;
     this.activity.editors = [];
@@ -39,7 +64,6 @@ export class ActivityComponent implements OnInit, OnDestroy {
     this.activity.unknownViewers = 0;
     this.viewersText = '';
     this.editorsText = '';
-    this.subscription = this.activityPollingService.subscribeToActivity(this.caseId, newActivity => this.onActivityChange(newActivity));
   }
 
   public onActivityChange(newActivity: Activity) {
@@ -71,10 +95,8 @@ export class ActivityComponent implements OnInit, OnDestroy {
   }
 
   public ngOnDestroy(): void {
-    if (this.subscription) {
-      this.subscription.complete();
-    }
-    this.activityPollingService.stopPolling();
+    this.subscription?.complete();
+    this.authorizationSubscription?.unsubscribe();
   }
 
   public generateDescription(prefix: string, suffix: string, namesArray: ActivityInfo[], unknownCount) {

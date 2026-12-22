@@ -201,16 +201,17 @@ describe('CaseEventTriggerComponent', () => {
     fixture.detectChanges();
   }));
 
-  it('should stop posting edit activity on destroy even when activity is disabled', () => {
-    activityPollingService.isEnabled = true;
+  it('should register edit activity before authorization and dispose of it on destroy', () => {
+    activityPollingService.isEnabled = false;
+    activityPollingService.postEditActivity.calls.reset();
     activityPollingService.postEditActivity.and.returnValue(NEVER);
     const activeFixture = TestBed.createComponent(CaseEventTriggerComponent);
     activeFixture.detectChanges();
     const subscription = activeFixture.componentInstance.activitySubscription;
 
-    activityPollingService.isEnabled = false;
     activeFixture.destroy();
 
+    expect(activityPollingService.postEditActivity).toHaveBeenCalledOnceWith(CASE_DETAILS.case_id);
     expect(subscription.closed).toBeTrue();
   });
 

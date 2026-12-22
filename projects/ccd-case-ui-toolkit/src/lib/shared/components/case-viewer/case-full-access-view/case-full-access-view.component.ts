@@ -141,11 +141,7 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
       }
     });
 
-    if (this.activityPollingService.isEnabled && !this.activitySubscription) {
-      this.ngZone.runOutsideAngular(() => {
-        this.activitySubscription = this.postViewActivity().subscribe();
-      });
-    }
+    this.subscribeToViewActivity();
 
     this.checkRouteAndSetCaseViewTab();
 
@@ -156,6 +152,11 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
   }
 
   public ngOnChanges(changes: SimpleChanges): void {
+    const caseChange = changes?.caseDetails;
+    if (caseChange && !caseChange.firstChange && caseChange.previousValue?.case_id !== caseChange.currentValue?.case_id) {
+      this.subscribeToViewActivity();
+    }
+
     const hasSubsequentRelevantChange = [
       changes?.caseDetails,
       changes?.prependedTabs,
@@ -226,6 +227,13 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
 
   public postViewActivity(): Observable<Activity[]> {
     return this.activityPollingService.postViewActivity(this.caseDetails?.case_id);
+  }
+
+  private subscribeToViewActivity(): void {
+    this.activitySubscription?.unsubscribe();
+    this.activitySubscription = this.caseDetails?.case_id
+      ? this.ngZone.runOutsideAngular(() => this.postViewActivity().subscribe())
+      : undefined;
   }
 
   public clearErrorsAndWarnings(): void {

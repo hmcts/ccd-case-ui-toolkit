@@ -662,9 +662,8 @@ describe('CaseFullAccessViewComponent', () => {
     dialog = createSpyObj<MatDialog>('dialog', ['open']);
     matDialogRef = createSpyObj<MatDialogRef<DeleteOrCancelDialogComponent>>('matDialogRef', ['afterClosed', 'close']);
 
-    activityService = createSpyObj<ActivityPollingService>('activityPollingService', ['postViewActivity', 'isEnabled']);
+    activityService = createSpyObj<ActivityPollingService>('activityPollingService', ['postViewActivity'], { isEnabled: false });
     activityService.postViewActivity.and.returnValue(of());
-    activityService.isEnabled.valueOf();
 
     mockCallbackErrorSubject = createSpyObj<any>('callbackErrorSubject', ['next', 'subscribe', 'unsubscribe']);
 
@@ -875,7 +874,6 @@ it('should set case view tab based on navigation end event', () => {
     });
     it('should unsubscribe from subscriptions on destroy even when activity is disabled', () => {
       component.activitySubscription = new Subscription();
-      Object.defineProperty(activityService, 'isEnabled', { value: false });
       component.caseSubscription = new Subscription();
       component.callbackErrorsSubject = new Subject<any>();
       component.errorSubscription = new Subscription();
@@ -898,6 +896,10 @@ it('should set case view tab based on navigation end event', () => {
       expect(component.errorSubscription.unsubscribe).toHaveBeenCalled();
       expect(component.subscription.unsubscribe).toHaveBeenCalled();
       component['subs'].forEach(sub => expect(sub.unsubscribe).toHaveBeenCalled());
+    });
+
+    it('should register view activity before authorization', () => {
+      expect(activityService.postViewActivity).toHaveBeenCalledWith(caseViewData.case_id);
     });
 
 

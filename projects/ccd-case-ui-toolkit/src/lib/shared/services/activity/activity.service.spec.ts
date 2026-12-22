@@ -61,6 +61,24 @@ describe('ActivityService', () => {
     expect(activityService.isEnabled).toBeTrue();
   });
 
+  it('publishes readiness when credentials change and replays the current value', () => {
+    const nextProbe = new Subject();
+    httpService.get.and.returnValues(of(response), nextProbe);
+    const readiness: boolean[] = [];
+    const subscription = activityService.enabled$.subscribe(enabled => readiness.push(enabled));
+    activityService.verifyUserIsAuthorized();
+
+    CurrentUserService.writeUserInfo(sessionStorageService, { id: 'user-1', token: 'Bearer fresh' } as UserInfo);
+    expect(readiness).toEqual([false, true, false]);
+
+    nextProbe.next(response);
+    expect(readiness).toEqual([false, true, false, true]);
+    const lateListener = jasmine.createSpy('readiness');
+    activityService.enabled$.subscribe(lateListener).unsubscribe();
+    expect(lateListener).toHaveBeenCalledOnceWith(true);
+    subscription.unsubscribe();
+  });
+
   it('ignores an old probe response after the host supplies a credential', () => {
     const initialProbe = new Subject();
     httpService.get.and.returnValues(initialProbe, of(response));
@@ -110,14 +128,14 @@ describe('ActivityService', () => {
 
   it('should return not enabled when activity url is emty', () => {
     appConfig.getActivityUrl.and.returnValue('');
-    activityService['userAuthorised'] = true;
+    activityService.verifyUserIsAuthorized();
 
     expect(activityService.isEnabled).toBeFalsy();
   });
 
   it('should return enabled when activity url is not emty', () => {
     appConfig.getActivityUrl.and.returnValue('www');
-    activityService['userAuthorised'] = true;
+    activityService.verifyUserIsAuthorized();
 
     expect(activityService.isEnabled).toBeTruthy();
   });
