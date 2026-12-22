@@ -1,3 +1,4 @@
+import { MockRpxTranslatePipe } from '../../../test/mock-rpx-translate.pipe';
 import { DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
@@ -41,7 +42,8 @@ describe('ReadCaseLinkFieldComponent', () => {
           imports: [],
           declarations: [
             ReadCaseLinkFieldComponent,
-            CaseReferencePipe
+            CaseReferencePipe,
+            MockRpxTranslatePipe
           ],
           providers: []
         })
@@ -64,7 +66,8 @@ describe('ReadCaseLinkFieldComponent', () => {
       const linkDe = de.query($LINK);
 
       expect(linkDe).toBeTruthy();
-      expect(linkDe.nativeElement.textContent).toEqual(CASE_REFERENCE_FORMATTED);
+      expect(linkDe.nativeElement.querySelector('.text-16').textContent).toEqual(CASE_REFERENCE_FORMATTED);
+      expect(linkDe.nativeElement.querySelector('.govuk-visually-hidden').textContent.trim()).toEqual('(Opens in a new window)');
     });
 
     it('render undefined value as empty string', () => {
@@ -103,7 +106,8 @@ describe('ReadCaseLinkFieldComponent', () => {
           imports: [],
           declarations: [
             ReadCaseLinkFieldComponent,
-            CaseReferencePipe
+            CaseReferencePipe,
+            MockRpxTranslatePipe
           ],
           providers: []
         })

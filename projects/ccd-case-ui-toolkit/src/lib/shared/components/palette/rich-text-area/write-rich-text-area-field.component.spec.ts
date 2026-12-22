@@ -536,7 +536,9 @@ describe('WriteRichTextAreaFieldComponent', () => {
 
     expect(window.getComputedStyle(wrapper).outlineColor).toBe('rgb(255, 221, 0)');
     expect(window.getComputedStyle(wrapper).outlineWidth).toBe('3px');
-    expect(window.getComputedStyle(editor).boxShadow).toBe('none');
+    // Inset black border on the focused editable area, with a transparent outline for forced colours.
+    expect(window.getComputedStyle(editor).boxShadow).toBe('rgb(11, 12, 12) 0px 0px 0px 2px inset');
+    expect(window.getComputedStyle(editor).outlineStyle).toBe('solid');
   }));
 
   it('should add error information to the editor accessible description', fakeAsync(() => {

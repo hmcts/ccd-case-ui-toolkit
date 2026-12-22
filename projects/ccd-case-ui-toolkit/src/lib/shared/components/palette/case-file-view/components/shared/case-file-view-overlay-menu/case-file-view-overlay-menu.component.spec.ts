@@ -86,4 +86,38 @@ describe('CaseFileViewOverlayMenuComponent', () => {
     component.setOpen();
     expect(component.isOpen).toBe(false);
   });
+
+  it('should close when focus moves outside the open menu', () => {
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    spyOn(component.isOpenChange, 'emit');
+
+    outside.focus();
+
+    expect(component.isOpen).toBe(false);
+    expect(component.isOpenChange.emit).toHaveBeenCalledWith(false);
+    outside.remove();
+  });
+
+  it('should stay open while focus moves between its own items', () => {
+    const item: HTMLElement = document.querySelector('.overlay-menu__item');
+
+    item.focus();
+
+    expect(component.isOpen).toBe(true);
+  });
+
+  it('should close and return focus to the menu button on Escape or Tab', () => {
+    for (const key of ['Escape', 'Tab']) {
+      component.isOpen = true;
+      fixture.detectChanges();
+      const event = new KeyboardEvent('keydown', { key, cancelable: true });
+
+      component.onMenuKeydown(event);
+
+      expect(event.defaultPrevented).toBeTrue();
+      expect(component.isOpen).toBe(false);
+      expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.overlay-toggle'));
+    }
+  });
 });
