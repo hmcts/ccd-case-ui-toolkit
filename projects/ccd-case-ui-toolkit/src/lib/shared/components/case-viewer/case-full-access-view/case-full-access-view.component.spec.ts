@@ -873,8 +873,9 @@ it('should set case view tab based on navigation end event', () => {
           .toBeTruthy(`Could not find row with label ${field.label}`);
       });
     });
-    it('should unsubscribe from subscriptions on destroy', () => {
+    it('should unsubscribe from subscriptions on destroy even when activity is disabled', () => {
       component.activitySubscription = new Subscription();
+      Object.defineProperty(activityService, 'isEnabled', { value: false });
       component.caseSubscription = new Subscription();
       component.callbackErrorsSubject = new Subject<any>();
       component.errorSubscription = new Subscription();
@@ -888,12 +889,7 @@ it('should set case view tab based on navigation end event', () => {
       component['subs'].forEach(sub => spyOn(sub, 'unsubscribe'));
 
       component.ngOnDestroy();
-      component['activityPollingService'].isEnabled
-      if (component['activityPollingService'].isEnabled) {
-        expect(component.activitySubscription.unsubscribe).toHaveBeenCalled();
-      } else {
-        expect(component.activitySubscription.unsubscribe).not.toHaveBeenCalled();
-      }
+      expect(component.activitySubscription.unsubscribe).toHaveBeenCalled();
       if (!component['route'].snapshot.data.case) {
         expect(component.caseSubscription.unsubscribe).toHaveBeenCalled();
       } else {

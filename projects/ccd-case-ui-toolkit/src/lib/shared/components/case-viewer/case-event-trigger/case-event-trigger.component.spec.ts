@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, UrlSegment } from '@angular/router';
 import { MockComponent } from 'ng2-mock-component';
-import { Observable, of } from 'rxjs';
+import { NEVER, Observable, of } from 'rxjs';
 import { CaseEventData, CaseEventTrigger, CaseField, CaseView, FieldType, HttpError } from '../../../domain';
 import { createCaseEventTrigger } from '../../../fixture';
 import { CaseReferencePipe } from '../../../pipes';
@@ -200,6 +200,19 @@ describe('CaseEventTriggerComponent', () => {
 
     fixture.detectChanges();
   }));
+
+  it('should stop posting edit activity on destroy even when activity is disabled', () => {
+    activityPollingService.isEnabled = true;
+    activityPollingService.postEditActivity.and.returnValue(NEVER);
+    const activeFixture = TestBed.createComponent(CaseEventTriggerComponent);
+    activeFixture.detectChanges();
+    const subscription = activeFixture.componentInstance.activitySubscription;
+
+    activityPollingService.isEnabled = false;
+    activeFixture.destroy();
+
+    expect(subscription.closed).toBeTrue();
+  });
 
   it('should edit case with sanitised data when form submitted', () => {
     component.submit()(SANITISED_EDIT_FORM);

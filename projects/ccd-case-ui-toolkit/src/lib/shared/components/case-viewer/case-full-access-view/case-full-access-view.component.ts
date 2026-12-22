@@ -174,9 +174,7 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
   }
 
   public ngOnDestroy(): void {
-    if (this.activityPollingService.isEnabled) {
-      this.unsubscribe(this.activitySubscription);
-    }
+    this.unsubscribe(this.activitySubscription);
     if (!this.route.snapshot.data.case) {
       this.unsubscribe(this.caseSubscription);
     }
