@@ -570,12 +570,15 @@ export class WriteCaseFlagFieldComponent extends AbstractFieldWriteJourneyCompon
               ? this.caseFlagParentFormGroup.get(CaseFlagFormFields.COMMENTS)?.value
               : null;
         }
-        if (this.caseFlagParentFormGroup.get(CaseFlagFormFields.UPDATE_COMMENT_WELSH) || this.rpxTranslationService.language === 'cy') {
-          flagDetailToUpdate.value.flagUpdateComment_cy = this.caseFlagParentFormGroup.get(CaseFlagFormFields.UPDATE_COMMENT_WELSH)?.value
-            ? this.caseFlagParentFormGroup.get(CaseFlagFormFields.UPDATE_COMMENT_WELSH)?.value
-            : this.rpxTranslationService.language === 'cy'
-              ? this.caseFlagParentFormGroup.get(CaseFlagFormFields.UPDATE_COMMENT)?.value
-              : null;
+        const welshUpdateComment = this.caseFlagParentFormGroup.get(CaseFlagFormFields.UPDATE_COMMENT_WELSH);
+        const translationNeeded = this.caseFlagParentFormGroup.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED)?.value;
+        // A null reason with translation deselected is an explicit clear, even if the UI language changed before review.
+        if (welshUpdateComment?.value === null && translationNeeded === false) {
+          flagDetailToUpdate.value.flagUpdateComment_cy = null;
+        } else if (welshUpdateComment || this.rpxTranslationService.language === 'cy') {
+          flagDetailToUpdate.value.flagUpdateComment_cy = welshUpdateComment?.value || (this.rpxTranslationService.language === 'cy'
+            ? this.caseFlagParentFormGroup.get(CaseFlagFormFields.UPDATE_COMMENT)?.value
+            : null);
         }
         flagDetailToUpdate.value.status = CaseFlagStatus[this.caseFlagParentFormGroup.get(CaseFlagFormFields.STATUS)?.value];
         flagDetailToUpdate.value.dateTimeModified = new Date().toISOString();

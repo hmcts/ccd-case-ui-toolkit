@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AbstractAppConfig } from '../../../app.config';
@@ -11,7 +11,7 @@ import { OrderService } from '../../services';
   templateUrl: './case-viewer.component.html',
   standalone: false
 })
-export class CaseViewerComponent implements OnInit, OnDestroy {
+export class CaseViewerComponent implements OnInit, OnChanges, OnDestroy {
   public static readonly METADATA_FIELD_ACCESS_PROCESS_ID = '[ACCESS_PROCESS]';
   public static readonly METADATA_FIELD_ACCESS_GRANTED_ID = '[ACCESS_GRANTED]';
   public static readonly NON_STANDARD_USER_ACCESS_TYPES = ['CHALLENGED', 'SPECIFIC'];
@@ -26,6 +26,7 @@ export class CaseViewerComponent implements OnInit, OnDestroy {
   public caseSubscription: Subscription;
   public userAccessType: string;
   public accessGranted: boolean;
+  private initialized = false;
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -36,24 +37,30 @@ export class CaseViewerComponent implements OnInit, OnDestroy {
 
   public ngOnInit(): void {
     this.loadCaseDetails();
+    this.initialized = true;
   }
 
-  public ngOnDestroy(): void {
-    if (this.caseSubscription) {
-      this.caseSubscription.unsubscribe();
+  public ngOnChanges(changes: SimpleChanges): void {
+    // ngOnInit handles the initial case. Later, only a case change needs to reprocess it.
+    if (this.initialized && changes.caseDetails) {
+      this.loadCaseDetails();
     }
   }
 
+  public ngOnDestroy(): void {
+    this.caseSubscription?.unsubscribe();
+  }
+
   public loadCaseDetails(): void {
+    // The notifier is a fallback. Stop it before switching cases so it cannot replace an explicit case.
+    this.caseSubscription?.unsubscribe();
+    this.caseSubscription = undefined;
+
+    this.caseDetails = this.caseDetails || this.route.snapshot.data.case;
+    this.setUserAccessType(this.caseDetails);
     if (this.caseDetails) {
       this.caseDetails.tabs = this.orderService.sort(this.caseDetails.tabs);
       this.caseDetails.tabs = this.suffixDuplicateTabs(this.caseDetails.tabs);
-      this.setUserAccessType(this.caseDetails);
-    } else if (this.route.snapshot.data.case) {
-      this.caseDetails = this.route.snapshot.data.case;
-      this.caseDetails.tabs = this.orderService.sort(this.caseDetails.tabs);
-      this.caseDetails.tabs = this.suffixDuplicateTabs(this.caseDetails.tabs);
-      this.setUserAccessType(this.caseDetails);
     } else {
       this.caseSubscription = this.caseNotifier.caseView.subscribe((caseDetails) => {
         this.caseDetails = caseDetails;
@@ -63,14 +70,14 @@ export class CaseViewerComponent implements OnInit, OnDestroy {
   }
 
   public setUserAccessType(caseDetails: CaseView): void {
-    if (caseDetails && Array.isArray(caseDetails.metadataFields)) {
-      const accessProcess = caseDetails.metadataFields.find((metadataField) =>
-        metadataField.id === CaseViewerComponent.METADATA_FIELD_ACCESS_PROCESS_ID);
-      const accessGranted = caseDetails.metadataFields.find((metadataField) =>
-        metadataField.id === CaseViewerComponent.METADATA_FIELD_ACCESS_GRANTED_ID);
-      this.accessGranted = accessGranted ? accessGranted.value !== CaseViewerComponent.BASIC_USER_ACCESS_TYPES : false;
-      this.userAccessType = accessProcess ? accessProcess.value : null;
-    }
+    // Cases without access metadata use the defaults for this case, even after a restricted case.
+    const metadataFields = Array.isArray(caseDetails?.metadataFields) ? caseDetails.metadataFields : [];
+    const accessProcess = metadataFields.find((metadataField) =>
+      metadataField.id === CaseViewerComponent.METADATA_FIELD_ACCESS_PROCESS_ID);
+    const accessGranted = metadataFields.find((metadataField) =>
+      metadataField.id === CaseViewerComponent.METADATA_FIELD_ACCESS_GRANTED_ID);
+    this.accessGranted = accessGranted ? accessGranted.value !== CaseViewerComponent.BASIC_USER_ACCESS_TYPES : false;
+    this.userAccessType = accessProcess ? accessProcess.value : null;
   }
 
   public isDataLoaded(): boolean {

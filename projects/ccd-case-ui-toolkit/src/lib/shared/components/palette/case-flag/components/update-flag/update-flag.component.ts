@@ -156,10 +156,12 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnI
     // this function will check the user does not have any of the translation fields applied and remove if they do
     const flagDetails = this.selectedFlag.flagDetailDisplay.flagDetail;
     const isTranslationRequired = this.formGroup.value.flagIsWelshTranslationNeeded;
+    const welshUpdateComment = this.formGroup.get(CaseFlagFormFields.UPDATE_COMMENT_WELSH);
+    const hasWelshUpdateComment = flagDetails.flagUpdateComment_cy || welshUpdateComment?.value;
     const hasTranslationFields = (
       flagDetails.flagComment_cy ||
       flagDetails.otherDescription_cy ||
-      flagDetails.flagUpdateComment_cy ||
+      hasWelshUpdateComment ||
       flagDetails.otherDescription
     );
     if (!isTranslationRequired && hasTranslationFields) {
@@ -170,7 +172,12 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnI
       this.formGroup.removeControl(CaseFlagFormFields.COMMENTS_WELSH);
       this.formGroup.removeControl(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION);
       this.formGroup.removeControl(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH);
-      this.formGroup.removeControl(CaseFlagFormFields.UPDATE_COMMENT_WELSH);
+      if (this.internalUser2Point1EnabledUpdate && (hasWelshUpdateComment || welshUpdateComment?.value === null)) {
+        // Keep the explicit clear on the form so review can apply it after restoring the original flag.
+        this.formGroup.setControl(CaseFlagFormFields.UPDATE_COMMENT_WELSH, new FormControl(null));
+      } else {
+        this.formGroup.removeControl(CaseFlagFormFields.UPDATE_COMMENT_WELSH);
+      }
     }
   }
 

@@ -9,6 +9,7 @@ import { FlagType } from '../../../domain/case-flag';
 import { CaseField, FieldType, Jurisdiction } from '../../../domain/definition';
 import { MockRpxTranslatePipe } from '../../../test/mock-rpx-translate.pipe';
 import { CaseFlagStateService } from '../../case-editor/services/case-flag-state.service';
+import { UpdateFlagComponent } from './components/update-flag/update-flag.component';
 import { CaseFlagState, FlagDetailDisplayWithFormGroupPath, Flags, FlagsWithFormGroupPath } from './domain';
 import { CaseFlagDisplayContextParameter, CaseFlagErrorMessage, CaseFlagFieldState, CaseFlagFormFields, CaseFlagStatus } from './enums';
 import { WriteCaseFlagFieldComponent } from './write-case-flag-field.component';
@@ -16,7 +17,7 @@ import { WriteCaseFlagFieldComponent } from './write-case-flag-field.component';
 import createSpy = jasmine.createSpy;
 import createSpyObj = jasmine.createSpyObj;
 import { LinkedCasesService } from '../linked-cases/services';
-import { JurisdictionService, SearchService } from '../../../services';
+import { JurisdictionService, MultipageComponentStateService, SearchService } from '../../../services';
 
 describe('WriteCaseFlagFieldComponent', () => {
   let component: WriteCaseFlagFieldComponent;
@@ -859,6 +860,40 @@ describe('WriteCaseFlagFieldComponent', () => {
 
     expect(component.flagsData[0].caseField.value.details[0].value.flagUpdateComment).toEqual('Status set to inactive');
     expect(component.flagsData[0].caseField.value.details[0].value.flagUpdateComment_cy).toBeNull();
+  });
+
+  it('should preserve an explicit Welsh reason clear through review in an English session', () => {
+    const originalReason = 'Rheswm gwreiddiol';
+    const flag = { ...caseFlag1DetailsValue1, flagUpdateComment_cy: originalReason };
+    const caseField = Object.assign(new CaseField(), {
+      value: { details: [{ id: flag.id, value: flag }] },
+      formatted_value: { details: [{ id: flag.id, value: { ...flag } }] }
+    });
+    component.flagsData = [{ ...component.flagsData[0], caseField }];
+    component.selectedFlag = {
+      ...selectedFlag,
+      caseField,
+      flagDetailDisplay: { ...selectedFlag.flagDetailDisplay, flagDetail: flag }
+    };
+    const translationNeeded = new FormControl(true);
+    const form = new FormGroup({
+      selectedManageCaseLocation: new FormControl(component.selectedFlag),
+      [CaseFlagFormFields.UPDATE_COMMENT]: new FormControl('Status set to inactive'),
+      [CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED]: translationNeeded
+    });
+    component.caseFlagParentFormGroup = form;
+    const updateFlag = new UpdateFlagComponent(rpxTranslationServiceSpy, TestBed.inject(MultipageComponentStateService));
+    updateFlag.displayContextParameter = update2Point1Mode;
+    updateFlag.formGroup = form;
+    updateFlag.ngOnInit();
+    translationNeeded.setValue(false);
+    updateFlag.validateTranslationNeeded();
+
+    component.updateFlagInCollection();
+
+    expect(caseField.value.details[0].value.flagUpdateComment).toBe('Status set to inactive');
+    expect(caseField.value.details[0].value.flagUpdateComment_cy).toBeNull();
+    expect(caseField.formatted_value.details[0].value.flagUpdateComment_cy).toBe(originalReason);
   });
 
   it('should retain existing values for otherDescription, otherDescription_cy and flagComment_cy fields if not being updated', () => {

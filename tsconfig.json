@@ -23,6 +23,9 @@
       "dom"
     ],
     "paths": {
+      "@hmcts/ccd-case-ui-toolkit/core": [
+        "projects/ccd-case-ui-toolkit/core/public-api.ts"
+      ],
       "@hmcts/ccd-case-ui-toolkit/json-utils": [
         "projects/ccd-case-ui-toolkit/json-utils/public-api.ts"
       ],

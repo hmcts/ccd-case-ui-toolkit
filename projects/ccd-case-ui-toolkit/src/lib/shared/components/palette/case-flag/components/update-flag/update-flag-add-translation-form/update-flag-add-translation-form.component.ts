@@ -29,8 +29,8 @@ export class UpdateFlagAddTranslationFormComponent extends AbstractJourneyCompon
   public otherFlagDescriptionWelshCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
   public flagCommentsCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
   public flagCommentsWelshCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
-  private flagUpdateCommentsCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
-  private flagUpdateCommentsWelshCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
+  public flagUpdateCommentsCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
+  public flagUpdateCommentsWelshCharLimitErrorMessage: UpdateFlagAddTranslationErrorMessage = null;
   public updateFlagAddTranslationStepEnum = UpdateFlagAddTranslationStep;
   public readonly caseFlagFormFields = CaseFlagFormFields;
   private readonly textMaxCharLimit = 200;

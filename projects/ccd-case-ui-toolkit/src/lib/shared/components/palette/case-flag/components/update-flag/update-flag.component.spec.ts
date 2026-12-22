@@ -578,7 +578,9 @@ describe('UpdateFlagComponent', () => {
     component.validateTranslationNeeded();
 
     expect(selectedFlag1.flagDetailDisplay.flagDetail.flagUpdateComment_cy).toBeNull();
-    expect(component.formGroup.get(CaseFlagFormFields.UPDATE_COMMENT_WELSH)).toBeNull();
+    const welshReasonControl = component.formGroup.get(CaseFlagFormFields.UPDATE_COMMENT_WELSH);
+    expect(welshReasonControl).not.toBeNull();
+    expect(welshReasonControl.value).toBeNull();
   });
 
   it('should not display the warning text for case workers and internal staff users if Case Flags v2.1 is enabled and the ' +
