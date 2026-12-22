@@ -54,14 +54,14 @@ export class ActivityPollingService implements OnDestroy {
   public subscribeToActivity(caseId: string, done: (activity: Activity) => void): Subject<Activity> {
     const subject = new Subject<Activity>();
     const caseListeners = this.listeners.get(caseId) ?? new Set<Subject<Activity>>();
-    const firstListener = caseListeners.size === 0;
     this.listeners.set(caseId, caseListeners);
     caseListeners.add(subject);
     subject.subscribe({
       next: done,
       complete: () => this.removeListener(caseId, subject)
     });
-    if (firstListener && this.isEnabled) {
+    // A failed batch can leave mounted listeners behind. A new listener can restart polling for all of them.
+    if (this.isEnabled && !this.pendingRequests.has(caseId) && !Array.from(this.activeBatches.keys()).some(batch => batch.has(caseId))) {
       this.queueRequest(caseId);
     }
     return subject;

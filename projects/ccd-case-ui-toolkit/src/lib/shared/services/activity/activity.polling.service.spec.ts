@@ -118,6 +118,33 @@ describe('ActivityPollingService', () => {
     activityPollingService.stopPolling();
   });
 
+  it('should restart reads for both displays when a second display registers after the batch exhausts its retries', fakeAsync(() => {
+    activityPollingService.ngOnDestroy();
+    appConfig.getActivityRetry.and.returnValue(1);
+    activityPollingService = new ActivityPollingService(activityService, ngZone, appConfig);
+    activityService.getActivities.and.returnValue(throwError(() => new Error('Polling failed')));
+    spyOn(console, 'log');
+    const firstHandler = jasmine.createSpy('first display');
+    const secondHandler = jasmine.createSpy('second display');
+    const firstDisplay = activityPollingService.subscribeToActivity(CASE_ID, firstHandler);
+    tick(6001);
+
+    expect(activityService.getActivities).toHaveBeenCalledTimes(2);
+    expect(firstHandler).not.toHaveBeenCalled();
+
+    const activity = { caseId: CASE_ID };
+    activityService.getActivities.and.returnValue(of([activity]));
+    const secondDisplay = activityPollingService.subscribeToActivity(CASE_ID, secondHandler);
+    tick(1);
+
+    expect(activityService.getActivities).toHaveBeenCalledTimes(3);
+    expect(firstHandler).toHaveBeenCalledOnceWith(activity);
+    expect(secondHandler).toHaveBeenCalledOnceWith(activity);
+
+    firstDisplay.complete();
+    secondDisplay.complete();
+  }));
+
   it('should keep polling for a second display of the same case when the first closes', fakeAsync(() => {
     const caseId = 'case-1';
     const activity = { caseId };
