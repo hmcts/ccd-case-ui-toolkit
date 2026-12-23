@@ -8,5 +8,6 @@
   </span>
   <input class="govuk-input bottom-30" [ngClass]="{'govuk-input--error': textControl?.errors && (textControl.dirty || textControl.touched)}"
     [id]="id()" [type]="caseField.hidden ? 'hidden' : 'text'" [formControl]="textControl" (blur)="onBlur($event)"
+    [attr.aria-invalid]="textControl?.errors && (textControl.dirty || textControl.touched) ? 'true' : null"
     [attr.aria-describedby]="((caseField.hint_text ? id() + '-hint ' : '') + (textControl?.errors && (textControl.dirty || textControl.touched) ? id() + '-error' : '')).trim() || null">
 </div>

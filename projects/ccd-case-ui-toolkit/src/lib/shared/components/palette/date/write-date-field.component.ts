@@ -22,4 +22,16 @@ export class WriteDateFieldComponent extends AbstractFieldWriteComponent impleme
   public getId() {
     return this.caseField.getHierachicalId();
   }
+
+  /** Hint and visible error ids for each date input, so screen readers announce them (GOV.UK date input). */
+  public describedBy(): string | null {
+    const ids = [];
+    if (this.caseField.hint_text) {
+      ids.push(`${this.id()}-hint`);
+    }
+    if (this.dateControl?.errors && (this.dateControl.dirty || this.dateControl.touched)) {
+      ids.push(`${this.id()}-error`);
+    }
+    return ids.length ? ids.join(' ') : null;
+  }
 }

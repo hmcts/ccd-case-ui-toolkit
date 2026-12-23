@@ -86,4 +86,65 @@ describe('CaseFileViewOverlayMenuComponent', () => {
     component.setOpen();
     expect(component.isOpen).toBe(false);
   });
+
+  it('should close when focus moves outside the open menu', () => {
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    spyOn(component.isOpenChange, 'emit');
+
+    outside.focus();
+
+    expect(component.isOpen).toBe(false);
+    expect(component.isOpenChange.emit).toHaveBeenCalledWith(false);
+    outside.remove();
+  });
+
+  it('should stay open while focus moves between its own items', () => {
+    const item: HTMLElement = document.querySelector('.overlay-menu__item');
+
+    item.focus();
+
+    expect(component.isOpen).toBe(true);
+  });
+
+  const pressKey = (target: HTMLElement, key: string, shiftKey = false): KeyboardEvent => {
+    const event = new KeyboardEvent('keydown', { key, shiftKey, cancelable: true, bubbles: true });
+    target.dispatchEvent(event);
+    return event;
+  };
+  const menuItems = (): HTMLElement[] => Array.from(document.querySelectorAll<HTMLElement>('.overlay-menu__item'));
+
+  it('should close and return focus to the menu button on Escape', () => {
+    const event = pressKey(menuItems()[1], 'Escape');
+
+    expect(event.defaultPrevented).toBeTrue();
+    expect(component.isOpen).toBe(false);
+    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.overlay-toggle'));
+  });
+
+  it('should let Tab and Shift+Tab move between items without closing the menu', () => {
+    const items = menuItems();
+
+    const tab = pressKey(items[0], 'Tab');
+    const shiftTab = pressKey(items[items.length - 1], 'Tab', true);
+
+    expect(tab.defaultPrevented).toBeFalse();
+    expect(shiftTab.defaultPrevented).toBeFalse();
+    expect(component.isOpen).toBe(true);
+  });
+
+  it('should close and return focus to the menu button when tabbing past the last or before the first item', () => {
+    const cases: Array<[boolean, boolean]> = [[false, false], [true, true]];
+    for (const [first, shiftKey] of cases) {
+      component.isOpen = true;
+      fixture.detectChanges();
+      const items = menuItems();
+
+      const event = pressKey(first ? items[0] : items[items.length - 1], 'Tab', shiftKey);
+
+      expect(event.defaultPrevented).toBeTrue();
+      expect(component.isOpen).toBe(false);
+      expect(document.activeElement).toBe(fixture.nativeElement.querySelector('.overlay-toggle'));
+    }
+  });
 });

@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { MockComponent } from 'ng2-mock-component';
+import { RpxTranslationService } from 'rpx-xui-translation';
+import { of } from 'rxjs';
 import { CaseField } from '../../../domain/definition/case-field.model';
 import { FieldType } from '../../../domain/definition/field-type.model';
 import { MockFieldLabelPipe } from '../../../test/mock-field-label.pipe';
@@ -55,7 +57,15 @@ describe('WriteTextFieldComponent', () => {
           MockRpxTranslatePipe,
           MockFieldLabelPipe
         ],
-        providers: []
+        providers: [
+          {
+            provide: RpxTranslationService,
+            useValue: {
+              getTranslation$: () => of('Text Field 0'),
+              getTranslationWithReplacements$: () => of('Text Field 0 is required')
+            }
+          }
+        ]
       })
       .compileComponents();
 
@@ -107,5 +117,19 @@ describe('WriteTextFieldComponent', () => {
 
     const input = de.query($INPUT);
     expect(input.componentInstance.type).toBe('hidden');
+  });
+
+  it('should mark the input invalid and describe it by the error message only once the error shows', () => {
+    component.caseField.hidden = false;
+    fixture.detectChanges();
+    const input: HTMLInputElement = de.query($INPUT).nativeElement;
+    expect(input.hasAttribute('aria-invalid')).toBeFalse();
+
+    component.textControl.setErrors({ required: true });
+    component.textControl.markAsTouched();
+    fixture.detectChanges();
+
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toContain(`${input.id}-error`);
   });
 });

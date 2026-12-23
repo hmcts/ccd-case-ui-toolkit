@@ -2,7 +2,7 @@
   <button type="button"
           class="overlay-toggle"
           (click)="$event.stopPropagation(); setOpen()"
-          cdkOverlayOrigin #trigger="cdkOverlayOrigin"
+          cdkOverlayOrigin #trigger="cdkOverlayOrigin" #triggerButton
           aria-haspopup="true"
           [attr.aria-expanded]="isOpen">
     <ng-content select="[trigger]" aria-hidden="true"></ng-content>
@@ -16,7 +16,7 @@
     [cdkConnectedOverlayBackdropClass]="'cdk-overlay-transparent-backdrop'"
     (backdropClick)="closeOverlay()"
   >
-    <div class="overlay-menu">
+    <div class="overlay-menu" #menu (keydown)="onMenuKeydown($event)">
       <ng-container *ngIf="title">
         <div class="overlay-menu__title">{{title}}</div>
       </ng-container>

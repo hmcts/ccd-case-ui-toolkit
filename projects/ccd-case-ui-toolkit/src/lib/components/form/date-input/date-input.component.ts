@@ -37,6 +37,10 @@ export class DateInputComponent implements ControlValueAccessor, Validator, OnIn
   @Input()
   public isInvalid: boolean;
 
+  /** Space-separated ids of the hint and error message that describe every input (GOV.UK date input). */
+  @Input()
+  public describedBy: string;
+
   public isTouched = false;
   public displayDay: string = null;
   public displayMonth: string = null;

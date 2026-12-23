@@ -6,12 +6,12 @@
              class="govuk-input govuk-date-input__input govuk-input--width-2"
              [id]="dayId()"
              [name]="dayId()"
+             [attr.aria-describedby]="describedBy || null"
              type="text"
              pattern="[0-9]*"
              inputmode="numeric"
              [value]="displayDay"
-             (change)="dayChange(dayInput.value)"
-             (keyup)="dayChange(dayInput.value)"
+             (input)="dayChange(dayInput.value)"
              (focus)="inputFocus()"
              [ngClass]="{'govuk-input--error': isInvalid}">
     </div>
@@ -24,12 +24,12 @@
              class="govuk-input govuk-date-input__input govuk-input--width-2"
              [id]="monthId()"
              [name]="monthId()"
+             [attr.aria-describedby]="describedBy || null"
              type="text"
              pattern="[0-9]*"
              inputmode="numeric"
              [value]="displayMonth"
-             (change)="monthChange(monthInput.value)"
-             (keyup)="monthChange(monthInput.value)"
+             (input)="monthChange(monthInput.value)"
              (focus)="inputFocus()"
              [ngClass]="{'govuk-input--error': isInvalid}">
     </div>
@@ -42,12 +42,12 @@
              class="govuk-input govuk-date-input__input govuk-input--width-4"
              [id]="yearId()"
              [name]="yearId()"
+             [attr.aria-describedby]="describedBy || null"
              type="text"
              pattern="[0-9]*"
              inputmode="numeric"
              [value]="displayYear"
-             (change)="yearChange(yearInput.value)"
-             (keyup)="yearChange(yearInput.value)"
+             (input)="yearChange(yearInput.value)"
              (focus)="inputFocus()"
              [ngClass]="{'govuk-input--error': isInvalid}">
     </div>
@@ -60,12 +60,12 @@
              class="govuk-input govuk-date-input__input govuk-input--width-2"
              [id]="hourId()"
              [name]="hourId()"
+             [attr.aria-describedby]="describedBy || null"
              type="text"
              pattern="[0-9]*"
              inputmode="numeric"
              [value]="displayHour"
              (input)="hourChange(hourInput.value)"
-             (keyup)="hourChange(hourInput.value)"
              (focus)="inputFocus()"
              [ngClass]="{'govuk-input--error': isInvalid}">
     </div>
@@ -78,12 +78,12 @@
              class="govuk-input govuk-date-input__input govuk-input--width-2"
              [id]="minuteId()"
              [name]="minuteId()"
+             [attr.aria-describedby]="describedBy || null"
              type="text"
              pattern="[0-9]*"
              inputmode="numeric"
              [value]="displayMinute"
              (input)="minuteChange(minuteInput.value)"
-             (keyup)="minuteChange(minuteInput.value)"
              (focus)="inputFocus()"
              [ngClass]="{'govuk-input--error': isInvalid}">
     </div>
@@ -96,12 +96,12 @@
              class="govuk-input govuk-date-input__input govuk-input--width-2"
              [id]="secondId()"
              [name]="secondId()"
+             [attr.aria-describedby]="describedBy || null"
              type="text"
              pattern="[0-9]*"
              inputmode="numeric"
              [value]="displaySecond"
              (input)="secondChange(secondInput.value)"
-             (keyup)="secondChange(secondInput.value)"
              (focus)="inputFocus()"
              [ngClass]="{'govuk-input--error': isInvalid}">
     </div>

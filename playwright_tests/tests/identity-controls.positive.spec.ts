@@ -5,7 +5,9 @@ test.describe('Identity controls', () => {
   test('renders read-only identity controls and keeps mixed form editable', async ({ page }) => {
     await page.goto('/');
     const caseLink = page.locator('ccd-read-case-link-field a');
-    await expect(caseLink).toHaveText('1234-5678-9012-3456');
+    // The link opens in a new tab, so it ends with visually hidden "(Opens in a new window)" text for screen readers.
+    await expect(caseLink).toHaveText('1234-5678-9012-3456 (Opens in a new window)');
+    await expect(caseLink.locator('.govuk-visually-hidden')).toHaveText('(Opens in a new window)');
     await expect(caseLink).toHaveAttribute('href', '/v2/case/1234567890123456');
     await expect(page.getByText('A read-only label', { exact: true })).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'A read-only label' })).toHaveCount(0);

@@ -3,7 +3,7 @@ import {
   CUSTOM_ELEMENTS_SCHEMA,
   DebugElement,
 } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import {
   AbstractControl,
   FormBuilder,
@@ -180,6 +180,43 @@ describe('CaseEditPageComponent - creation and update event trigger tests', () =
     });
   });
 
+  describe('error summary focus', () => {
+    const setUp = () => {
+      const caseEditDataService = new CaseEditDataService();
+      const component = initializeComponent({ caseEdit: { caseDetails: {} }, caseEditDataService });
+      component.eventTrigger = { name: 'Link cases' } as CaseEventTrigger;
+      const summary = document.createElement('div');
+      summary.tabIndex = -1;
+      document.body.appendChild(summary);
+      (component as any).errorSummary = { nativeElement: summary };
+      (component as any).syncCaseEditDataService();
+      return { component, caseEditDataService, summary };
+    };
+
+    it('moves focus to the error summary once validation errors are shown', fakeAsync(() => {
+      const { component, caseEditDataService, summary } = setUp();
+
+      caseEditDataService.addFormValidationError({ id: 'field1', message: 'Field 1 is required' });
+      caseEditDataService.addFormValidationError({ id: 'field2', message: 'Field 2 is required' });
+      tick();
+
+      expect(document.activeElement).toBe(summary);
+      component.ngOnDestroy();
+      summary.remove();
+    }));
+
+    it('does not move focus when the errors are cleared', fakeAsync(() => {
+      const { component, caseEditDataService, summary } = setUp();
+
+      caseEditDataService.clearFormValidationErrors();
+      tick();
+
+      expect(document.activeElement).not.toBe(summary);
+      component.ngOnDestroy();
+      summary.remove();
+    }));
+  });
+
   describe('journey page state helpers', () => {
     const createJourney = (overrides = {}): any => ({
       next: jasmine.createSpy('next'),
@@ -341,6 +378,20 @@ describe('CaseEditPageComponent - creation and update event trigger tests', () =
       expect((element as any).focus).toHaveBeenCalled();
       document.body.removeChild(element);
     });
+
+    it('should focus the first input when the error target is a non-focusable wrapper such as a date field', () => {
+      component = initializeComponent({});
+      const wrapper = document.createElement('div');
+      wrapper.id = 'DateOfBirth';
+      (wrapper as any).scrollIntoView = jasmine.createSpy('scrollIntoView');
+      wrapper.innerHTML = '<fieldset><input type="text" id="DateOfBirth-day"><input type="text" id="DateOfBirth-month"></fieldset>';
+      document.body.appendChild(wrapper);
+
+      component.navigateToErrorElement('DateOfBirth');
+
+      expect(document.activeElement).toBe(document.getElementById('DateOfBirth-day'));
+      wrapper.remove();
+    });
   });
 
   describe('form state helpers', () => {
@@ -466,6 +517,30 @@ describe('CaseEditPageComponent - creation and update event trigger tests', () =
       expect(component.generateErrorMessage).not.toHaveBeenCalled();
       expect(focusServiceMock.focus).toHaveBeenCalled();
     });
+
+    it('should move focus to the error summary for errors added directly on submit', fakeAsync(() => {
+      const caseEditDataServiceMock = createSpyObj<CaseEditDataService>('CaseEditDataService', ['clearFormValidationErrors']);
+      component = initializeComponent({
+        caseEditDataService: caseEditDataServiceMock,
+        fs: createSpyObj<FocusService>('FocusService', ['focus']),
+        linkedCasesService: { casesToUnlink: [], isLinkedCasesEventTrigger: false, linkedCases: [] }
+      });
+      component.editForm = new FormGroup({ data: new FormGroup({}) });
+      component.eventTrigger = { id: 'testEvent', case_fields: [], can_save_draft: false } as unknown as CaseEventTrigger;
+      spyOn(component, 'currentPageIsNotValid').and.returnValue(true);
+      spyOn(component, 'isLinkedCasesJourney').and.returnValue(true);
+      spyOn(CaseEditPageComponent as any, 'scrollToTop');
+      const summary = document.createElement('div');
+      summary.tabIndex = -1;
+      document.body.appendChild(summary);
+      (component as any).errorSummary = { nativeElement: summary };
+
+      component.submit();
+      tick();
+
+      expect(document.activeElement).toBe(summary);
+      summary.remove();
+    }));
   });
 
   describe('error handling', () => {

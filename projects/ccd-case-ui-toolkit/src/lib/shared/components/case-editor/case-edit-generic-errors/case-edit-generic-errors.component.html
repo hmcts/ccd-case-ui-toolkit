@@ -1,4 +1,4 @@
-<div *ngIf="error && (error.details || error.message || !(error.callbackErrors || error.callbackWarnings))" class="govuk-error-summary" role="group" aria-labelledby="edit-case-event_error-summary-heading" tabindex="-1">
+<div #errorSummary *ngIf="error && (error.details || error.message || !(error.callbackErrors || error.callbackWarnings))" class="govuk-error-summary" role="group" aria-labelledby="edit-case-event_error-summary-heading" tabindex="-1">
   <h2 class="govuk-error-summary__title" id="edit-case-event_error-summary-heading">
     <ng-container *ngIf="error.details || error.message; else genericErrorTitle">The event could not be created</ng-container>
     <ng-template #genericErrorTitle>Something went wrong</ng-template>
@@ -7,7 +7,11 @@
     <ng-container *ngIf="error.details || error.message; else genericErrorBody">
       <p class="govuk-body">{{error.message}}</p>
       <ul *ngIf="error.details?.field_errors" class="govuk-list govuk-error-summary__list">
-        <li *ngFor="let fieldError of error.details.field_errors">{{fieldError.message}}</li>
+        <li *ngFor="let fieldError of error.details.field_errors">
+          <a *ngIf="fieldElement(fieldError.id); else plainFieldError" [attr.href]="'#' + fieldError.id"
+             (click)="focusField($event, fieldError.id)">{{fieldError.message}}</a>
+          <ng-template #plainFieldError>{{fieldError.message}}</ng-template>
+        </li>
       </ul>
     </ng-container>
     <ng-template #genericErrorBody>

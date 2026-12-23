@@ -4,14 +4,15 @@
     <legend class="govuk-fieldset__legend">
       <ng-container *ngIf="caseField.label">{{(caseField | ccdFieldLabel)}}</ng-container>
     </legend>
-    <div class="govuk-hint" *ngIf="caseField.hint_text">{{caseField.hint_text | rpxTranslate}}</div>
-    <span class="govuk-error-message" *ngIf="dateControl && dateControl.errors && (dateControl.dirty || dateControl.touched)">
+    <div class="govuk-hint" [id]="id() + '-hint'" *ngIf="caseField.hint_text">{{caseField.hint_text | rpxTranslate}}</div>
+    <span class="govuk-error-message" [id]="id() + '-error'" *ngIf="dateControl && dateControl.errors && (dateControl.dirty || dateControl.touched)">
       <span class="govuk-visually-hidden">{{'Error:' | rpxTranslate}}</span> {{(dateControl.errors | ccdFirstError:caseField.label)}}
     </span>
     <cut-date-input [id]="getId()"
                     [isDateTime]="isDateTime()"
                     [mandatory]="caseField | ccdIsMandatory"
                     [isInvalid]="dateControl.errors && (dateControl.dirty || dateControl.touched)"
+                    [describedBy]="describedBy()"
                     [formControl]="dateControl"></cut-date-input>
 
   </fieldset>

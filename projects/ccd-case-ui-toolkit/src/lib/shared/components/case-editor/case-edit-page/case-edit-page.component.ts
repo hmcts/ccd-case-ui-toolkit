@@ -1,4 +1,4 @@
-import { AfterViewChecked, ChangeDetectorRef, Component, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { AbstractControl, FormArray, FormGroup } from '@angular/forms';
 import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
@@ -74,6 +74,9 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
   private readonly placeholderService = new PlaceholderService();
   @ViewChildren(CaseEditFormComponent)
   private readonly caseEditFormComponents: QueryList<CaseEditFormComponent> | undefined;
+  @ViewChild('errorSummary')
+  private readonly errorSummary: ElementRef<HTMLElement> | undefined;
+  private errorSummaryFocusTimer: ReturnType<typeof setTimeout> | undefined;
 
   private static scrollToTop(): void {
     window.scrollTo(0, 0);
@@ -199,6 +202,7 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
     this.dialogRefAfterClosedSub?.unsubscribe();
     this.saveDraftSub?.unsubscribe();
     this.caseFormValidationErrorsSub?.unsubscribe();
+    clearTimeout(this.errorSummaryFocusTimer);
     this.clearValidationErrors();
     this.multipageComponentStateService.reset();
   }
@@ -351,7 +355,12 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
       /* istanbul ignore else */
       if (htmlElement) {
         htmlElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        htmlElement.focus();
+        // Some field ids name a wrapper (e.g. the date field's form group), which cannot take focus: move focus to
+        // the first control inside it so the error-summary link lands on the invalid field.
+        const focusTarget = htmlElement.matches('input, select, textarea, button, a[href], [tabindex]')
+          ? htmlElement
+          : htmlElement.querySelector<HTMLElement>('input:not([type="hidden"]), select, textarea') ?? htmlElement;
+        focusTarget.focus();
       }
     }
   }
@@ -419,6 +428,11 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
         CaseEditPageComponent.scrollToTop();
       } else {
         this.generateErrorMessage(this.failingCaseFields);
+      }
+      // Some errors (linked cases, flag launchers, fallbacks) go straight into validationErrors rather than through
+      // caseEditDataService, so they never trigger the subscription's focus call: request it here as well.
+      if (this.validationErrors.length) {
+        this.focusErrorSummary();
       }
     }
 
@@ -779,7 +793,25 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
     this.caseEditDataService.setCaseTitle(this.getCaseTitle());
     this.caseEditDataService.setCaseEditForm(this.editForm);
     this.caseFormValidationErrorsSub = this.caseEditDataService.caseFormValidationErrors$.subscribe({
-      next: (validationErrors) => this.validationErrors = validationErrors
+      next: (validationErrors) => {
+        this.validationErrors = validationErrors;
+        if (validationErrors?.length) {
+          this.focusErrorSummary();
+        }
+      }
+    });
+  }
+
+  /**
+   * Moves focus to the error summary once it has rendered, so screen-reader users hear the errors straight away
+   * (GOV.UK error summary pattern). Errors arrive one at a time, so only the last request in a burst runs; it runs
+   * after the synchronous focusService.focus() call at the end of submit().
+   */
+  private focusErrorSummary(): void {
+    clearTimeout(this.errorSummaryFocusTimer);
+    this.errorSummaryFocusTimer = setTimeout(() => {
+      this.errorSummaryFocusTimer = undefined;
+      this.errorSummary?.nativeElement.focus();
     });
   }
 

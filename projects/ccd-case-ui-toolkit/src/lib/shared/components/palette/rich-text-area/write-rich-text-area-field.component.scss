@@ -308,9 +308,13 @@
   text-decoration: underline;
 }
 
+// GOV.UK input focus: yellow outline (on the wrapper above) plus an inset black border on the editable area
+// itself, so the indicator sits on the focused element. The transparent outline becomes visible in forced colours
+// (Windows High Contrast), where box-shadows are dropped.
 .ccd-rich-text-area .ProseMirror:focus {
-  box-shadow: none;
-  outline: 0;
+  box-shadow: inset 0 0 0 2px #0b0c0c;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
 }
 
 .ccd-rich-text-area .ProseMirror p,
