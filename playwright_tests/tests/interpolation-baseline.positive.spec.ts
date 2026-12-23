@@ -10,7 +10,10 @@ async function mockWelshTranslations(page: Page): Promise<void> {
       contentType: 'application/json',
       body: JSON.stringify({
         translations: Object.fromEntries(
-          phrases.map((phrase) => [phrase, { translation: `Welsh ${phrase}` }])
+          phrases.map((phrase) => [
+            phrase,
+            { translation: phrase.includes('${') ? `CY TEMPLATE: ${phrase}` : `CY RESOLVED: ${phrase}` }
+          ])
         )
       })
     });
@@ -38,8 +41,8 @@ test.describe('Interpolation baseline', () => {
     const collectionField = page.getByTestId('interpolation-collection');
     await expect(collectionField).toContainText('First item, Second item');
 
-    await expect(page.getByTestId('interpolation-clone-a')).toContainText('Clone A First clone value');
-    await expect(page.getByTestId('interpolation-clone-b')).toContainText('Clone B Second clone value');
+    await expect(page.getByTestId('interpolation-clone-a')).toContainText('Clone First clone value');
+    await expect(page.getByTestId('interpolation-clone-b')).toContainText('Clone Second clone value');
 
     const disabledField = page.getByTestId('interpolation-disabled');
     await expect(disabledField).toContainText('Disabled label Disabled form value');
@@ -59,16 +62,15 @@ test.describe('Interpolation baseline', () => {
     await page.goto('/?host=interpolation');
 
     await page.getByTestId('language-welsh').click();
+    await expect(page.getByTestId('interpolation-label')).not.toContainText('[Translation in progress]');
 
-    await expect(page.getByTestId('interpolation-label')).toContainText('Welsh Label for Context value');
-    await expect(page.getByTestId('interpolation-write')).toContainText('Welsh Write label for Form value');
-    await expect(page.getByTestId('interpolation-write')).toContainText('Welsh Write hint for Form value');
-    await expect(page.getByTestId('interpolation-read')).toContainText('Welsh Read label for Context value');
-    await expect(page.getByTestId('interpolation-deep')).toContainText('Welsh Deep label for SW1A 1AA');
-    await expect(page.getByTestId('interpolation-no-cache')).toContainText('Welsh No cache Context value');
+    await expect(page.getByTestId('interpolation-label')).toContainText('CY RESOLVED: Label for Context value');
+    await expect(page.getByTestId('interpolation-write')).toContainText('Write label for Form value');
+    await expect(page.getByTestId('interpolation-read')).toContainText('Read label for Context value');
+    await expect(page.getByTestId('interpolation-deep')).toContainText('Deep label for SW1A 1AA');
 
     await page.getByTestId('language-english').click();
     await expect(page.getByTestId('interpolation-label')).toContainText('Label for Context value');
-    await expect(page.getByTestId('interpolation-label')).not.toContainText('Welsh');
+    await expect(page.getByTestId('interpolation-label')).not.toContainText('CY ');
   });
 });

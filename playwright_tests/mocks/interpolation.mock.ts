@@ -1,4 +1,5 @@
 import { CaseField, FieldType } from '../../projects/ccd-case-ui-toolkit/src';
+import { FieldsUtils } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.utils';
 
 const textFieldType = (): FieldType => Object.assign(new FieldType(), {
   id: 'Text',
@@ -44,6 +45,8 @@ const field = (
 
 export type InterpolationFixture = {
   contextFields: CaseField[];
+  cloneContextFieldsA: CaseField[];
+  cloneContextFieldsB: CaseField[];
   fields: {
     label: CaseField;
     write: CaseField;
@@ -78,9 +81,31 @@ export function buildInterpolationFixture(): InterpolationFixture {
   const postcode = field('Postcode', 'Postcode', 'SW1A 1AA', textFieldType());
   const address = field('Address', 'Address', { Postcode: 'SW1A 1AA' }, complexFieldType([postcode]), null, 'READONLY');
   const person = field('Person', 'Person', { Address: { Postcode: 'SW1A 1AA' } }, complexFieldType([address]), null, 'READONLY');
+  const cloneTemplate = field(
+    'interpolation-clone-template',
+    'Clone ${CloneValue}',
+    'Clone value ${CloneValue}',
+    textFieldType(),
+    'Clone hint ${CloneValue}'
+  );
+  const fieldsUtils = new FieldsUtils();
+  const cloneA = fieldsUtils.cloneCaseField(cloneTemplate);
+  cloneA.id = 'interpolation-clone-a';
+  const cloneB = fieldsUtils.cloneCaseField(cloneTemplate);
+  cloneB.id = 'interpolation-clone-b';
+  const cloneContextField = (value: string): CaseField => field(
+    'CloneValue',
+    'Clone value',
+    value,
+    textFieldType(),
+    null,
+    'READONLY'
+  );
 
   return {
     contextFields: [contextName, formName, disabledName, collection, collectionItemName, person],
+    cloneContextFieldsA: [cloneContextField('First clone value')],
+    cloneContextFieldsB: [cloneContextField('Second clone value')],
     fields: {
       label: field('interpolation-label', 'Label for ${ContextName}', null, labelFieldType()),
       write: field(
@@ -114,8 +139,8 @@ export function buildInterpolationFixture(): InterpolationFixture {
         'Collection hint ${Items}',
         'READONLY'
       ),
-      cloneA: field('interpolation-clone-a', 'Clone A ${CloneA}', 'Clone A value ${CloneA}', textFieldType()),
-      cloneB: field('interpolation-clone-b', 'Clone B ${CloneB}', 'Clone B value ${CloneB}', textFieldType()),
+      cloneA,
+      cloneB,
       disabled: field(
         'interpolation-disabled',
         'Disabled label ${DisabledName}',

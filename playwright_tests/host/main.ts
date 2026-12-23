@@ -225,14 +225,14 @@ const documentManagementService: Pick<DocumentManagementService, 'parseCaseInfo'
 
         <section data-testid="interpolation-clones">
           <div data-testid="interpolation-clone-a" ccdLabelSubstitutor [caseField]="interpolation.fields.cloneA"
-            [formGroup]="interpolationForm" [contextFields]="interpolation.contextFields"
+            [formGroup]="interpolationCloneFormA" [contextFields]="interpolation.cloneContextFieldsA"
             [elementsToSubstitute]="['label', 'hint_text', 'value']">
-            <ccd-field-write [caseField]="interpolation.fields.cloneA" [formGroup]="interpolationForm" />
+            <ccd-field-write [caseField]="interpolation.fields.cloneA" [formGroup]="interpolationCloneFormA" />
           </div>
           <div data-testid="interpolation-clone-b" ccdLabelSubstitutor [caseField]="interpolation.fields.cloneB"
-            [formGroup]="interpolationForm" [contextFields]="interpolation.contextFields"
+            [formGroup]="interpolationCloneFormB" [contextFields]="interpolation.cloneContextFieldsB"
             [elementsToSubstitute]="['label', 'hint_text', 'value']">
-            <ccd-field-write [caseField]="interpolation.fields.cloneB" [formGroup]="interpolationForm" />
+            <ccd-field-write [caseField]="interpolation.fields.cloneB" [formGroup]="interpolationCloneFormB" />
           </div>
         </section>
 
@@ -436,6 +436,14 @@ class ToolkitTestHost {
         })
       })
     })
+  });
+
+  public readonly interpolationCloneFormA = new FormGroup({
+    CloneValue: new FormControl('First clone value')
+  });
+
+  public readonly interpolationCloneFormB = new FormGroup({
+    CloneValue: new FormControl('Second clone value')
   });
 
   public readonly field = dateField;

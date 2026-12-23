@@ -16,7 +16,10 @@ async function mockWelshTranslations(page: Page): Promise<void> {
       contentType: 'application/json',
       body: JSON.stringify({
         translations: Object.fromEntries(
-          phrases.map((phrase) => [phrase, { translation: `Welsh ${phrase}` }])
+          phrases.map((phrase) => [
+            phrase,
+            { translation: phrase.includes('${') ? `CY TEMPLATE: ${phrase}` : `CY RESOLVED: ${phrase}` }
+          ])
         )
       })
     });
@@ -60,7 +63,10 @@ test.describe('Interpolation component coverage', () => {
     await openComponent(page, 'label-field', undefined, 'cy');
 
     const label = page.getByTestId('usage-label-field');
-    await expect(label).toContainText('Welsh Label component for Form context value');
+    await expect(label).not.toContainText('[Translation in progress]');
+    await page.waitForTimeout(500);
+    await openComponent(page, 'label-field', undefined, 'cy');
+    await expect(label).toContainText('CY RESOLVED: Label component for Form context value');
   });
 
   test('covers write-complex-field read-only and editable child call sites', async ({ page }) => {
@@ -86,7 +92,7 @@ test.describe('Interpolation component coverage', () => {
   test('covers read-complex-field-raw child interpretation', async ({ page }) => {
     await openComponent(page, 'read-complex-raw');
 
-    const complex = page.getByTestId('usage-read-complex-raw');
+    const complex = page.getByTestId('usage-read-complex-raw').locator('.complex-raw');
     await expect(complex).toContainText('Read-only child for Form context value');
     await expect(complex).toContainText('Read-only value for ${ContextName}');
   });

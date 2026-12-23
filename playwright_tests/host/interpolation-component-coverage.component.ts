@@ -94,13 +94,13 @@ export const INTERPOLATION_COMPONENT_COVERAGE_FIXTURE = new InjectionToken<Inter
         </section>
 
         <section *ngSwitchCase="'read-complex-raw'" data-testid="usage-read-complex-raw">
-          <ccd-field-read
+          <ccd-read-complex-field-raw
             [caseField]="fixture.complex"
             [caseFields]="fixture.contextFields"
             [formGroup]="fixture.form"
             [topLevelFormGroup]="fixture.form"
             [context]="checkYourAnswerContext">
-          </ccd-field-read>
+          </ccd-read-complex-field-raw>
         </section>
 
         <section *ngSwitchCase="'search-result'" data-testid="usage-search-result">
