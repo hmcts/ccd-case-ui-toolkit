@@ -45,6 +45,8 @@ test('new source-host specs keep positive and negative coverage visible where pr
     'case-file-search',
     'case-file-viewer',
     'identity-controls',
+    'interpolation-baseline',
+    'interpolation-component-coverage',
     'viewer-payment'
   ]);
   const stems = new Map();
