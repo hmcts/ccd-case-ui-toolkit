@@ -1,6 +1,3 @@
-import { PaymentLibModule } from '@hmcts/ccpay-web-component';
-import { AbstractAppConfig } from '../../projects/ccd-case-ui-toolkit/src/lib/app.config';
-import { AppMockConfig } from '../../projects/ccd-case-ui-toolkit/src/lib/app-config.mock';
 import { AsyncPipe, CommonModule, JsonPipe } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { Component, importProvidersFrom } from '@angular/core';
@@ -8,32 +5,38 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { StoreModule } from '@ngrx/store';
+import { PaymentLibModule } from '@hmcts/ccpay-web-component';
 import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
+import { RpxTranslationConfig, RpxTranslationModule, RpxTranslationService } from 'rpx-xui-translation';
 import { of, throwError } from 'rxjs';
-import { RpxTranslationConfig, RpxTranslationModule } from 'rpx-xui-translation';
-import { AlertMessageType, AlertService, CaseEditorModule, CaseNotifier, PaletteModule, CaseField } from '../../projects/ccd-case-ui-toolkit/src/public-api';
+import { AlertMessageType, AlertService, CaseEditorModule, CaseField, CaseNotifier, PaletteModule } from '../../projects/ccd-case-ui-toolkit/src';
+import { AppMockConfig } from '../../projects/ccd-case-ui-toolkit/src/lib/app-config.mock';
+import { AbstractAppConfig } from '../../projects/ccd-case-ui-toolkit/src/lib/app.config';
 import { BannersModule } from '../../projects/ccd-case-ui-toolkit/src/lib/components/banners/banners.module';
 import { CasesService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/cases.service';
-import { addressesService } from '../mocks/address-service.mock';
+import { LinkedCasesService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/services';
+import { LabelSubstitutorModule } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/directives/substitutor/label-substitutor.module';
 import { AddressesService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services/addresses/addresses.service';
-import { DocumentManagementService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services/document-management/document-management.service';
-import { JurisdictionService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services/jurisdiction/jurisdiction.service';
 import { CaseFileViewService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services/case-file-view/case-file-view.service';
+import { CommonDataService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services/common-data-service/common-data-service';
+import { DocumentManagementService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services/document-management/document-management.service';
+import { HttpErrorService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services/http/http-error.service';
+import { JurisdictionService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services/jurisdiction/jurisdiction.service';
 import { LoadingService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service';
 import { SessionStorageService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.service';
 import { WindowService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services/window/window.service';
-import { CommonDataService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services/common-data-service/common-data-service';
-import { LinkedCasesService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/services';
-import { dateField, dateTimeField } from '../mocks/date-field.mock';
-import { mandatoryFields } from '../mocks/mandatory-fields.mock';
-import { moneyField } from '../mocks/money-field.mock';
-import { collectionField, restrictedCollectionField } from '../mocks/collection-field.mock';
-import { editorFields } from '../mocks/editor-fields.mock';
+import { addressDocumentFields } from '../mocks/address-document.mock';
+import { addressesService } from '../mocks/address-service.mock';
 import { advancedFields, persistedAdvancedFields } from '../mocks/advanced-fields.mock';
-import { orderSummaryField, paymentHistoryField } from '../mocks/viewer-payment.mock';
+import { caseFileViewService } from '../mocks/case-file-service.mock';
+import { caseNotifierCases } from '../mocks/case-notifier.mock';
+import { collectionField, restrictedCollectionField } from '../mocks/collection-field.mock';
+import { dateField, dateTimeField } from '../mocks/date-field.mock';
+import { editorFields } from '../mocks/editor-fields.mock';
+import { fieldFormFields } from '../mocks/field-form.mock';
 import { identityFields } from '../mocks/identity-fields.mock';
-import { structuredFields } from '../mocks/structured-fields.mock';
+import { buildInterpolationFixture } from '../mocks/interpolation.mock';
 import {
   caseFileLauncher,
   caseFlagsLauncher,
@@ -49,18 +52,18 @@ import {
   unsupportedLauncher,
   waysToPayField
 } from '../mocks/launchers.mock';
-import { HttpErrorService } from '../../projects/ccd-case-ui-toolkit/src/lib/shared/services/http/http-error.service';
-import { caseFileViewService } from '../mocks/case-file-service.mock';
-import { fieldFormFields } from '../mocks/field-form.mock';
-import { caseNotifierCases } from '../mocks/case-notifier.mock';
+import { mandatoryFields } from '../mocks/mandatory-fields.mock';
+import { moneyField } from '../mocks/money-field.mock';
+import { structuredFields } from '../mocks/structured-fields.mock';
+import { orderSummaryField, paymentHistoryField } from '../mocks/viewer-payment.mock';
+import { FieldBoundaryControlsComponent } from './field-boundary-controls.component';
 import { FlagWriterControlsComponent } from './flag-writer-controls.component';
+import { IdentityWriterControlsComponent } from './identity-writer-controls.component';
+import { InterpolationComponentCoverageComponent } from './interpolation-component-coverage.component';
 import { LinkedCaseWriterControlsComponent } from './linked-case-writer-controls.component';
 import { QueryWriterControlsComponent } from './query-writer-controls.component';
-import { WorkflowContractControlsComponent } from './workflow-contract-controls.component';
-import { IdentityWriterControlsComponent } from './identity-writer-controls.component';
-import { FieldBoundaryControlsComponent } from './field-boundary-controls.component';
 import { ReferenceIdentityControlsComponent } from './reference-identity-controls.component';
-import { addressDocumentFields } from '../mocks/address-document.mock';
+import { WorkflowContractControlsComponent } from './workflow-contract-controls.component';
 
 const launcherCaseReference = '1111222233334444';
 const httpErrorService: Pick<HttpErrorService, 'handle'> = {
@@ -121,7 +124,7 @@ const linkedCasesService = {
   initialCaseLinks: [],
   caseFieldValue: [],
   getCaseName: (caseView: any) => caseView.case_fields?.caseNameHmctsInternal || 'Case name missing',
-  mapLookupIDToValueFromJurisdictions: (_fieldName, value) => value === 'TEST' ? 'Test service' : value
+  mapLookupIDToValueFromJurisdictions: (fieldName, value) => value === 'TEST' ? 'Test service' : value
 } as Partial<LinkedCasesService>;
 
 const testAppConfig = Object.assign(new AppMockConfig(), {
@@ -169,19 +172,98 @@ const documentManagementService: Pick<DocumentManagementService, 'parseCaseInfo'
           ? ['judiciary']
           : new URLSearchParams(window.location.search).has('external-user') ? ['pui-case-manager'] : ['caseworker-test'],
       sub: 'caseworker@example.invalid'
-    }) } },
+    }), removeItem: () => undefined } },
     { provide: WindowService, useValue: windowService }
   ],
-  imports: [CommonModule, AsyncPipe, PaletteModule, CaseEditorModule, BannersModule, ReactiveFormsModule, JsonPipe, WorkflowContractControlsComponent, IdentityWriterControlsComponent, FieldBoundaryControlsComponent, ReferenceIdentityControlsComponent, QueryWriterControlsComponent, LinkedCaseWriterControlsComponent, FlagWriterControlsComponent],
+  imports: [CommonModule, AsyncPipe, PaletteModule, CaseEditorModule, BannersModule, LabelSubstitutorModule, ReactiveFormsModule, JsonPipe, WorkflowContractControlsComponent, IdentityWriterControlsComponent, FieldBoundaryControlsComponent, ReferenceIdentityControlsComponent, QueryWriterControlsComponent, LinkedCaseWriterControlsComponent, FlagWriterControlsComponent, InterpolationComponentCoverageComponent],
   template: `
     <main>
+      <toolkit-interpolation-component-coverage *ngIf="hostArea === 'component-coverage'" />
+      <section *ngIf="hostArea === 'interpolation'" data-testid="interpolation-controls">
+        <h1>Interpolation baseline</h1>
+        <div data-testid="interpolation-language-controls">
+          <button type="button" data-testid="language-english" (click)="setInterpolationLanguage('en')">English</button>
+          <button type="button" data-testid="language-welsh" (click)="setInterpolationLanguage('cy')">Welsh</button>
+        </div>
+
+        <section data-testid="interpolation-label">
+          <ccd-label-field [caseField]="interpolation.fields.label" [caseFields]="interpolation.contextFields"
+            [formGroup]="interpolationForm" [labelCanBeTranslated]="true" />
+        </section>
+
+        <section data-testid="interpolation-write">
+          <div ccdLabelSubstitutor [caseField]="interpolation.fields.write" [formGroup]="interpolationForm"
+            [contextFields]="interpolation.contextFields" [elementsToSubstitute]="['label', 'hint_text', 'value']">
+            <ccd-field-write [caseField]="interpolation.fields.write" [caseFields]="interpolation.contextFields"
+              [formGroup]="interpolationForm" />
+          </div>
+        </section>
+
+        <section data-testid="interpolation-read">
+          <div ccdLabelSubstitutor [caseField]="interpolation.fields.read" [formGroup]="interpolationForm"
+            [contextFields]="interpolation.contextFields" [elementsToSubstitute]="['label', 'hint_text', 'value']">
+            <ccd-field-read [caseField]="interpolation.fields.read" [caseFields]="interpolation.contextFields"
+              [formGroup]="interpolationForm" [topLevelFormGroup]="interpolationForm" [withLabel]="true" />
+          </div>
+        </section>
+
+        <section data-testid="interpolation-deep">
+          <div ccdLabelSubstitutor [caseField]="interpolation.fields.deep" [formGroup]="interpolationForm"
+            [contextFields]="interpolation.contextFields" [elementsToSubstitute]="['label', 'hint_text', 'value']">
+            <ccd-field-read [caseField]="interpolation.fields.deep" [caseFields]="interpolation.contextFields"
+              [formGroup]="interpolationForm" [topLevelFormGroup]="interpolationForm" [withLabel]="true" />
+          </div>
+        </section>
+
+        <section data-testid="interpolation-collection">
+          <div ccdLabelSubstitutor [caseField]="interpolation.fields.collection" [formGroup]="interpolationForm"
+            [contextFields]="interpolation.contextFields" [elementsToSubstitute]="['label', 'hint_text', 'value']">
+            <ccd-field-read [caseField]="interpolation.fields.collection" [caseFields]="interpolation.contextFields"
+              [formGroup]="interpolationForm" [topLevelFormGroup]="interpolationForm" [withLabel]="true" />
+          </div>
+        </section>
+
+        <section data-testid="interpolation-clones">
+          <div data-testid="interpolation-clone-a" ccdLabelSubstitutor [caseField]="interpolation.fields.cloneA"
+            [formGroup]="interpolationForm" [contextFields]="interpolation.contextFields"
+            [elementsToSubstitute]="['label', 'hint_text', 'value']">
+            <ccd-field-write [caseField]="interpolation.fields.cloneA" [formGroup]="interpolationForm" />
+          </div>
+          <div data-testid="interpolation-clone-b" ccdLabelSubstitutor [caseField]="interpolation.fields.cloneB"
+            [formGroup]="interpolationForm" [contextFields]="interpolation.contextFields"
+            [elementsToSubstitute]="['label', 'hint_text', 'value']">
+            <ccd-field-write [caseField]="interpolation.fields.cloneB" [formGroup]="interpolationForm" />
+          </div>
+        </section>
+
+        <section data-testid="interpolation-disabled">
+          <div ccdLabelSubstitutor [caseField]="interpolation.fields.disabled" [formGroup]="interpolationForm"
+            [contextFields]="interpolation.contextFields" [elementsToSubstitute]="['label', 'hint_text', 'value']">
+            <ccd-field-read [caseField]="interpolation.fields.disabled" [caseFields]="interpolation.contextFields"
+              [formGroup]="interpolationForm" [topLevelFormGroup]="interpolationForm" [withLabel]="true" />
+          </div>
+        </section>
+
+        <section data-testid="interpolation-no-cache">
+          <ccd-label-field [caseField]="interpolation.fields.noCache" [caseFields]="interpolation.contextFields"
+            [formGroup]="interpolationForm" [labelCanBeTranslated]="true" />
+        </section>
+
+        <section data-testid="interpolation-missing">
+          <div ccdLabelSubstitutor [caseField]="interpolation.fields.missing" [formGroup]="interpolationForm"
+            [contextFields]="interpolation.contextFields" [elementsToSubstitute]="['label', 'hint_text', 'value']">
+            <ccd-field-read [caseField]="interpolation.fields.missing" [caseFields]="interpolation.contextFields"
+              [formGroup]="interpolationForm" [topLevelFormGroup]="interpolationForm" [withLabel]="true" />
+          </div>
+        </section>
+      </section>
       <toolkit-workflow-contract-controls *ngIf="showWorkflowContract" />
       <toolkit-identity-writer-controls *ngIf="showIdentityWriter" />
       <toolkit-field-boundary-controls *ngIf="hostArea === 'field-boundaries'" />
       <toolkit-flag-writer *ngIf="showFlagWriter" />
       <toolkit-linked-case-writer *ngIf="showLinkedWriter" />
       <toolkit-query-writer-controls *ngIf="showQueryWriter" />
-      <ng-container *ngIf="hostArea !== 'miniapps' && !showContractHost">
+      <ng-container *ngIf="hostArea !== 'miniapps' && hostArea !== 'interpolation' && hostArea !== 'component-coverage' && !showContractHost">
       <h1>Toolkit date input</h1>
       <ccd-field-write [caseField]="field" [formGroup]="dateForm" />
       <p>Form value: <output data-testid="date-value">{{ dateForm.get(field.id)?.value }}</output></p>
@@ -238,7 +320,7 @@ const documentManagementService: Pick<DocumentManagementService, 'parseCaseInfo'
       <output data-testid="structured-status">{{ structuredForm.status }}</output></div>
 
       </ng-container>
-      <ng-container *ngIf="hostArea !== 'fields' && !showContractHost">
+      <ng-container *ngIf="hostArea !== 'fields' && hostArea !== 'interpolation' && hostArea !== 'component-coverage' && !showContractHost">
       <section data-testid="launcher-mini-app-controls"><h2>Launcher and mini-application controls</h2>
       <ccd-field-read [caseField]="caseFileLauncher" [caseReference]="caseReference" />
       <ccd-field-read [caseField]="waysToPay" [caseReference]="caseReference" />
@@ -260,7 +342,7 @@ const documentManagementService: Pick<DocumentManagementService, 'parseCaseInfo'
         <ccd-field-read [caseField]="paymentHistory" [caseReference]="caseReference" />
       </ng-container></section>
       </ng-container>
-      <ng-container *ngIf="hostArea !== 'miniapps' && !showContractHost">
+      <ng-container *ngIf="hostArea !== 'miniapps' && hostArea !== 'interpolation' && hostArea !== 'component-coverage' && !showContractHost">
       <div data-testid="field-form-fields"><h2>Field form controls</h2>
       <ccd-field-write [caseField]="fieldForm.required" [formGroup]="fieldFormGroup" />
       <ccd-field-write [caseField]="fieldForm.optional" [formGroup]="fieldFormGroup" />
@@ -320,74 +402,15 @@ const documentManagementService: Pick<DocumentManagementService, 'parseCaseInfo'
   `
 })
 class ToolkitTestHost {
-  readonly hostArea = new URLSearchParams(window.location.search).get('host');
-  readonly field = dateField;
-  readonly dateTimeField = dateTimeField;
-  readonly mandatory = mandatoryFields;
-  readonly dateForm = new FormGroup({ [dateField.id]: new FormControl(dateField.value) });
-  readonly dateTimeForm = new FormGroup({});
-  readonly mandatoryForm = new FormGroup({});
-  readonly advanced = new URLSearchParams(window.location.search).has('dynamic-multi')
-    ? persistedAdvancedFields(new URLSearchParams(window.location.search).get('dynamic-multi'))
-    : advancedFields;
-
-  readonly advancedForm = new FormGroup({});
-  readonly caseFileLauncher = Object.assign(new CaseField(), caseFileLauncher, {
-    acls: new URLSearchParams(window.location.search).has('case-file-edit')
-      ? [{ role: 'caseworker-test', update: true }]
-      : []
-  });
-
-  readonly waysToPay = waysToPayField;
-  readonly unsupportedLauncher = unsupportedLauncher;
-  readonly caseFlagsLauncher = caseFlagsLauncher;
-  readonly caseFlagsWorkflow = new URLSearchParams(window.location.search).get('case-flags') === 'external'
-    ? caseFlagsWorkflowExternalLauncher
-    : caseFlagsWorkflowInternalLauncher;
-
-  readonly queryManagementLauncher = queryManagementLauncher;
-  readonly linkedCasesLauncher = linkedCasesLauncher;
-  readonly caseHistory = caseHistoryField;
-  readonly orderSummary = orderSummaryField;
-  readonly paymentHistory = paymentHistoryField;
-  readonly caseReference = launcherCaseReference;
-  readonly identity = identityFields;
-  readonly identityMixed = Object.assign(new CaseField(), { id: 'identity-mixed', label: 'Editable note', display_context: 'OPTIONAL', field_type: { id: 'Text', type: 'Text' }, value: null });
-  readonly identityForm = new FormGroup({});
-  caseNotifierState = 'No case selected';
-  readonly addressDocument = addressDocumentFields;
-  readonly componentLauncher = Object.assign(new CaseField(), { id: 'launcher', label: 'Case file', display_context: 'OPTIONAL', display_context_parameter: '#ARGUMENT(CaseFileView,READONLY)', field_type: { id: 'ComponentLauncher', type: 'ComponentLauncher' }, value: null, acls: [] });
-  readonly unsupported = Object.assign(new CaseField(), { id: 'unsupported', label: 'Unsupported', display_context: 'READONLY', field_type: { id: 'Unsupported', type: 'Unsupported' }, value: null });
-  readonly unknownLauncher = Object.assign(new CaseField(), { id: 'unknown-launcher', label: 'Unknown launcher', display_context: 'READONLY', display_context_parameter: '#ARGUMENT(NotARegisteredLauncher,READONLY)', field_type: { id: 'ComponentLauncher', type: 'ComponentLauncher' }, value: null });
-  readonly paletteDispatchForm = new FormGroup({});
-  readonly addressDocumentForm = new FormGroup({});
-  readonly structured = structuredFields;
-  readonly structuredForm = new FormGroup({});
-  readonly fieldForm = fieldFormFields;
-  readonly fieldFormGroup = new FormGroup({});
-  readonly money = moneyField;
-  readonly moneyForm = new FormGroup({});
-  readonly names = collectionField;
-  readonly restrictedNames = restrictedCollectionField;
-  readonly collectionForm = new FormGroup({});
-  readonly editorFields = editorFields;
-  readonly editorForm = new FormGroup({});
-  editorPage = 1;
-  readonly showPaymentHistory = new URLSearchParams(window.location.search).has('payment-history');
-  readonly showLinkedCases = new URLSearchParams(window.location.search).has('linked-cases');
-  readonly showWorkflowContract = new URLSearchParams(window.location.search).has('workflow-contract');
-  readonly showIdentityWriter = new URLSearchParams(window.location.search).has('identity-write');
-  readonly showContractHost = this.showWorkflowContract || this.showIdentityWriter || this.hostArea === 'field-boundaries';
-  readonly showFlagWriter = new URLSearchParams(window.location.search).has('flags-write');
-  readonly showLinkedWriter = new URLSearchParams(window.location.search).has('linked-write');
-  readonly showQueryWriter = new URLSearchParams(window.location.search).has('query-write');
-  readonly showCaseFlagsWorkflow = new URLSearchParams(window.location.search).has('case-flags');
-  readonly alertMessageType = AlertMessageType;
-  get openedWindowUrl(): string {
+  public get openedWindowUrl(): string {
     return openedWindowUrl;
   }
 
-  constructor(readonly alertService: AlertService, readonly caseNotifier: CaseNotifier) {
+  constructor(
+    public readonly alertService: AlertService,
+    public readonly caseNotifier: CaseNotifier,
+    public readonly rpxTranslationService: RpxTranslationService
+  ) {
     this.caseNotifier.caseView.subscribe((caseView) => {
       if (caseView.case_id === launcherCaseReference) {
         return;
@@ -399,21 +422,104 @@ class ToolkitTestHost {
     });
   }
 
-  continueEditor(): void {
+  public readonly hostArea = new URLSearchParams(window.location.search).get('host');
+  public readonly interpolation = buildInterpolationFixture();
+  public readonly interpolationForm = new FormGroup({
+    FormName: new FormControl('Form value'),
+    CloneA: new FormControl('First clone value'),
+    CloneB: new FormControl('Second clone value'),
+    DisabledName: new FormControl({ value: 'Disabled form value', disabled: true }),
+    data: new FormGroup({
+      Person: new FormGroup({
+        Address: new FormGroup({
+          Postcode: new FormControl('SW1A 1AA')
+        })
+      })
+    })
+  });
+
+  public readonly field = dateField;
+  public readonly dateTimeField = dateTimeField;
+  public readonly mandatory = mandatoryFields;
+  public readonly dateForm = new FormGroup({ [dateField.id]: new FormControl(dateField.value) });
+  public readonly dateTimeForm = new FormGroup({});
+  public readonly mandatoryForm = new FormGroup({});
+  public readonly advanced = new URLSearchParams(window.location.search).has('dynamic-multi')
+    ? persistedAdvancedFields(new URLSearchParams(window.location.search).get('dynamic-multi'))
+    : advancedFields;
+
+  public readonly advancedForm = new FormGroup({});
+  public readonly caseFileLauncher = Object.assign(new CaseField(), caseFileLauncher, {
+    acls: new URLSearchParams(window.location.search).has('case-file-edit')
+      ? [{ role: 'caseworker-test', update: true }]
+      : []
+  });
+
+  public readonly waysToPay = waysToPayField;
+  public readonly unsupportedLauncher = unsupportedLauncher;
+  public readonly caseFlagsLauncher = caseFlagsLauncher;
+  public readonly caseFlagsWorkflow = new URLSearchParams(window.location.search).get('case-flags') === 'external'
+    ? caseFlagsWorkflowExternalLauncher
+    : caseFlagsWorkflowInternalLauncher;
+
+  public readonly queryManagementLauncher = queryManagementLauncher;
+  public readonly linkedCasesLauncher = linkedCasesLauncher;
+  public readonly caseHistory = caseHistoryField;
+  public readonly orderSummary = orderSummaryField;
+  public readonly paymentHistory = paymentHistoryField;
+  public readonly caseReference = launcherCaseReference;
+  public readonly identity = identityFields;
+  public readonly identityMixed = Object.assign(new CaseField(), { id: 'identity-mixed', label: 'Editable note', display_context: 'OPTIONAL', field_type: { id: 'Text', type: 'Text' }, value: null });
+  public readonly identityForm = new FormGroup({});
+  public caseNotifierState = 'No case selected';
+  public readonly addressDocument = addressDocumentFields;
+  public readonly componentLauncher = Object.assign(new CaseField(), { id: 'launcher', label: 'Case file', display_context: 'OPTIONAL', display_context_parameter: '#ARGUMENT(CaseFileView,READONLY)', field_type: { id: 'ComponentLauncher', type: 'ComponentLauncher' }, value: null, acls: [] });
+  public readonly unsupported = Object.assign(new CaseField(), { id: 'unsupported', label: 'Unsupported', display_context: 'READONLY', field_type: { id: 'Unsupported', type: 'Unsupported' }, value: null });
+  public readonly unknownLauncher = Object.assign(new CaseField(), { id: 'unknown-launcher', label: 'Unknown launcher', display_context: 'READONLY', display_context_parameter: '#ARGUMENT(NotARegisteredLauncher,READONLY)', field_type: { id: 'ComponentLauncher', type: 'ComponentLauncher' }, value: null });
+  public readonly paletteDispatchForm = new FormGroup({});
+  public readonly addressDocumentForm = new FormGroup({});
+  public readonly structured = structuredFields;
+  public readonly structuredForm = new FormGroup({});
+  public readonly fieldForm = fieldFormFields;
+  public readonly fieldFormGroup = new FormGroup({});
+  public readonly money = moneyField;
+  public readonly moneyForm = new FormGroup({});
+  public readonly names = collectionField;
+  public readonly restrictedNames = restrictedCollectionField;
+  public readonly collectionForm = new FormGroup({});
+  public readonly editorFields = editorFields;
+  public readonly editorForm = new FormGroup({});
+  public editorPage = 1;
+  public readonly showPaymentHistory = new URLSearchParams(window.location.search).has('payment-history');
+  public readonly showLinkedCases = new URLSearchParams(window.location.search).has('linked-cases');
+  public readonly showWorkflowContract = new URLSearchParams(window.location.search).has('workflow-contract');
+  public readonly showIdentityWriter = new URLSearchParams(window.location.search).has('identity-write');
+  public readonly showContractHost = this.showWorkflowContract || this.showIdentityWriter || this.hostArea === 'field-boundaries';
+  public readonly showFlagWriter = new URLSearchParams(window.location.search).has('flags-write');
+  public readonly showLinkedWriter = new URLSearchParams(window.location.search).has('linked-write');
+  public readonly showQueryWriter = new URLSearchParams(window.location.search).has('query-write');
+  public readonly showCaseFlagsWorkflow = new URLSearchParams(window.location.search).has('case-flags');
+  public readonly alertMessageType = AlertMessageType;
+
+  public caseNotifierError = '';
+
+  public setInterpolationLanguage(language: 'en' | 'cy'): void {
+    this.rpxTranslationService.language = language;
+  }
+
+  public continueEditor(): void {
     this.editorPage = 2;
   }
 
-  showCallbackError(): void {
+  public showCallbackError(): void {
     this.alertService.error({ phrase: 'The callback failed. Please try again.' });
   }
 
-  clearCallbackError(): void {
+  public clearCallbackError(): void {
     this.alertService.clear();
   }
 
-  caseNotifierError = '';
-
-  refreshUnavailableCase(): void {
+  public refreshUnavailableCase(): void {
     this.caseNotifier.fetchAndRefresh('unavailable').subscribe({
       error: (error: { status: number }) => {
         this.caseNotifierError = String(error.status);
@@ -421,11 +527,11 @@ class ToolkitTestHost {
     });
   }
 
-  refreshChallengedCase(): void {
+  public refreshChallengedCase(): void {
     this.caseNotifier.fetchAndRefresh('challenged').subscribe();
   }
 
-  refreshStandardCase(): void {
+  public refreshStandardCase(): void {
     this.caseNotifier.fetchAndRefresh('standard').subscribe();
   }
 }
@@ -447,7 +553,10 @@ bootstrapApplication(ToolkitTestHost, {
       PaymentLibModule,
       StoreModule.forRoot({}),
       EffectsModule.forRoot([]),
-      RpxTranslationModule.forRoot(new RpxTranslationConfig())
+      RpxTranslationModule.forRoot(Object.assign(new RpxTranslationConfig(), {
+        baseUrl: '/api/translation',
+        validity: { hours: 1 }
+      }))
     )
   ]
 }).catch((error) => console.error(error));
