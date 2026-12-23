@@ -11,8 +11,7 @@
              pattern="[0-9]*"
              inputmode="numeric"
              [value]="displayDay"
-             (change)="dayChange(dayInput.value)"
-             (keyup)="dayChange(dayInput.value)"
+             (input)="dayChange(dayInput.value)"
              (focus)="inputFocus()"
              [ngClass]="{'govuk-input--error': isInvalid}">
     </div>
@@ -30,8 +29,7 @@
              pattern="[0-9]*"
              inputmode="numeric"
              [value]="displayMonth"
-             (change)="monthChange(monthInput.value)"
-             (keyup)="monthChange(monthInput.value)"
+             (input)="monthChange(monthInput.value)"
              (focus)="inputFocus()"
              [ngClass]="{'govuk-input--error': isInvalid}">
     </div>
@@ -49,8 +47,7 @@
              pattern="[0-9]*"
              inputmode="numeric"
              [value]="displayYear"
-             (change)="yearChange(yearInput.value)"
-             (keyup)="yearChange(yearInput.value)"
+             (input)="yearChange(yearInput.value)"
              (focus)="inputFocus()"
              [ngClass]="{'govuk-input--error': isInvalid}">
     </div>
@@ -69,7 +66,6 @@
              inputmode="numeric"
              [value]="displayHour"
              (input)="hourChange(hourInput.value)"
-             (keyup)="hourChange(hourInput.value)"
              (focus)="inputFocus()"
              [ngClass]="{'govuk-input--error': isInvalid}">
     </div>
@@ -88,7 +84,6 @@
              inputmode="numeric"
              [value]="displayMinute"
              (input)="minuteChange(minuteInput.value)"
-             (keyup)="minuteChange(minuteInput.value)"
              (focus)="inputFocus()"
              [ngClass]="{'govuk-input--error': isInvalid}">
     </div>
@@ -107,7 +102,6 @@
              inputmode="numeric"
              [value]="displaySecond"
              (input)="secondChange(secondInput.value)"
-             (keyup)="secondChange(secondInput.value)"
              (focus)="inputFocus()"
              [ngClass]="{'govuk-input--error': isInvalid}">
     </div>
