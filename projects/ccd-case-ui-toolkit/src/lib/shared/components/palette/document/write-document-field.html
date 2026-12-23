@@ -10,8 +10,13 @@
     <span class="govuk-visually-hidden">{{'Error:' | rpxTranslate}}</span> {{ fileUploadMessages | rpxTranslate }}
   </span>
   <div>
-    <!--<span *ngIf="getUploadedFileName()" class="text-16">File name: {{getUploadedFileName()}}</span>-->
     <ccd-read-document-field *ngIf="caseField" [caseField]="caseField"></ccd-read-document-field>
+  </div>
+  <!-- Present from the start so that screen readers announce the file name when an upload finishes -->
+  <div aria-live="polite">
+    <p *ngIf="newlyUploadedFileName() as fileName" class="govuk-body" [id]="createElementId('uploadedFileName')">
+      {{ 'File uploaded:' | rpxTranslate }} {{ fileName }}
+    </p>
   </div>
 
   <div style='position:relative'>

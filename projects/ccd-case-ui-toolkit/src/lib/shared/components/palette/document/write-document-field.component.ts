@@ -203,6 +203,18 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
     return undefined;
   }
 
+  /**
+   * The name of a file uploaded on this page, so that the upload is confirmed in text (the browser's own file input is
+   * not enough). Empty while an upload is in progress or has failed, and when the document link above already shows it.
+   */
+  public newlyUploadedFileName(): string | null {
+    const fileName = this.getUploadedFileName();
+    if (!fileName || !this.valid || this.caseField?.value?.document_filename === fileName) {
+      return null;
+    }
+    return fileName;
+  }
+
   private resetUpload(): void {
     this.selectedFile = null;
     if (this.isAMandatoryComponent()) {

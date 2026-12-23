@@ -5,7 +5,7 @@ import { MatDialogConfig } from '@angular/material/dialog';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { By } from '@angular/platform-browser';
 import { MockComponent } from 'ng2-mock-component';
-import { BehaviorSubject, Subscription, of, throwError } from 'rxjs';
+import { BehaviorSubject, NEVER, Subscription, of, throwError } from 'rxjs';
 import { AbstractAppConfig } from '../../../../app.config';
 import { CaseField, DocumentData, FieldType, HttpError, Jurisdiction } from '../../../domain';
 import { DocumentManagementService, JurisdictionService, SessionStorageService } from '../../../services';
@@ -306,6 +306,54 @@ describe('WriteDocumentFieldComponent', () => {
     });
     expect(mockFileUploadStateService.setUploadInProgress).toHaveBeenCalledWith(true);
     expect(mockDocumentManagementService.uploadFile).toHaveBeenCalledWith(any(FormData));
+  });
+
+  describe('uploaded file name', () => {
+    const $UPLOADED_FILE_NAME = By.css('[aria-live=polite] p');
+    const selectFile = (name: string) =>
+      component.fileChangeEvent({ target: { files: [new File(['some contents for blob'], name)] } });
+
+    beforeEach(() => {
+      component.caseField = ({ ...CASE_FIELD, value: null }) as CaseField;
+      component.ngOnInit();
+      fixture.detectChanges();
+    });
+
+    it('should show the name of a newly uploaded file in a live region', () => {
+      expect(de.query($UPLOADED_FILE_NAME)).toBeNull();
+
+      selectFile('test.pdf');
+      fixture.detectChanges();
+
+      expect(de.query($UPLOADED_FILE_NAME).nativeElement.textContent.trim()).toBe('File uploaded: howto.pdf');
+    });
+
+    it('should not show a file name while the upload is in progress', () => {
+      mockDocumentManagementService.uploadFile.and.returnValue(NEVER);
+
+      selectFile('test.pdf');
+      fixture.detectChanges();
+
+      expect(de.query($UPLOADED_FILE_NAME)).toBeNull();
+    });
+
+    it('should not show a file name when the upload fails', () => {
+      mockDocumentManagementService.uploadFile.and.returnValue(throwError(() => ({ status: 500 })));
+
+      selectFile('test.pdf');
+      fixture.detectChanges();
+
+      expect(de.query($UPLOADED_FILE_NAME)).toBeNull();
+    });
+
+    it('should not repeat a file name that the document link already shows', () => {
+      component.caseField = CASE_FIELD;
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.newlyUploadedFileName()).toBeNull();
+      expect(de.query($UPLOADED_FILE_NAME)).toBeNull();
+    });
   });
 
   it('should be invalid if document management throws error', () => {
