@@ -26,7 +26,7 @@
             <input class="govuk-radios__input" 
               id="{{qualifyingQuestion.name}}" 
               name="qualifyingQuestionOption"
-              type="radio" [formControl]="qualifyingQuestionsControl" 
+              type="radio" [formControl]="qualifyingQuestionsControl"
               [value]="qualifyingQuestion"
               (change)="onSelectionChange(qualifyingQuestion)">
             <label class="govuk-label govuk-radios__label" [for]="qualifyingQuestion.name">{{ qualifyingQuestion.name |
