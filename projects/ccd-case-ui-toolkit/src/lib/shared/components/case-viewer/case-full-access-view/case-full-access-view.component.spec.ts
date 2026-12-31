@@ -2233,6 +2233,65 @@ describe('CaseFullAccessViewComponent - Overview with prepended Tabs', () => {
     });
   });
 
+  it('keeps tab names concise and describes keyboard navigation on the selected tab', () => {
+    const tabs = debugElement.queryAll(By.css('[role="tab"]'));
+    caseViewerComponent.onLinkClicked('Overview');
+    componentFixture.detectChanges();
+
+    const selectedTab = debugElement.query(By.css('[role="tab"][aria-selected="true"]')).nativeElement as HTMLElement;
+    const helpId = selectedTab.getAttribute('aria-describedby');
+    const helpText = helpId && componentFixture.nativeElement.querySelector(`#${helpId}`)?.textContent.trim();
+
+    expect(selectedTab.textContent.trim()).toBe('Overview');
+    expect(selectedTab.getAttribute('aria-label')).toBeNull();
+    expect(helpId).toBe(caseViewerComponent.tabNavigationHelpId);
+    expect(helpText).toBe('Use the left and right arrow keys to move between case tabs');
+    expect(componentFixture.nativeElement.querySelector(`#${helpId}`).hasAttribute('hidden')).toBe(true);
+    expect(tabs.filter((tab) => tab.nativeElement !== selectedTab)
+      .every((tab) => !tab.nativeElement.hasAttribute('aria-describedby'))).toBe(true);
+  });
+
+  it('moves keyboard navigation help when focus changes without changing selection', () => {
+    caseViewerComponent.onLinkClicked('Hearings');
+    componentFixture.detectChanges();
+
+    caseViewerComponent.tabGroup.focusChange.emit({ index: 0 } as any);
+    componentFixture.detectChanges();
+
+    const tabs = debugElement.queryAll(By.css('[role="tab"]'));
+    expect(tabs[4].nativeElement.getAttribute('aria-selected')).toBe('true');
+    expect(tabs[0].nativeElement.getAttribute('aria-describedby')).toBe(caseViewerComponent.tabNavigationHelpId);
+    expect(tabs.slice(1).every((tab) => !tab.nativeElement.hasAttribute('aria-describedby'))).toBe(true);
+  });
+
+  it('attaches keyboard navigation help when the tab group is created after view initialisation', () => {
+    const existingViewerTabs = caseViewerComponent.viewerTabs;
+    caseViewerComponent.viewerTabs = [];
+    componentFixture.detectChanges();
+
+    mockLocation.path.and.returnValue('/cases/case-details/TEST/TestAddressBookCase/1620409659381330#unknown-tab');
+    caseViewerComponent.viewerTabs = existingViewerTabs;
+    caseViewerComponent.ngOnChanges({
+      caseDetails: new SimpleChange(caseViewerComponent.caseDetails, caseViewerComponent.caseDetails, false)
+    });
+    componentFixture.detectChanges();
+
+    const selectedTab = debugElement.query(By.css('[role="tab"][aria-selected="true"]')).nativeElement as HTMLElement;
+    expect(selectedTab.getAttribute('aria-describedby')).toBe(caseViewerComponent.tabNavigationHelpId);
+  });
+
+  it('uses Material selection when the tab list becomes shorter than the previous selection', () => {
+    caseViewerComponent.onLinkClicked('Hearings');
+    componentFixture.detectChanges();
+    caseViewerComponent.viewerTabs = caseViewerComponent.viewerTabs.slice(0, 2);
+    componentFixture.detectChanges();
+
+    const selectedTab = debugElement.query(By.css('[role="tab"][aria-selected="true"]')).nativeElement as HTMLElement;
+    expect(caseViewerComponent.tabGroup.selectedIndex).toBe(1);
+    expect(selectedTab.textContent.trim()).toBe('Roles and access');
+    expect(selectedTab.getAttribute('aria-describedby')).toBe(caseViewerComponent.tabNavigationHelpId);
+  });
+
   it('selects Summary without giving router anchor scrolling a matching target', () => {
     caseViewerComponent.caseDetails = {
       ...caseViewerComponent.caseDetails,
