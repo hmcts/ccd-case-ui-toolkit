@@ -191,7 +191,7 @@
   },
   "resolutions": {
     "brace-expansion": "^2.1.2",
-    "odhin-reports-playwright/axios": "0.34.0",
+    "odhin-reports-playwright/axios": "0.36.0",
     "prosemirror-model": "1.25.12",
     "archiver-utils@npm:^2.1.0": "npm:5.0.2",
     "archiver-utils@npm:^3.0.4": "npm:5.0.2",
