@@ -1,5 +1,8 @@
 ## RELEASE NOTES
 
+### Version 7.4.35
+EXUI-5740: Web-component 6.6.1 Release for Managed-Case
+
 ### Version 7.4.34
 EXUI-4646: Give case-list selection checkboxes accessible names
 
