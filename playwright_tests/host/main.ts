@@ -37,10 +37,7 @@ import { structuredFields } from '../mocks/structured-fields.mock';
 import {
   caseFileLauncher,
   caseFlagsLauncher,
-  caseFlagsWorkflowExternalLauncher,
-  caseFlagsWorkflowExternalRouteCase,
-  caseFlagsWorkflowInternalLauncher,
-  caseFlagsWorkflowInternalRouteCase,
+  caseFlagsWorkflows,
   caseHistoryField,
   launcherRouteCase,
   linkedCasesLauncher,
@@ -63,6 +60,7 @@ import { ReferenceIdentityControlsComponent } from './reference-identity-control
 import { addressDocumentFields } from '../mocks/address-document.mock';
 
 const launcherCaseReference = '1111222233334444';
+const flagsWorkflow = caseFlagsWorkflows.get(new URLSearchParams(window.location.search).get('case-flags') ?? '');
 const httpErrorService: Pick<HttpErrorService, 'handle'> = {
   handle: () => {
     throw new Error('The launcher test host does not make HTTP requests');
@@ -77,11 +75,8 @@ const windowService: Pick<WindowService, 'openOnNewTab'> = {
 const launcherRoute = { snapshot: { params: { cid: launcherCaseReference }, paramMap: { get: (key: string) => key === 'cid' ? launcherCaseReference : null }, data: {
   get case() {
     const searchParams = new URLSearchParams(window.location.search);
-    if (searchParams.get('case-flags') === 'internal') {
-      return caseFlagsWorkflowInternalRouteCase;
-    }
-    if (searchParams.get('case-flags') === 'external') {
-      return caseFlagsWorkflowExternalRouteCase;
+    if (flagsWorkflow) {
+      return flagsWorkflow.routeCase;
     }
     return searchParams.has('linked-cases') ? linkedCasesRouteCase : launcherRouteCase;
   }
@@ -341,9 +336,7 @@ class ToolkitTestHost {
   readonly waysToPay = waysToPayField;
   readonly unsupportedLauncher = unsupportedLauncher;
   readonly caseFlagsLauncher = caseFlagsLauncher;
-  readonly caseFlagsWorkflow = new URLSearchParams(window.location.search).get('case-flags') === 'external'
-    ? caseFlagsWorkflowExternalLauncher
-    : caseFlagsWorkflowInternalLauncher;
+  readonly caseFlagsWorkflow = flagsWorkflow?.launcher;
 
   readonly queryManagementLauncher = queryManagementLauncher;
   readonly linkedCasesLauncher = linkedCasesLauncher;
@@ -381,7 +374,7 @@ class ToolkitTestHost {
   readonly showFlagWriter = new URLSearchParams(window.location.search).has('flags-write');
   readonly showLinkedWriter = new URLSearchParams(window.location.search).has('linked-write');
   readonly showQueryWriter = new URLSearchParams(window.location.search).has('query-write');
-  readonly showCaseFlagsWorkflow = new URLSearchParams(window.location.search).has('case-flags');
+  readonly showCaseFlagsWorkflow = !!flagsWorkflow;
   readonly alertMessageType = AlertMessageType;
   get openedWindowUrl(): string {
     return openedWindowUrl;
