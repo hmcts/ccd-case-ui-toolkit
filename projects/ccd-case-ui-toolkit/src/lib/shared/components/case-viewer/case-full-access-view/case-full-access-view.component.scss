@@ -1,5 +1,4 @@
-th,
-.compound-field > td {
+th {
   width: 1%;
   white-space: nowrap;
   vertical-align: top;
@@ -12,6 +11,28 @@ th,
 
   > td {
     padding: 0;
+    vertical-align: top;
+  }
+}
+
+:host table.case-viewer-fields {
+  width: 100%;
+
+  ::ng-deep {
+    .collection-field-table,
+    .complex-panel-table {
+      width: 100%;
+    }
+  }
+}
+
+:host table.caseMatchesTab {
+  > tbody > tr > td {
+    padding-inline: 0;
+  }
+
+  ::ng-deep .collection-field-table > tbody > tr > td {
+    padding-inline: 0;
   }
 }
 

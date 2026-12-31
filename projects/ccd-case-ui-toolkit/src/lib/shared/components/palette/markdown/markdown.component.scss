@@ -1,0 +1,8 @@
+ccd-markdown .markdown pre {
+  padding-bottom: 15px;
+}
+
+ccd-markdown .markdown p:has(img[src=""][alt=""]) {
+  // EXUI-5717 - Made display set to none for specific instance
+  display: none;
+}
