@@ -36,7 +36,7 @@ import {
 import { aCaseField } from '../../../fixture/shared.test.fixture';
 import { CcdPageFieldsPipe } from '../../../pipes';
 import { CaseReferencePipe } from '../../../pipes/case-reference/case-reference.pipe';
-import { CcdCaseTitlePipe } from '../../../pipes/case-title';
+import { CcdInterpolatePipe } from '../../../pipes/interpolation';
 import { CcdCYAPageLabelFilterPipe } from '../../../pipes/complex/ccd-cyapage-label-filter.pipe';
 import { FieldsFilterPipe } from '../../../pipes/complex/fields-filter.pipe';
 import {
@@ -952,7 +952,7 @@ describe('CaseEditPageComponent - all other tests', () => {
           declarations: [
             CaseEditPageComponent,
             CaseReferencePipe,
-            CcdCaseTitlePipe,
+            CcdInterpolatePipe,
             MockRpxTranslatePipe
           ],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -1413,7 +1413,7 @@ describe('CaseEditPageComponent - all other tests', () => {
           declarations: [
             CaseEditPageComponent,
             CaseReferencePipe,
-            CcdCaseTitlePipe,
+            CcdInterpolatePipe,
             MockRpxTranslatePipe
           ],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -1605,7 +1605,7 @@ describe('CaseEditPageComponent - all other tests', () => {
           declarations: [
             CaseEditPageComponent,
             CaseReferencePipe,
-            CcdCaseTitlePipe,
+            CcdInterpolatePipe,
             MockRpxTranslatePipe
           ],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -1798,7 +1798,7 @@ describe('CaseEditPageComponent - all other tests', () => {
             CcdPageFieldsPipe,
             CcdCYAPageLabelFilterPipe,
             CaseReferencePipe,
-            CcdCaseTitlePipe,
+            CcdInterpolatePipe,
             CaseEditGenericErrorsComponent,
             MockRpxTranslatePipe
           ],
@@ -2262,7 +2262,7 @@ describe('CaseEditPageComponent - all other tests', () => {
           declarations: [
             CaseEditPageComponent,
             CaseReferencePipe,
-            CcdCaseTitlePipe,
+            CcdInterpolatePipe,
             MockRpxTranslatePipe
           ],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -2486,7 +2486,7 @@ describe('CaseEditPageComponent - all other tests', () => {
           declarations: [
             CaseEditPageComponent,
             CaseReferencePipe,
-            CcdCaseTitlePipe,
+            CcdInterpolatePipe,
             MockRpxTranslatePipe
           ],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
