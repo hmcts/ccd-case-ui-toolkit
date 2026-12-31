@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, signal, SimpleChanges } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup } from '@angular/forms';
 import { AbstractAppConfig } from '../../../app.config';
 import { PlaceholderService } from '../../directives';
@@ -8,7 +9,7 @@ import {
   SearchResultViewItem, SearchResultViewItemComparator, SortOrder, SortParameters
 } from '../../domain';
 import { CaseReferencePipe } from '../../pipes';
-import { ActivityService, BrowserService, SearchResultViewItemComparatorFactory, SessionStorageService } from '../../services';
+import { ActivityService, BrowserService, SearchResultViewItemComparatorFactory, SearchService, SessionStorageService } from '../../services';
 
 @Component({
   selector: 'ccd-search-result',
@@ -16,12 +17,15 @@ import { ActivityService, BrowserService, SearchResultViewItemComparatorFactory,
   styleUrls: ['./search-result.component.scss'],
   standalone: false
 })
-export class SearchResultComponent implements OnChanges, OnInit {
+export class SearchResultComponent implements AfterViewInit, OnChanges, OnDestroy, OnInit {
   public static readonly PARAM_JURISDICTION = 'jurisdiction';
   public static readonly PARAM_CASE_TYPE = 'case-type';
   public static readonly PARAM_CASE_STATE = 'case-state';
 
   private readonly PAGINATION_MAX_ITEM_RESULT = 10000;
+  private viewInitialized = false;
+  private statusReadyTimeout: ReturnType<typeof setTimeout>;
+  protected readonly statusReady = signal(false);
 
   public ICON = DisplayMode.ICON;
 
@@ -112,6 +116,8 @@ export class SearchResultComponent implements OnChanges, OnInit {
     this.searchResultViewItemComparatorFactory = searchResultViewItemComparatorFactory;
     this.paginationPageSize = appConfig.getPaginationPageSize();
     this.hideRows = false;
+    inject(SearchService, { optional: true })?.caseSearchStarted$?.pipe(takeUntilDestroyed())
+      .subscribe(() => this.clearStatusAnnouncement());
   }
 
   public ngOnInit(): void {
@@ -144,10 +150,38 @@ export class SearchResultComponent implements OnChanges, OnInit {
 
       this.hydrateResultView();
       this.draftsCount = this.draftsCount ? this.draftsCount : this.numberOfDrafts();
+      if (this.viewInitialized) {
+        this.updateStatusAnnouncement();
+      }
     }
     if (changes.page) {
       this.selected.page = (changes.page).currentValue;
     }
+  }
+
+  public ngAfterViewInit(): void {
+    this.viewInitialized = true;
+    this.updateStatusAnnouncement();
+  }
+
+  private updateStatusAnnouncement(): void {
+    this.clearStatusAnnouncement();
+    if (this.hasResults() || this.hasDrafts()) {
+      this.statusReady.set(true);
+      return;
+    }
+
+    // Let the empty live region render before writing the message, including for consecutive empty responses.
+    this.statusReadyTimeout = setTimeout(() => this.statusReady.set(true), 100);
+  }
+
+  private clearStatusAnnouncement(): void {
+    clearTimeout(this.statusReadyTimeout);
+    this.statusReady.set(false);
+  }
+
+  public ngOnDestroy(): void {
+    clearTimeout(this.statusReadyTimeout);
   }
 
   public get resultTotal(): number {

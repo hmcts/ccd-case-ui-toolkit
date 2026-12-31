@@ -5,7 +5,7 @@ import { MatDialogConfig } from '@angular/material/dialog';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { By } from '@angular/platform-browser';
 import { MockComponent } from 'ng2-mock-component';
-import { BehaviorSubject, Subscription, of, throwError } from 'rxjs';
+import { NEVER, BehaviorSubject, Subject, Subscription, of, throwError } from 'rxjs';
 import { AbstractAppConfig } from '../../../../app.config';
 import { CaseField, DocumentData, FieldType, HttpError, Jurisdiction } from '../../../domain';
 import { DocumentManagementService, JurisdictionService, SessionStorageService } from '../../../services';
@@ -323,6 +323,7 @@ describe('WriteDocumentFieldComponent', () => {
     });
     expect(mockFileUploadStateService.setUploadInProgress).toHaveBeenCalledWith(false);
     expect(component.valid).toBeFalsy();
+    expect(component.isUploadingFile()).toBeFalse();
   });
 
   it('should display dialog only if document exist', () => {
@@ -411,10 +412,21 @@ describe('WriteDocumentFieldComponent', () => {
     expect(errorMsgSpy).toHaveBeenCalledWith(error);
   });
 
-  it('should call fileValidationsOnTab', () => {
-    const fileValidationsOnTabSpy = spyOn<any>(component, 'fileValidationsOnTab').and.callThrough();
-    component['fileValidationsOnTab']();
-    expect(fileValidationsOnTabSpy).toHaveBeenCalled();
+  it('should show a required-file error when tabbing out of an empty mandatory file input', () => {
+    mockDocumentManagementService.isDocumentSecureModeEnabled.and.returnValue(false);
+    fixture = TestBed.createComponent(WriteDocumentFieldComponent);
+    component = fixture.componentInstance;
+    component.caseField = { ...CASE_FIELD, display_context: 'MANDATORY', value: null } as CaseField;
+    component.formGroup = new FormGroup({});
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('input[type="file"]');
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    fixture.detectChanges();
+
+    const alert = fixture.nativeElement.querySelector('[role="alert"]');
+    expect(alert.hidden).toBeFalse();
+    expect(alert.textContent.trim()).toBe(WriteDocumentFieldComponent.UPLOAD_ERROR_FILE_REQUIRED);
   });
 
 
@@ -518,12 +530,30 @@ describe('WriteDocumentFieldComponent', () => {
     });
   });
 
-  it('should call isUploadAFile', () => {
-    component.fileUploadMessages = undefined;
-    const result = component['isUpLoadingAFile']();
-    fixture.detectChanges();
+  it('should report an upload only while the file is pending', () => {
+    const upload = new Subject<DocumentData>();
+    mockDocumentManagementService.uploadFile.and.returnValue(upload.asObservable());
+    const file = new File(['contents'], 'howto.pdf');
 
-    expect(result).toBeFalsy();
+    expect(component.isUploadingFile()).toBeFalse();
+
+    component.fileChangeEvent({ target: { files: [file] } });
+    expect(component.isUploadingFile()).toBeTrue();
+
+    upload.next(RESPONSE_FIRST_DOCUMENT);
+    upload.complete();
+    expect(component.isUploadingFile()).toBeFalse();
+  });
+
+  it('should stop reporting an upload when an optional upload is cancelled', () => {
+    mockDocumentManagementService.uploadFile.and.returnValue(NEVER);
+    const file = new File(['contents'], 'howto.pdf');
+    component.fileChangeEvent({ target: { files: [file] } });
+    expect(component.isUploadingFile()).toBeTrue();
+
+    component.cancelUpload();
+
+    expect(component.isUploadingFile()).toBeFalse();
   });
 
   it('should not allow a user to change the allowed files to upload', () => {
@@ -553,7 +583,7 @@ describe('WriteDocumentFieldComponent', () => {
       }
     };
     component.fileChangeEvent(dummyEvent, allowedFileTypes);
-    expect(component.fileUploadMessages).toEqual('Uploading...');
+    expect(mockDocumentManagementService.uploadFile).toHaveBeenCalledWith(any(FormData));
   });
 
   it('should allow user to upload if there is no file types specified', () => {

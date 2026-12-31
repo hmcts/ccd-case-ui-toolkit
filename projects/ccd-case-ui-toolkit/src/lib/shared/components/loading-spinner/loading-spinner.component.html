@@ -1,6 +1,8 @@
+@let message = loadingText | rpxTranslate;
 <div class="spinner-container">
     <div class="spinner-inner-container">
-        <p>{{loadingText | rpxTranslate}}</p>
+        <p aria-hidden="true">{{ message }}</p>
         <div class="spinner" style="margin: auto;"></div>
+        <output class="spinner-status">{{ showLoadingStatus() ? message : '' }}</output>
     </div>
 </div>

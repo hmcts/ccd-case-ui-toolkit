@@ -1,6 +1,6 @@
 import { HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { finalize, map } from 'rxjs/operators';
 import { AbstractAppConfig } from '../../../app.config';
 import { SearchInput } from '../../components/search-filters';
@@ -18,6 +18,8 @@ export class SearchService {
   // public static readonly FIELD_PREFIX = 'case.';
   private currentJurisdiction: string;
   private currentCaseType: string;
+  private readonly caseSearchStarted = new Subject<void>();
+  public readonly caseSearchStarted$ = this.caseSearchStarted.asObservable();
 
   constructor(private readonly appConfig: AbstractAppConfig,
               private readonly httpService: HttpService,
@@ -32,6 +34,7 @@ export class SearchService {
     const url = `${this.appConfig.getApiUrl()}/caseworkers/:uid/jurisdictions/${jurisdictionId}/case-types/${caseTypeId}/cases`;
 
     const options: OptionsType  = this.requestOptionsBuilder.buildOptions(metaCriteria, caseCriteria, view);
+    this.notifyCaseSearchStarted(view);
     const loadingToken = this.loadingService.register();
     return this.httpService
       .get(url, options)
@@ -72,6 +75,7 @@ export class SearchService {
       sort,
       size: this.appConfig.getPaginationPageSize()
     };
+    this.notifyCaseSearchStarted(view);
     const loadingToken = this.loadingService.register();
     return this.httpService
       .post(url, body, options)
@@ -79,6 +83,12 @@ export class SearchService {
         map(response => response),
         finalize(() => this.loadingService.unregister(loadingToken))
       );
+  }
+
+  private notifyCaseSearchStarted(view: SearchView): void {
+    if (view === 'SEARCH') {
+      this.caseSearchStarted.next();
+    }
   }
 
   public getSearchInputUrl(caseTypeId: string): string {

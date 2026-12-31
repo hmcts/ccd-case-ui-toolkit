@@ -1,5 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Subscription, of } from 'rxjs';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Subscription, of, timer } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { CaseworkerService } from '../../case-editor/services/case-worker.service';
 import { JurisdictionService } from '../../../services';
@@ -13,7 +13,8 @@ import { AbstractFieldReadComponent } from '../base-field/abstract-field-read.co
 export class ReadStaffUserFieldComponent extends AbstractFieldReadComponent implements OnInit, OnDestroy {
 
   public displayName: string;
-  public showSpinner = false;
+  public isLoading = false;
+  protected readonly showLoadingStatus = signal(false);
   private sub: Subscription;
 
   constructor(private readonly caseworkerService: CaseworkerService,
@@ -24,7 +25,7 @@ export class ReadStaffUserFieldComponent extends AbstractFieldReadComponent impl
   public ngOnInit(): void {
     const idamId = this.caseField?.value?.idamId;
     if (idamId) {
-      this.showSpinner = true;
+      this.isLoading = true;
       this.sub = this.caseworkerService.getUserByIdamId(idamId).pipe(
         catchError(() => of(null)),
         switchMap(caseworker => {
@@ -38,10 +39,13 @@ export class ReadStaffUserFieldComponent extends AbstractFieldReadComponent impl
       ).subscribe(
         (displayName: string) => {
           this.displayName = displayName;
-          this.showSpinner = false;
+          this.isLoading = false;
         },
-        () => this.showSpinner = false
+        () => this.isLoading = false
       );
+      if (this.isLoading) {
+        this.sub.add(timer(100).subscribe(() => this.showLoadingStatus.set(true)));
+      }
     }
   }
 

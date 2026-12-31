@@ -1,2 +1,1 @@
-<ccd-loading-spinner *ngIf="showSpinner"></ccd-loading-spinner>
-<span>{{ displayName }}</span>
+<output [textContent]="isLoading && showLoadingStatus() ? ' ' + ('Loading' | rpxTranslate) : displayName"></output>

@@ -20,11 +20,14 @@ test.describe('Identity writers', () => {
 
   test('typing an unmatched organisation preserves an empty payload and recovers', async ({ page }) => {
     const host = page.getByTestId('identity-writer-controls');
+    const status = host.locator('ccd-write-organisation-field').getByRole('status');
+    await expect(status).toBeEmpty();
     await host.locator('#search-org-text').pressSequentially('missing organisation');
-    await expect(host.getByText('No results found.', { exact: true })).toBeVisible();
+    await expect(status).toMatchAriaSnapshot('- status: No results found.');
     await expect(host.getByRole('link', { name: 'Select', exact: true })).toHaveCount(0);
     await expect(page.getByTestId('identity-org-payload')).toHaveText(JSON.stringify({ 'writer-org': { OrganisationID: null, OrganisationName: null } }, null, 2));
     await host.locator('#search-org-text').fill('Alpha');
+    await expect(status).toBeEmpty();
     await host.getByRole('link', { name: 'Select', exact: true }).click();
     await expect(page.getByTestId('identity-org-payload')).toContainText('ORG-A');
   });

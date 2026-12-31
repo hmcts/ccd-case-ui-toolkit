@@ -1,14 +1,17 @@
 <div class="form-group" [ngClass]="{'form-group-error bottom-30': !valid}">
-  <label [for]="id()">
-    <span class="form-label" attr.aria-label="{{caseField | ccdFieldLabel}}">{{(caseField | ccdFieldLabel)}}</span>
-  </label>
+  <div class="document-upload-label-row">
+    <label [for]="id()">
+      <span class="form-label" attr.aria-label="{{caseField | ccdFieldLabel}}">{{(caseField | ccdFieldLabel)}}</span>
+    </label>
+    <output [textContent]="!valid && isUploadingFile() ? (fileUploadMessages | rpxTranslate) : ''"></output>
+  </div>
   <span class="form-hint" *ngIf="caseField.hint_text">
     <markdown [data]="caseField.hint_text | rpxTranslate"></markdown>
   </span>
   <span class="error-message"
         role="alert"
         tabindex="0"
-        [hidden]="!(fileUploadMessages && !valid)">
+        [hidden]="!fileUploadMessages || valid || isUploadingFile()">
     {{ fileUploadMessages | rpxTranslate }}
   </span>
   <div>

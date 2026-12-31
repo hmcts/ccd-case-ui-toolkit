@@ -139,6 +139,5 @@
   [screenReaderPageLabel]="page"
   [screenReaderCurrentLabel]="'You\'re on page'"></ccd-pagination>
 
-<div *ngIf="!(hasResults() || hasDrafts())" class="notification" role="status">
-{{'No cases found. Try using different filters.' | rpxTranslate}}
-</div>
+<output class="notification"
+  [textContent]="!(hasResults() || hasDrafts()) && statusReady() ? ('No cases found. Try using different filters.' | rpxTranslate) : ''"></output>

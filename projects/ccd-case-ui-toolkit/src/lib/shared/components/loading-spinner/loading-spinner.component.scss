@@ -1,3 +1,5 @@
+@use 'govuk-frontend/dist/govuk/helpers/visually-hidden' as govuk;
+
 .spinner-container {
     position: fixed;
     top: 0;
@@ -9,6 +11,11 @@
     align-items: center; 
     background: rgba(255, 255, 255, 0.5);
     z-index: 99;
+
+    .spinner-status {
+        @include govuk.govuk-visually-hidden;
+    }
+
     .spinner-inner-container {
         p {
             text-align: center;
